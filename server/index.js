@@ -80,7 +80,7 @@ app.post('/api/pair/break', auth, (req, res) => {
 app.get('/api/me', auth, (req, res) => {
   const partner = req.user.pair_id ? store.partnerOf(req.user) : null;
   const pair = req.user.pair_id ? store.pairOf(req.user.id) : null;
-  res.json({ user: { id: req.user.id, name: req.user.name, avatar: req.user.avatar, pet_name: req.user.pet_name, bday: req.user.bday, dnd_from: req.user.dnd_from, dnd_to: req.user.dnd_to, ai_enabled: !!req.user.ai_enabled, mood: req.user.mood, ai_name: req.user.ai_name, ai_gender: req.user.ai_gender, status: req.user.status }, pair, partner, online: partner ? online.has(partner.id) : false, partnerBattery: partner ? (batt.get(partner.id) ?? null) : null, partnerLastSeen: partner?.last_seen ?? null });
+  res.json({ user: { id: req.user.id, name: req.user.name, avatar: req.user.avatar, pet_name: req.user.pet_name, bday: req.user.bday, dnd_from: req.user.dnd_from, dnd_to: req.user.dnd_to, ai_enabled: !!req.user.ai_enabled, mood: req.user.mood, ai_name: req.user.ai_name, ai_gender: req.user.ai_gender, status: req.user.status, gender: req.user.gender }, pair, partner, online: partner ? online.has(partner.id) : false, partnerBattery: partner ? (batt.get(partner.id) ?? null) : null, partnerLastSeen: partner?.last_seen ?? null });
 });
 
 app.post('/api/ai/toggle', auth, (req, res) => {
@@ -508,6 +508,13 @@ app.get('/api/activity', auth, (req, res) => {
   res.json({ days: store.activityDays(req.user.pair_id, Date.now() - 42 * 86400000) });
 });
 
+// feed buat notif bell — aktivitas terbaru pasangan
+app.get('/api/feed', auth, (req, res) => {
+  if (!req.user.pair_id) return res.json([]);
+  const partner = store.partnerOf(req.user);
+  res.json(store.feed(req.user.pair_id, 15).map(f => ({ ...f, mine: f.uid === req.user.id, who: f.uid === req.user.id ? req.user.name : partner?.name })));
+});
+
 // sapaan pagi otomatis — dipanggil sekali per hari per device
 app.post('/api/ai/greeting', auth, async (req, res) => {
   const partner = req.user.pair_id ? store.partnerOf(req.user) : null;
@@ -609,9 +616,9 @@ app.post('/api/restore', (req, res) => {
 });
 
 app.post('/api/profile', auth, (req, res) => {
-  const { name, avatar, pet_name, bday, dnd_from, dnd_to } = req.body || {};
+  const { name, avatar, pet_name, bday, dnd_from, dnd_to, gender } = req.body || {};
   if (name != null && !String(name).trim()) return res.status(400).json({ error: 'nama kosong' });
-  store.setProfile(req.user.id, { name, avatar, pet_name, bday, dnd_from, dnd_to });
+  store.setProfile(req.user.id, { name, avatar, pet_name, bday, dnd_from, dnd_to, gender });
   if (req.user.pair_id) io.to(req.user.pair_id).emit('home:changed');
   res.json({ ok: true });
 });

@@ -133,6 +133,7 @@ try { db.exec('ALTER TABLE users ADD COLUMN dnd_from INTEGER'); } catch {}
 try { db.exec('ALTER TABLE users ADD COLUMN dnd_to INTEGER'); } catch {}
 try { db.exec('ALTER TABLE suit_results ADD COLUMN game TEXT DEFAULT "suit"'); } catch {}
 try { db.exec('ALTER TABLE schedules ADD COLUMN repeat TEXT'); } catch {}
+try { db.exec('ALTER TABLE users ADD COLUMN gender TEXT'); } catch {}
 try { db.exec('ALTER TABLE pins ADD COLUMN img TEXT'); } catch {}
 try { db.exec('ALTER TABLE couple_msgs ADD COLUMN kind TEXT DEFAULT "text"'); } catch {}
 try { db.exec('ALTER TABLE expenses ADD COLUMN pot TEXT DEFAULT "daily"'); } catch {}
@@ -182,10 +183,11 @@ export const store = {
   setAiName: (uid, name) => db.prepare('UPDATE users SET ai_name=? WHERE id=?').run(name, uid),
   setAiGender: (uid, g) => db.prepare('UPDATE users SET ai_gender=? WHERE id=?').run(g, uid),
   setStatus: (uid, s) => db.prepare('UPDATE users SET status=? WHERE id=?').run(s, uid),
-  setProfile: (uid, { name, avatar, pet_name, bday, dnd_from, dnd_to }) => {
+  setProfile: (uid, { name, avatar, pet_name, bday, dnd_from, dnd_to, gender }) => {
     if (name != null) db.prepare('UPDATE users SET name=? WHERE id=?').run(String(name).trim().slice(0, 30), uid);
     if (avatar != null) db.prepare('UPDATE users SET avatar=? WHERE id=?').run(String(avatar).slice(0, 200000), uid);
     if (pet_name != null) db.prepare('UPDATE users SET pet_name=? WHERE id=?').run(String(pet_name).trim().slice(0, 30), uid);
+    if (gender === 'cowo' || gender === 'cewe') db.prepare('UPDATE users SET gender=? WHERE id=?').run(gender, uid);
     if (bday != null) db.prepare('UPDATE users SET bday=? WHERE id=?').run(String(bday).slice(0, 10), uid);
     if (dnd_from !== undefined) db.prepare('UPDATE users SET dnd_from=? WHERE id=?').run(dnd_from === null ? null : +dnd_from, uid);
     if (dnd_to !== undefined) db.prepare('UPDATE users SET dnd_to=? WHERE id=?').run(dnd_to === null ? null : +dnd_to, uid);
@@ -232,7 +234,7 @@ export const store = {
     store.breakPairAll?.(pairId);
   },
   pairOf: (userId) => db.prepare('SELECT p.* FROM pairs p JOIN users u ON u.pair_id=p.id WHERE u.id=?').get(userId),
-  partnerOf: (user) => db.prepare('SELECT id,name,avatar,mood,last_seen,status,bday FROM users WHERE pair_id=? AND id!=?').get(user.pair_id, user.id),
+  partnerOf: (user) => db.prepare('SELECT id,name,avatar,mood,last_seen,status,bday,gender FROM users WHERE pair_id=? AND id!=?').get(user.pair_id, user.id),
 
   addSchedule: (s) => { db.prepare('INSERT INTO schedules (id,pair_id,title,note,start_time,end_time,notify,created_by,repeat) VALUES (?,?,?,?,?,?,?,?,?)')
     .run(s.id || id(), s.pair_id, s.title, s.note || null, s.start, s.end || null, s.notify ? 1 : 0, s.by || null, s.repeat || null); },
@@ -328,6 +330,13 @@ export const store = {
     db.prepare('SELECT user_id uid, title, ts FROM letters WHERE pair_id=? ORDER BY ts DESC LIMIT 8').all(pairId).forEach(r => push('letter', r.uid, '💌 surat: "' + (r.title || '').slice(0, 30) + '"', r.ts));
     db.prepare('SELECT user_id uid, ts FROM capsules WHERE pair_id=? ORDER BY ts DESC LIMIT 6').all(pairId).forEach(r => push('capsule', r.uid, '🎁 kirim kado', r.ts));
     db.prepare('SELECT user_id uid, name, ts FROM pins WHERE pair_id=? ORDER BY ts DESC LIMIT 8').all(pairId).forEach(r => push('pin', r.uid, '📌 pin: ' + (r.name || '').slice(0, 30), r.ts));
+    // --- notif bell butuh semua kabar: chat, habit, jadwal, game, mood, quiz ---
+    db.prepare('SELECT user_id uid, kind, ts FROM couple_msgs WHERE pair_id=? ORDER BY ts DESC LIMIT 12').all(pairId).forEach(r => push('chat', r.uid, r.kind === 'img' ? '📷 kirim foto' : '💬 chat baru', r.ts));
+    db.prepare('SELECT hc.user_id uid, h.name, hc.ts FROM habit_checks hc JOIN habits h ON h.id=hc.habit_id WHERE h.pair_id=? ORDER BY hc.ts DESC LIMIT 12').all(pairId).forEach(r => push('habit', r.uid, '🎯 ✓ "' + (r.name || '').slice(0, 25) + '"', r.ts));
+    db.prepare('SELECT created_by uid, title, start_time ts FROM schedules WHERE pair_id=? ORDER BY start_time DESC LIMIT 10').all(pairId).forEach(r => push('sched', r.uid, '📅 jadwal: "' + (r.title || '').slice(0, 30) + '"', r.ts));
+    db.prepare('SELECT winner_id uid, game, ts FROM suit_results WHERE pair_id=? ORDER BY ts DESC LIMIT 8').all(pairId).forEach(r => push('game', r.uid, '🎮 menang main ' + ({ suit: 'suit', tap: 'adu cepat', match: 'dua hati', ulta: 'ular tangga', ttt: 'xoxo' }[r.game] || 'game'), r.ts));
+    db.prepare('SELECT user_id uid, mood, ts FROM mood_log WHERE pair_id=? ORDER BY ts DESC LIMIT 8').all(pairId).forEach(r => push('mood', r.uid, 'lagi ' + (r.mood || '😊'), r.ts));
+    db.prepare('SELECT user_id uid, ts FROM quiz WHERE pair_id=? ORDER BY ts DESC LIMIT 6').all(pairId).forEach(r => push('quiz', r.uid, '💘 isi quiz kenalan', r.ts));
     return rows.sort((a, b) => b.ts - a.ts).slice(0, limit);
   },
   addPush: (uid, sub) => db.prepare('INSERT OR REPLACE INTO push_subs (user_id,endpoint,auth,p256dh,ts) VALUES (?,?,?,?,?)').run(uid, sub.endpoint, sub.keys.auth, sub.keys.p256dh, Date.now()),

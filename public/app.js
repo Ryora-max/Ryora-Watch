@@ -219,7 +219,7 @@ async function mainUI() {
       <div class="whoinfo"><div class="pname">${esc(pname())}${me.partner.mood ? ' ' + me.partner.mood : ''} <span id="dot">⚪</span><span id="pbatt"></span><span id="together" class="tbadge" style="display:none">💚 bareng</span></div>
       <div class="muted" id="missStat"><span id="daystat">💕 hari ke-${daysTogether()}</span> · <span id="seen">…</span> <span id="pstatus" class="stag">${esc(me.partner.status || '')}</span></div></div>
     </div>
-    <div class="hdr-right"><span id="clock" class="clock"></span><button id="gear" class="iconbtn">⚙️</button></div>
+    <div class="hdr-right"><button id="nbell" class="iconbtn nbell">🔔<i id="nbadge" style="display:none"></i></button><span id="clock" class="clock"></span><button id="gear" class="iconbtn">⚙️</button></div>
   </header>
   <div id="connBar" style="display:none"></div>
   <div id="view"></div>
@@ -256,10 +256,12 @@ async function mainUI() {
   drawer.querySelector('.dw-bg').onclick = dwClose;
   drawer.querySelectorAll('.dw-item').forEach(b => b.onclick = () => { dwClose(); goTab(b.dataset.t); });
   $('#gear').onclick = settings;
+  $('#nbell').onclick = openNotif;
   partnerOnline = !!me.online; partnerSeen = me.partnerLastSeen;
   $('#dot').textContent = partnerOnline ? '🟢' : '⚪';
   if (me.partnerBattery != null) $('#pbatt').textContent = ` ${me.partnerBattery}%`;
   schedCache = await api('/schedules');
+  refreshNotif();
   api('/ai/history').then(h => { if (h?.length && !chatMsgs.length) chatMsgs = h.map(m => ({ role: m.role === 'model' ? 'ai' : 'me', text: m.text, ts: m.ts })); }).catch(() => {});
   // sapaan bestie sekali per hari
   if (localStorage.cw_greeted !== new Date().toDateString()) {
@@ -540,6 +542,8 @@ function connectSocket() {
       mp.querySelector('#mpNo').onclick = () => mp.remove();
     }
   });
+  // badge notif refresh di SEMUA event pasangan (kecuali yang high-freq / bukan feed)
+  socket.onAny(ev => { if (!/^(connect|disconnect|location|partner:battery|partner:status|touch:|focus:go)/.test(ev)) bumpNotif(); });
 }
 
 let suitMyPick = null, suitWaiting = false;
@@ -746,6 +750,34 @@ function fitBoth() {
   midMark = L.marker([(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], { icon: L.divIcon({ html: '<div class="lovefloat">💕</div>', iconSize: [22, 22], iconAnchor: [11, 11], className: '' }), interactive: false }).addTo(map);
 }
 
+// ---------- NOTIF BELL — aktivitas terbaru dari dia ----------
+let notifRead = +localStorage.cw_notif_read || 0, notifCache = [], notifT = null;
+async function refreshNotif() {
+  if (!me?.pair) return;
+  const f = await api('/feed');
+  if (!Array.isArray(f)) return;
+  notifCache = f;
+  const n = f.filter(x => !x.mine && x.ts > notifRead).length;
+  const b = $('#nbadge'); if (b) { b.textContent = n > 9 ? '9+' : n; b.style.display = n ? 'flex' : 'none'; }
+}
+const bumpNotif = () => { clearTimeout(notifT); notifT = setTimeout(refreshNotif, 1200); };
+const NICO = { chat: '💬', miss: '💓', note: '📝', photo: '📸', mem: '🖼️', sched: '📅', habit: '🎯', bucket: '🌟', letter: '💌', voice: '🎤', pin: '📌', exp: '💰', sav: '🏦', game: '🎮', quiz: '💘', mood: '😊', goal: '🎯', capsule: '🎁' };
+async function openNotif() {
+  if ($('.notifpanel')) { $('.notifpanel').remove(); return; }
+  await refreshNotif();
+  const el = document.createElement('div'); el.className = 'notifpanel';
+  el.innerHTML = `<div class="nphd"><b>🔔 Notifikasi</b><span>aktivitas terbaru</span></div>
+    <div class="nplist">${notifCache.length ? notifCache.map(x => `
+      <div class="npitem ${x.mine ? 'mine' : ''} ${!x.mine && x.ts > notifRead ? 'new' : ''}"><i>${NICO[x.type] || '✨'}</i><div><span>${esc(x.text)}</span><em>${esc(x.who || '')} · ${agoText(x.ts)}</em></div></div>`).join('')
+      : '<div class="npempty">belum ada notif — kabar dari dia muncul di sini 💜</div>'}</div>`;
+  document.body.appendChild(el);
+  notifRead = Date.now(); localStorage.cw_notif_read = notifRead;
+  const bd = $('#nbadge'); if (bd) bd.style.display = 'none';
+  setTimeout(() => document.addEventListener('click', function c(e) {
+    if (!el.contains(e.target) && !e.target.closest('#nbell')) { el.remove(); document.removeEventListener('click', c); }
+  }), 10);
+}
+
 // ---------- TABS ----------
 function goTab(t) {
   document.querySelectorAll('nav button,.dw-item').forEach(x => x.classList.toggle('on', x.dataset.t === t));
@@ -859,7 +891,7 @@ function _showTab(tab) {
   }
   if (tab === 'miss') {
     v.innerHTML = `<div class="misspage">
-      <img class="miss-mascot" src="/mascot-love.png" alt="">
+      <img class="miss-mascot" src="${mascotFor(me.user, 'love')}" alt="">
       <button id="missBig"><span class="hb">💓</span><span id="tapN"></span></button>
       <div class="muted">tap berkali-kali buat sinyal lebih kuat</div>
       <div class="missstats" id="missStats"></div>
@@ -953,6 +985,7 @@ function _showTab(tab) {
     api('/league').then(lg => {
       const el = $('#league'); if (!el || !lg?.me) return;
       const row = (p, mine) => `<div class="lgrow">
+        <img class="lglynx" src="${mascotFor(mine ? me.user : me.partner, 'love')}" alt="">
         <span class="lgtier">${p.icon}</span>
         <div class="lginfo"><b>${mine ? 'Kamu' : esc(p.name)}</b><span>${p.tier} · ${p.pts} poin${p.next ? ` · next ${p.next}` : ' · MAX'}</span>
           <div class="lgbar"><i style="width:${p.next ? Math.min(100, Math.round(p.pts / p.next * 100)) : 100}%"></i></div></div>
@@ -1010,7 +1043,7 @@ function _showTab(tab) {
   }
   if (tab === 'ai') {
     v.innerHTML = `<div id="chat">
-      <div class="aihead"><div class="aiavatar aiart" id="aiprof" style="cursor:pointer"><img src="/mascot-ai.png" alt=""></div><div style="cursor:pointer" id="aiprof2"><b>${esc(me.user.ai_name || 'AI')}</b><span>${me.user.ai_name ? 'bestie AI-mu · tap = profil' : 'tap = kasih nama'}</span></div>
+      <div class="aihead"><div class="aiavatar aiart" id="aiprof" style="cursor:pointer"><img src="${mascotFor(me.user, 'phone')}" alt=""></div><div style="cursor:pointer" id="aiprof2"><b>${esc(me.user.ai_name || 'AI')}</b><span>${me.user.ai_name ? 'bestie AI-mu · tap = profil' : 'tap = kasih nama'}</span></div>
       <button id="vmode" class="mini" title="Mode suara: ngobrol hands-free">🎙️</button>
       <button id="aiToggle" class="mini">${me.user.ai_enabled ? '🔊 ON' : '🔇 OFF'}</button></div>
       <div id="msgs"></div>
@@ -1305,7 +1338,7 @@ async function renderHome(v) {
   const mMood = (hr >= 23 || hr < 6 || darkT) ? 'sleep' : (!answered ? 'letter' : (p.mood ? 'happy' : 'idle'));
   const greet = { sleep: 'udah larut — istirahat dulu ya 💤', letter: 'ada pertanyaan baru — jawab bareng yuk ✉️', happy: `dia lagi ${p.mood} — semoga harimu lembut 💜`, idle: 'siap nemenin hari kalian 🐾' };
   v.innerHTML = `<div class="home">
-    <div class="mascot"><img class="msvg" src="/mascot-wave.png" alt=""><div class="mtxt"><span class="mascot-hi">Hai ${esc(me.user.name)}!</span>${greet[mMood]}</div></div>
+    <div class="mascot"><img class="msvg" src="${mascotFor(me.partner)}" alt=""><div class="mtxt"><span class="mascot-hi">Hai ${esc(me.user.name)}!</span>${greet[mMood]}</div></div>
     ${isMday ? `<div class="hcard mday">🎂 <b>Monthsary ke-${mNum}!</b><span>${mNum} bulan kalian bareng 💕</span></div>` : ''}
     ${bdayBanner}
     <div class="hcard pcard">
@@ -1638,6 +1671,8 @@ function photoViewer(src) {
 
 const aiName = () => me?.user?.ai_name || 'AI';
 const pname = () => me?.user?.pet_name || me?.partner?.name || '—'; // panggilan sayang
+// mascot per gender — lynx pink (cewe) / ungu (cowo); fallback logo couple
+const mascotFor = (u, pose = 'wave') => u?.gender ? `/m-${u.gender}-${pose}.png` : '/logo-badge.png';
 const av = (u) => u?.avatar || (u?.name || '?')[0].toUpperCase();
 // avatar bisa emoji atau foto dari galeri (data URL)
 const avHtml = (u, cls = '') => u?.avatar?.startsWith('data:')
@@ -1868,7 +1903,7 @@ async function loadSchedules() {
       <button class="del" data-id="${s.id}" title="Hapus">🗑</button></div>`;
   }
   const sl = $('#slist'); if (!sl) return;
-  sl.innerHTML = html || `<div class="empty"><img class="empty-art" src="/mascot-cal.png" alt=""><b>Belum ada jadwal</b><p>Tambah jadwal bareng ${esc(pname())}</p></div>`;
+  sl.innerHTML = html || `<div class="empty"><img class="empty-art" src="${mascotFor(me.user, 'cal')}" alt=""><b>Belum ada jadwal</b><p>Tambah jadwal bareng ${esc(pname())}</p></div>`;
   document.querySelectorAll('.del').forEach(b => b.onclick = async () => { await api('/schedules/' + b.dataset.id, { method: 'DELETE' }); schedCache = await api('/schedules'); loadSchedules(); });
 }
 
@@ -2315,6 +2350,11 @@ function settings() {
       <div class="hqin"><input id="statusIn" placeholder="Status kamu (misal: lagi sibuk 💼)" maxlength="40" value="${esc(me.user.status || '')}"><button id="statusBtn" class="mini">Simpan</button></div>
       <div class="hqin"><input id="bdayIn" type="date" value="${me.user.bday || ''}"><button id="bdayBtn" class="mini">🎂</button></div>
       <div class="hsub" style="margin-top:-6px">↑ tanggal lahirmu — dia bakal diingetin pas ultahmu deket</div>
+      <div class="hqin" style="margin-top:4px"><span style="align-self:center;font-size:13px;color:var(--dim)">kamu:</span>
+        <button class="mini gpick ${me.user.gender !== 'cowo' ? 'on' : ''}" data-g="cewe" style="flex:1">🙋‍♀️ Cewe</button>
+        <button class="mini gpick ${me.user.gender === 'cowo' ? 'on' : ''}" data-g="cowo" style="flex:1">🙋‍♂️ Cowo</button>
+      </div>
+      <div class="hsub" style="margin-top:-6px">↑ maskot lynx-mu & dia nyesuaiin gender ini</div>
       <div class="hsub" style="margin-top:4px">🔕 jam tenang — kangen & ping ditahan (misal 23 → 7):</div>
       <div class="hqin">
         <select id="dndF" style="flex:1"><option value="" ${me.user.dnd_from == null ? 'selected' : ''}>— dari</option>${Array.from({ length: 24 }, (_, i) => `<option value="${i}" ${me.user.dnd_from === i ? 'selected' : ''}>${String(i).padStart(2, '0')}:00</option>`).join('')}</select>
@@ -2369,6 +2409,12 @@ function settings() {
     await api('/profile', { method: 'POST', body: { name: t } });
     toast('Nama disimpan ✨');
   };
+  el.querySelectorAll('.gpick').forEach(b => b.onclick = async () => {
+    me.user.gender = b.dataset.g;
+    el.querySelectorAll('.gpick').forEach(x => x.classList.toggle('on', x === b));
+    await api('/profile', { method: 'POST', body: { gender: b.dataset.g } });
+    toast(b.dataset.g === 'cowo' ? 'Lynx-mu ungu 🤵‍♂️' : 'Lynx-mu pink 💁‍♀️');
+  });
   el.querySelector('#dndBtn').onclick = async () => {
     const f = el.querySelector('#dndF').value, t = el.querySelector('#dndT').value;
     me.user.dnd_from = f === '' ? null : +f; me.user.dnd_to = t === '' ? null : +t;
