@@ -458,6 +458,8 @@ function connectSocket() {
     const list = $('#cmlist');
     if (list) {
       const empty = list.querySelector('.hsub'); if (empty) empty.remove();
+      const prev = chatCache[chatCache.length - 2];
+      if (!prev || new Date(prev.ts).toDateString() !== new Date(m.ts).toDateString()) list.insertAdjacentHTML('beforeend', cdateRow(m.ts));
       list.insertAdjacentHTML('beforeend', cmsgRow(m));
       list.scrollTop = list.scrollHeight;
     }
@@ -1714,6 +1716,22 @@ const cmsgRow = (m) => {
   const body = m.kind === 'img' ? `<img class="cimg" src="${m.text}">` : esc(m.text);
   return `<div class="cmsg ${mine ? 'me' : ''}" ${m.id ? `data-mid="${m.id}"` : ''}><div class="cbub">${body}<i>${msgTime(m.ts)}</i>${mine && m.id ? `<b class="cmdel" data-id="${m.id}">×</b>` : ''}</div></div>`;
 };
+// pemisah tanggal — "Hari ini / Kemarin / 25 Nov"
+const cdayLabel = ts => {
+  const d = new Date(ts), now = new Date(), yest = new Date(Date.now() - 864e5);
+  return d.toDateString() === now.toDateString() ? 'Hari ini' : d.toDateString() === yest.toDateString() ? 'Kemarin'
+    : d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' });
+};
+const cdateRow = ts => `<div class="cdate"><span>${cdayLabel(ts)}</span></div>`;
+const withDates = msgs => {
+  let last = '', out = '';
+  for (const m of msgs) {
+    const dk = new Date(m.ts).toDateString();
+    if (dk !== last) { last = dk; out += cdateRow(m.ts); }
+    out += cmsgRow(m);
+  }
+  return out;
+};
 // delegation hapus chat — berlaku di mini-chat & modal
 document.addEventListener('click', async (e) => {
   const d = e.target.closest('.cmdel');
@@ -1745,7 +1763,7 @@ function renderChatTab(v) {
     <div class="cphd">${avHtml(me.partner)}<div class="cpinfo"><b>${esc(pname())}</b><span id="cpStat">${partnerOnline ? '🟢 online' : partnerSeen ? '⚪ aktif ' + agoText(partnerSeen) : '⚪ offline'}</span></div>
       <div class="cphd-btns"><button id="cmSrch" class="cpbtn" title="Cari pesan">🔍</button><button id="cmBak" class="cpbtn" title="Backup chat">⬇️</button></div></div>
     <div id="csbar" class="csbar" style="display:none"><input id="csIn" placeholder="🔍 cari pesan…" maxlength="60" autocomplete="off"><div id="csres" class="csres"></div></div>
-    <div id="cmlist" class="cmlist">${chatCache.map(cmsgRow).join('') || `<div class="cpempty"><span>💬</span>belum ada chat<br><i>sapa ${esc(pname())} duluan 👋</i></div>`}</div>
+    <div id="cmlist" class="cmlist">${withDates(chatCache) || `<div class="cpempty"><span>💬</span>belum ada chat<br><i>sapa ${esc(pname())} duluan 👋</i></div>`}</div>
     <div class="cpin"><button id="cmImg" class="cpbtn" title="Kirim foto">📷</button><input id="cmIn" placeholder="Ketik pesan…" maxlength="500" autocomplete="off"><button id="cmSend" class="cpsend">➤</button><input type="file" id="cmFile" accept="image/*" capture="environment" hidden></div>
   </div>`;
   const list = v.querySelector('#cmlist');

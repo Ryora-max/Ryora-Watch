@@ -397,6 +397,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .cpmsg b { color:var(--accent2); margin-right:6px; font-size:11px; }
 .cpmsg.me b { color:#7ef0c9; }
 .cmlist { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:6px; min-height:180px; }
+.cdate { display:flex; justify-content:center; margin:6px 0 2px; }
+.cdate span { background:var(--soft); border:1px solid var(--line); color:var(--dim); font-size:10px; font-weight:700; padding:4px 12px; border-radius:99px; letter-spacing:.3px; }
 .cmsg { display:flex; }
 .cmsg .cbub { max-width:78%; background:var(--soft); border:1px solid var(--line); border-radius:14px 14px 14px 4px;
   padding:9px 13px; font-size:14px; line-height:1.4; }
