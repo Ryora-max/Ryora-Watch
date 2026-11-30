@@ -549,6 +549,8 @@ function connectSocket() {
     toast(`🧹 ${esc(d?.by || 'Dia')} reset ${d?.cats?.includes('ai') || d?.cats?.length >= 12 ? 'semua data' : (d?.cats || []).join(', ')} — me-refresh…`, 2500);
     setTimeout(() => location.reload(), 2600);
   });
+  // geofence — dia sampai di salah satu pin kalian
+  socket.on('partner:geo', d => { toast(`📍 ${esc(d?.name || 'Dia')} sampai ${esc(d?.pin || 'tempat kalian')} 🏠`); ding('pin'); });
 }
 
 let suitMyPick = null, suitWaiting = false;
@@ -566,12 +568,14 @@ function ding(kind = 'chat') {
       win:    [[659.3, 0], [784, .1], [1046.5, .22], [1318.5, .36]],
       care:   [[987.8, 0], [880, .14]],
       game:   [[784, 0], [987.8, .11], [1174.7, .22]],
+      pin:    [[659.3, 0], [987.8, .12]],
     };
+    const VOL = isSleepy() ? 0.35 : 1; // mode tidur — nada pelan
     (MOTIF[kind] || MOTIF.chat).forEach(([f, at]) => {
       const o = actx.createOscillator(), g = actx.createGain();
       o.frequency.value = f; o.type = 'sine';
       g.gain.setValueAtTime(0.0001, t + at);
-      g.gain.exponentialRampToValueAtTime(0.2, t + at + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.2 * VOL, t + at + 0.025);
       g.gain.exponentialRampToValueAtTime(0.0001, t + at + 0.55);
       o.connect(g).connect(actx.destination);
       o.start(t + at); o.stop(t + at + 0.6);
@@ -699,12 +703,26 @@ function startGeo() {
     geoState = 'on'; renderGeoCard();
     myLoc = { lat: p.coords.latitude, lng: p.coords.longitude };
     socket?.emit('location:update', myLoc);
+    geoCheck();
     if (map) {
       if (!markers.me) { markers.me = L.marker([myLoc.lat, myLoc.lng], { icon: mkIcon('#4fd8c0', avMarker(me.user)) }).addTo(map); map.setView([myLoc.lat, myLoc.lng], 15); }
       else markers.me.setLatLng([myLoc.lat, myLoc.lng]);
     }
     fitBoth(); updateTogether();
   }, e => { if (e.code === 1) { geoState = 'denied'; renderGeoCard(); } }, { enableHighAccuracy: true, maximumAge: 30000 });
+}
+
+// geofence halus — masuk radius pin → server kabarin dia "kamu sampai X"
+let pinsCache = null, pinsTs = 0; const geoInside = new Set();
+async function geoCheck() {
+  if (!myLoc || typeof L === 'undefined' || !me?.pair) return;
+  if (!pinsCache || Date.now() - pinsTs > 300000) { pinsCache = await api('/pins').catch(() => []); pinsTs = Date.now(); }
+  (pinsCache || []).forEach(p => {
+    if (p.lat == null) return;
+    const d = L.latLng(myLoc.lat, myLoc.lng).distanceTo([p.lat, p.lng]);
+    if (d < 300 && !geoInside.has(p.id)) { geoInside.add(p.id); socket?.emit('geo:enter', { pin: p.name }); }
+    else if (d > 800 && geoInside.has(p.id)) geoInside.delete(p.id);
+  });
 }
 
 function askGeo() {
@@ -1020,6 +1038,7 @@ function _showTab(tab) {
         <input id="st" placeholder="Judul (misal: ☕ Call yuk)" maxlength="80">
         <div class="hqin"><input id="stime" type="datetime-local"><select id="srep"><option value="">sekali</option><option value="daily">🔁 harian</option><option value="weekly">🔁 mingguan</option></select></div>
         <button id="sadd">Tambah</button>
+        <button id="sics" class="ghost" style="margin-top:4px">📥 Sync ke kalender HP (.ics)</button>
       </div>
       <div id="scal" style="display:none"></div>
       <div id="slist"></div>
@@ -1036,6 +1055,12 @@ function _showTab(tab) {
     $('#stime').value = new Date(nx.getTime() - nx.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     $('#sadd').onclick = addSchedule;
     $('#st').onkeydown = e => { if (e.key === 'Enter') addSchedule(); };
+    $('#sics').onclick = async () => {
+      const r = await fetch('/api/schedules.ics', { headers: { 'x-token': token } });
+      const b = await r.blob(); const a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = 'lynx-jadwal.ics'; a.click();
+      URL.revokeObjectURL(a.href); toast('File .ics terunduh — buka buat masukin ke kalender HP 📅');
+    };
 
     $('#segList').onclick = () => { $('#segList').classList.add('on'); $('#segCal').classList.remove('on'); $('#scal').style.display = 'none'; $('#slist').style.display = ''; };
     $('#segCal').onclick = () => { $('#segCal').classList.add('on'); $('#segList').classList.remove('on'); $('#slist').style.display = 'none'; $('#scal').style.display = ''; renderCal(); };
@@ -1116,7 +1141,14 @@ function renderKita(v) {
       <div id="galAct" style="margin-top:8px"></div>
     </div>
     <div class="msect"><b><em class="ic">🎨</em> Tampilan</b>
-      <div class="themrow">${[['', '💜', 'Lilac'], ['sakura', '🌸', 'Sakura'], ['mint', '🍃', 'Mint'], ['peach', '🍑', 'Peach'], ['night', '🌙', 'Malam']].map(([t, e, n]) => `<button class="tswatch ${(document.documentElement.dataset.theme || '') === t ? 'on' : ''}" data-t="${t}"><span>${e}</span><i>${n}</i></button>`).join('')}</div>
+      <div class="themrow">${[['', '💜', 'Lilac'], ['sakura', '🌸', 'Sakura'], ['mint', '🍃', 'Mint'], ['peach', '🍑', 'Peach'], ['night', '🌙', 'Malam'], ['custom', '🎨', 'Custom']].map(([t, e, n]) => `<button class="tswatch ${(document.documentElement.dataset.theme || '') === t ? 'on' : ''}" data-t="${t}"><span>${e}</span><i>${n}</i></button>`).join('')}</div>
+      <div class="hqin tstudio" style="margin-top:8px">
+        <input type="color" id="cAcc" value="${(JSON.parse(localStorage.cw_custom || '{}').acc) || '#8b6fd8'}" title="Warna utama">
+        <input type="color" id="cAcc2" value="${(JSON.parse(localStorage.cw_custom || '{}').acc2) || '#5aa7e0'}" title="Warna gradasi">
+        <input type="color" id="cBg" value="${(JSON.parse(localStorage.cw_custom || '{}').bg) || '#e6dbfb'}" title="Warna dasar">
+        <button id="cApply" class="mini">Terapkan</button>
+      </div>
+      <div class="hsub" style="margin-top:-4px">↑ racik tema sendiri — warna utama · gradasi · dasar</div>
       <button id="autoNight" class="ghost" style="width:100%;margin-top:8px"></button>
     </div>
     <details class="msect mfold"><summary>📦 Arsip &amp; Lainnya</summary>
@@ -1188,9 +1220,18 @@ function renderKita(v) {
     feed.innerHTML = (home?.feed || []).length ? `<div class="hlabel" style="margin:8px 0 4px">⚡ Aktivitas kalian</div>` + home.feed.slice(0, 15).map(f => `<div class="feedrow"><span class="fwho ${f.mine ? '' : 'them'}">${esc(f.mine ? 'Kamu' : f.who)}</span><span class="ftxt">${esc(f.text)}</span><span class="fwhen">${agoText(f.ts)}</span></div>`).join('') : '<div class="hsub">belum ada aktivitas</div>';
   })();
   q('.themrow') && v.querySelectorAll('.tswatch').forEach(b => b.onclick = () => {
-    document.documentElement.dataset.theme = b.dataset.t;
     localStorage.cw_theme = b.dataset.t;
+    applyTheme();
     v.querySelectorAll('.tswatch').forEach(x => x.classList.toggle('on', x === b));
+    if (b.dataset.t === 'custom') q('.tstudio')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  // 🎨 theme studio — racik warna sendiri
+  q('#cApply') && (q('#cApply').onclick = () => {
+    localStorage.cw_custom = JSON.stringify({ acc: q('#cAcc').value, acc2: q('#cAcc2').value, bg: q('#cBg').value });
+    localStorage.cw_theme = 'custom';
+    applyTheme();
+    v.querySelectorAll('.tswatch').forEach(x => x.classList.toggle('on', x.dataset.t === 'custom'));
+    toast('Tema custom diterapkan 🎨');
   });
   // 🌙 auto malam — malem 19.00–05.00 tema otomatis Cozy Night
   const autoBtn = q('#autoNight');
@@ -1399,9 +1440,16 @@ async function renderHome(v) {
       <div class="ginfo"><div class="gstage-t" id="gName">Taman kalian</div>
       <div class="hsub" id="gSub">tumbuh bareng tiap interaksi 💜</div>
       <div class="gbar"><i id="gBar" style="width:0%"></i></div></div></div></div>
+    ${!partnerOnline && partnerSeen && (Date.now() - partnerSeen) > 24 * 3600e3 && localStorage.cw_nudge !== todayKey() ? `
+    <div class="hcard nudge"><span>🥺 ${esc(pname())} udah <b>${agoText(partnerSeen)}</b> nggak mampir — kangenin yuk?</span>
+      <button id="nudgeBtn" class="mini">💓 Kangenin</button><b id="nudgeX" class="nx">×</b></div>` : ''}
+    ${d.week && (d.week.msgs + d.week.miss + d.week.photos + d.week.habits + d.week.games) > 0 ? `
+    <div class="hcard wkcard"><div class="hlabel"><em class="ic">📊</em> ${new Date().getDay() === 1 ? 'Rekap minggu lalu ✨' : '7 hari terakhir'}</div>
+      <div class="wkrow">${[['💬', d.week.msgs], ['💓', d.week.miss], ['📸', d.week.photos], ['🎯', d.week.habits], ['🎮', d.week.games], ['💌', d.week.letters]].filter(x => x[1] > 0).map(([e, n]) => `<span>${e} ${n}</span>`).join('')}${d.week.saved ? `<span>🏦 +Rp${Math.round(d.week.saved / 1000)}rb</span>` : ''}${d.week.spent ? `<span>💸 −Rp${Math.round(d.week.spent / 1000)}rb</span>` : ''}</div></div>` : ''}
     <div class="hmood"><span class="hsub">mood kamu</span><div class="moodrow">${['😊','🥰','😴','🥺','😤','🤒','🔥','🎉'].map(e => `<button class="mood ${me.user.mood === e ? 'on' : ''}" data-m="${e}">${e}</button>`).join('')}</div></div>
     <div class="hchips">
       <div class="hchip">🔥 ${d.streak || 0} hari</div>
+      <div class="hchip" title="hari di mana dua-duanya aktif">💞 ${d.loveStreak || 0} bareng</div>
       ${me.pair.next_meet ? `<div class="hchip" id="hNext">✈️ ${(() => { const dd = Math.ceil((me.pair.next_meet - Date.now()) / 86400000); return dd > 0 ? dd + ' hari lagi' : 'ketemu hari ini!'; })()}</div>`
         : next ? `<div class="hchip" id="hNext">⏰ ${new Date(next.start_time).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} ${esc(next.title.slice(0, 10))}</div>`
         : `<div class="hchip" id="hNext">🎂 ${nextMonthsary().days} hari → monthsary</div>`}
@@ -1518,6 +1566,10 @@ async function renderHome(v) {
   // 💬 mini-chat
   api('/msgs').then(m => { if (Array.isArray(m)) { chatCache = m; renderChatPrev(); } }).catch(() => {});
   $('#chatAll').onclick = () => goTab('chat');
+  const nb = $('#nudgeBtn');
+  if (nb) nb.onclick = () => { socket?.emit('miss:send', { pattern: 1 }); localStorage.cw_nudge = todayKey(); nb.closest('.nudge')?.remove(); toast(`💓 Sinyal kangen terkirim ke ${pname()}`); ding('miss'); };
+  const nx = $('#nudgeX');
+  if (nx) nx.onclick = () => { localStorage.cw_nudge = todayKey(); nx.closest('.nudge')?.remove(); };
   if (partnerLoc?.lat != null) placeName(partnerLoc.lat, partnerLoc.lng).then(n => { const e = $('#hplace'); if (e && n) e.textContent = '📍 ' + n; });
   api('/garden').then(g => {
     if (!g || !$('#gStage')) return;
@@ -1613,7 +1665,9 @@ const sendChatImg = (file) => {
 // chat = tab dedicated — halaman penuh di #view
 function renderChatTab(v) {
   v.innerHTML = `<div class="chatpg">
-    <div class="cphd">${avHtml(me.partner)}<div class="cpinfo"><b>${esc(pname())}</b><span id="cpStat">${partnerOnline ? '🟢 online' : partnerSeen ? '⚪ aktif ' + agoText(partnerSeen) : '⚪ offline'}</span></div></div>
+    <div class="cphd">${avHtml(me.partner)}<div class="cpinfo"><b>${esc(pname())}</b><span id="cpStat">${partnerOnline ? '🟢 online' : partnerSeen ? '⚪ aktif ' + agoText(partnerSeen) : '⚪ offline'}</span></div>
+      <div class="cphd-btns"><button id="cmSrch" class="cpbtn" title="Cari pesan">🔍</button><button id="cmBak" class="cpbtn" title="Backup chat">⬇️</button></div></div>
+    <div id="csbar" class="csbar" style="display:none"><input id="csIn" placeholder="🔍 cari pesan…" maxlength="60" autocomplete="off"><div id="csres" class="csres"></div></div>
     <div id="cmlist" class="cmlist">${chatCache.map(cmsgRow).join('') || `<div class="cpempty"><span>💬</span>belum ada chat<br><i>sapa ${esc(pname())} duluan 👋</i></div>`}</div>
     <div class="cpin"><button id="cmImg" class="cpbtn" title="Kirim foto">📷</button><input id="cmIn" placeholder="Ketik pesan…" maxlength="500" autocomplete="off"><button id="cmSend" class="cpsend">➤</button><input type="file" id="cmFile" accept="image/*" capture="environment" hidden></div>
   </div>`;
@@ -1625,6 +1679,37 @@ function renderChatTab(v) {
   v.querySelector('#cmImg').onclick = () => v.querySelector('#cmFile').click();
   v.querySelector('#cmFile').onchange = e => { sendChatImg(e.target.files[0]); e.target.value = ''; };
   list.onclick = e => { if (e.target.classList.contains('cimg')) photoViewer(e.target.src); };
+  // 🔍 cari pesan — debounce, hasil dropdown
+  const csbar = v.querySelector('#csbar'), csIn = v.querySelector('#csIn'), csres = v.querySelector('#csres');
+  v.querySelector('#cmSrch').onclick = () => { const on = csbar.style.display === 'none'; csbar.style.display = on ? '' : 'none'; if (on) csIn.focus(); else csres.innerHTML = ''; };
+  let csT = null;
+  csIn.oninput = () => {
+    clearTimeout(csT);
+    csT = setTimeout(async () => {
+      const q = csIn.value.trim();
+      if (q.length < 2) { csres.innerHTML = ''; return; }
+      const r = await api('/msgs/search?q=' + encodeURIComponent(q));
+      csres.innerHTML = r.length ? r.map(m => `<div class="csitem" data-ts="${m.ts}"><b>${m.mine ? 'Kamu' : esc(m.from_name || '')}</b> ${esc(m.text.slice(0, 80))}<em>${agoText(m.ts)}</em></div>`).join('')
+        : '<div class="hsub" style="padding:8px">nggak ketemu 😅</div>';
+    }, 350);
+  };
+  // ⬇️ backup chat → .txt rapi
+  v.querySelector('#cmBak').onclick = async () => {
+    const all = await api('/msgs?n=5000');
+    if (!all?.length) return toast('Belum ada chat buat di-backup');
+    const txt = 'LYNX LIFE — arsip chat ' + me.user.name + ' & ' + pname() + '\n' + '='.repeat(40) + '\n\n'
+      + all.map(m => `[${new Date(m.ts).toLocaleString('id-ID')}] ${m.from_name || (m.mine ? me.user.name : pname())}: ${m.kind === 'img' ? '📷 (foto)' : m.text}`).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
+    a.download = `lynx-chat-${todayKey()}.txt`; a.click(); URL.revokeObjectURL(a.href);
+    localStorage.cw_last_bak = Date.now();
+    toast(`${all.length} pesan di-backup 💾`);
+  };
+  // reminder backup mingguan — tiap Minggu sekali
+  if (new Date().getDay() === 0 && localStorage.cw_bakhint !== todayKey() && (!localStorage.cw_last_bak || Date.now() - localStorage.cw_last_bak > 7 * 86400000)) {
+    localStorage.cw_bakhint = todayKey();
+    setTimeout(() => toast('💾 Minggu backup! Tap ⬇️ di atas buat simpan arsip chat kalian', 6000), 1500);
+  }
 }
 
 // ---------- ULAR TANGGA — race ke 100, state di server ----------
@@ -2548,9 +2633,29 @@ if (localStorage.cw_theme != null && !(localStorage.cw_theme in _tmap) && !['sak
 if (localStorage.cw_theme in _tmap) localStorage.cw_theme = _tmap[localStorage.cw_theme];
 // tema otomatis — malem 19.00–05.00 → Cozy Night, siang → pastel pilihanmu.
 // cw_themeauto '0' = auto malam mati (bisa dimatiin di tab Kita → Tampilan).
+const isSleepy = () => { const h = new Date().getHours(); return h >= 23 || h < 6; };
+const hexRgb = h => { const n = parseInt(String(h).replace('#', ''), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const mixW = (h, k) => { const [r, g, b] = hexRgb(h || '#e6dbfb'); return `rgb(${Math.round(r + (255 - r) * k)},${Math.round(g + (255 - g) * k)},${Math.round(b + (255 - b) * k)})`; };
+const CSTYLES = ['--accent', '--accent2', '--grad', '--chip', '--card2', '--soft', '--line', '--shadow', '--bodybg'];
 const applyTheme = () => {
   const h = new Date().getHours(), night = h >= 19 || h < 5;
-  document.documentElement.dataset.theme = (night && localStorage.cw_themeauto !== '0') ? 'night' : (localStorage.cw_theme || '');
+  const de = document.documentElement;
+  const t = (night && localStorage.cw_themeauto !== '0') ? 'night' : (localStorage.cw_theme || '');
+  de.dataset.theme = t;
+  if (t === 'custom') {
+    const c = JSON.parse(localStorage.cw_custom || '{}');
+    if (c.acc) {
+      const [r, g, b] = hexRgb(c.acc), [r2, g2, b2] = hexRgb(c.acc2 || c.acc);
+      const s = de.style;
+      s.setProperty('--accent', c.acc); s.setProperty('--accent2', c.acc2 || c.acc);
+      s.setProperty('--grad', `linear-gradient(135deg,${c.acc2 || c.acc},${c.acc})`);
+      s.setProperty('--chip', `linear-gradient(135deg,rgba(${r2},${g2},${b2},.18),rgba(${r},${g},${b},.16))`);
+      s.setProperty('--card2', `rgba(${r},${g},${b},.07)`); s.setProperty('--soft', `rgba(${r},${g},${b},.055)`);
+      s.setProperty('--line', `rgba(${r},${g},${b},.13)`); s.setProperty('--shadow', `rgba(${r},${g},${b},.17)`);
+      s.setProperty('--bodybg', `radial-gradient(1000px 480px at 50% -12%,${c.bg || '#e6dbfb'},transparent),linear-gradient(180deg,${mixW(c.bg, .3)} 0%,${mixW(c.bg, .78)} 55%,${mixW(c.bg, .5)} 100%)`);
+    }
+  } else CSTYLES.forEach(p => de.style.removeProperty(p));
+  document.body.classList.toggle('sleepy', isSleepy());
 };
 applyTheme();
 setInterval(applyTheme, 60000);

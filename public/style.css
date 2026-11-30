@@ -863,3 +863,35 @@ header .who { flex:1; min-width:0; }
 .npitem { cursor:pointer; }
 .npchev { margin-left:auto; color:var(--accent); font-size:18px; font-weight:800; opacity:.7; align-self:center; }
 .npitem:active { transform:scale(.98); }
+
+/* 💤 mode tidur 23-06 — mascot bobo + suasana lebih kalem */
+.sleepy .msvg { filter:saturate(.75) brightness(.92) drop-shadow(0 4px 14px var(--shadow)); }
+.sleepy .mascot { position:relative; }
+.sleepy .mascot::after { content:'💤'; position:absolute; top:2px; left:64px; font-size:22px; animation:zzz 2.4s ease-in-out infinite; }
+@keyframes zzz { 0%,100%{ transform:translate(0,0) scale(.85); opacity:.5 } 50%{ transform:translate(7px,-8px) scale(1.1); opacity:1 } }
+.sleepy .hcard { opacity:.94; }
+
+/* 🥺 nudge — dia lama nggak mampir */
+.nudge { display:flex; align-items:center; gap:8px; padding:10px 12px; border:1px dashed var(--line); }
+.nudge span { flex:1; font-size:13px; }
+.nudge .mini { flex-shrink:0; }
+.nudge .nx { color:var(--dim); font-size:18px; padding:0 4px; cursor:pointer; }
+
+/* 📊 weekly wrap strip */
+.wkcard { padding:10px 14px; }
+.wkrow { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:13px; font-weight:700; color:var(--text); }
+.wkrow span { white-space:nowrap; }
+
+/* chat header buttons + search */
+.cphd-btns { margin-left:auto; display:flex; gap:6px; }
+.cphd-btns .cpbtn { width:34px; height:34px; }
+.csbar { padding:6px 10px; background:var(--card); border-bottom:1px solid var(--line); }
+.csbar input { width:100%; }
+.csres { max-height:180px; overflow-y:auto; margin-top:6px; }
+.csitem { padding:8px 10px; border-radius:10px; font-size:13px; background:var(--soft); margin-bottom:5px; }
+.csitem b { color:var(--accent); }
+.csitem em { display:block; font-style:normal; font-size:11px; color:var(--dim); margin-top:2px; }
+
+/* 🎨 theme studio color inputs */
+.tstudio input[type=color] { width:44px; height:38px; padding:2px; border:1px solid var(--line); border-radius:10px; background:var(--card); cursor:pointer; flex-shrink:0; }
+.tstudio .mini { flex:1; }

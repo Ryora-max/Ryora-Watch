@@ -130,6 +130,22 @@ app.delete('/api/schedules/:id', auth, (req, res) => {
   io.to(req.user.pair_id).emit('schedules:changed');
   res.json({ ok: true });
 });
+// export .ics — jadwal masuk kalender HP (Google/Apple/Samsung)
+app.get('/api/schedules.ics', auth, (req, res) => {
+  const rows = req.user.pair_id ? store.schedules(req.user.pair_id) : [];
+  const esc = s => String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
+  const dt = t => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const evs = rows.map(s => [
+    'BEGIN:VEVENT', `UID:${s.id}@lynxlife`, `DTSTAMP:${dt(Date.now())}`, `DTSTART:${dt(s.start_time)}`,
+    s.end_time ? `DTEND:${dt(s.end_time)}` : null, `SUMMARY:${esc(s.title)}`,
+    s.note ? `DESCRIPTION:${esc(s.note)}` : null,
+    s.repeat === 'daily' ? 'RRULE:FREQ=DAILY' : s.repeat === 'weekly' ? 'RRULE:FREQ=WEEKLY' : null,
+    'END:VEVENT',
+  ].filter(Boolean).join('\r\n'));
+  res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="lynx-jadwal.ics"');
+  res.send(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LYNX LIFE by Ryora//ID', 'CALSCALE:GREGORIAN', ...evs, 'END:VCALENDAR'].join('\r\n'));
+});
 
 // --- Location ---
 app.get('/api/partner/location', auth, (req, res) => {
@@ -205,6 +221,8 @@ app.get('/api/home', auth, (req, res) => {
     photos: pho.map(p => ({ mine: p.user_id === req.user.id, img: p.img, caption: p.caption, ts: p.ts, reacts: store.reactionsFor(req.user.pair_id, 'photo', day + ':' + p.user_id).map(r => ({ emoji: r.emoji, mine: r.user_id === req.user.id })) })),
     answerReacts: store.reactionsFor(req.user.pair_id, 'answer', day).map(r => ({ emoji: r.emoji, mine: r.user_id === req.user.id })),
     streak: store.missStreak(req.user.pair_id),
+    loveStreak: store.loveStreak(req.user.pair_id),
+    week: store.weekWrap(req.user.pair_id),
     feed: store.feed(req.user.pair_id, 8).map(f => ({ ...f, mine: f.uid === req.user.id, who: f.uid === req.user.id ? req.user.name : partner.name })),
     recap: {
       miss: store.missCount(req.user.pair_id, req.user.id, weekAgo.getTime()) + store.missCount(req.user.pair_id, partner.id, weekAgo.getTime()),
@@ -284,7 +302,15 @@ app.put('/api/pin/:id/photo', auth, (req, res) => {
 // --- mini-chat pasangan ---
 app.get('/api/msgs', auth, (req, res) => {
   if (!req.user.pair_id) return res.json([]);
-  res.json(store.cmsgs(req.user.pair_id).map(m => ({ ...m, mine: m.user_id === req.user.id })));
+  const n = Math.min(5000, Math.max(1, +req.query.n || 0)) || undefined;
+  res.json(store.cmsgs(req.user.pair_id, n).map(m => ({ ...m, mine: m.user_id === req.user.id })));
+});
+// cari pesan — buat search bar di chat
+app.get('/api/msgs/search', auth, (req, res) => {
+  if (!req.user.pair_id) return res.json([]);
+  const q = String(req.query.q || '').trim();
+  if (q.length < 2) return res.json([]);
+  res.json(store.searchCmsgs(req.user.pair_id, q).map(m => ({ ...m, mine: m.user_id === req.user.id })));
 });
 app.post('/api/msg', auth, (req, res) => {
   const kind = req.body?.kind === 'img' ? 'img' : 'text';
@@ -863,6 +889,7 @@ app.get('/api/ai/history', auth, (req, res) => {
 const online = new Map(); // userId -> socketId
 const batt = new Map();   // userId -> battery %
 const lastMiss = new Map();
+const geoDebounce = new Map(); // userId:pin -> ts terakhir notif geofence
 const touching = new Set(); // userId yang lagi tahan sentuh
 const suitPicks = new Map(); // pairId -> {userId: {hand, ts}}
 const TOD_TRUTH = [
@@ -951,6 +978,17 @@ io.on('connection', (socket) => {
     if (typeof lat !== 'number' || typeof lng !== 'number') return;
     store.setLoc(u.id, lat, lng);
     if (u.pair_id) socket.to(u.pair_id).emit('location:update', { lat, lng, ts: Date.now() });
+  });
+
+  // geofence — client lapor pas masuk area pin → kasih tau pasangannya
+  socket.on('geo:enter', ({ pin }) => {
+    const name = String(pin || '').slice(0, 60).trim();
+    if (!name || !u.pair_id) return;
+    const k = u.id + ':' + name;
+    if (Date.now() - (geoDebounce.get(k) || 0) < 10 * 60000) return; // 10 mnt per pin
+    geoDebounce.set(k, Date.now());
+    socket.to(u.pair_id).emit('partner:geo', { pin: name, name: u.name });
+    pushPartner(u, { title: '📍 ' + u.name, body: `baru sampai ${name}`, tag: 'geo' });
   });
 
   socket.on('battery:update', ({ level }) => {

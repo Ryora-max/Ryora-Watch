@@ -451,6 +451,45 @@ export const store = {
       .forEach(t => { try { db.prepare(`DELETE FROM ${t} WHERE pair_id=?`).run(pairId); } catch {} });
   },
 
+  // love streak — hari di mana DUA-DUANYA aktif (chat/kangen/habit/mood/foto/uang)
+  activityDays: (pairId) => {
+    const uids = db.prepare('SELECT id FROM users WHERE pair_id=?').all(pairId).map(r => r.id);
+    const days = uids.map(() => new Set());
+    const add = (rows, col) => rows.forEach(r => { const i = uids.indexOf(r[col]); if (i >= 0) days[i].add(new Date(r.ts).toDateString()); });
+    add(db.prepare('SELECT user_id, ts FROM couple_msgs WHERE pair_id=? ORDER BY ts DESC LIMIT 4000').all(pairId), 'user_id');
+    add(db.prepare('SELECT from_user AS user_id, ts FROM miss_events WHERE pair_id=? ORDER BY ts DESC LIMIT 3000').all(pairId), 'user_id');
+    add(db.prepare('SELECT hc.user_id, hc.ts FROM habit_checks hc JOIN habits h ON h.id=hc.habit_id WHERE h.pair_id=?').all(pairId), 'user_id');
+    add(db.prepare('SELECT user_id, ts FROM mood_log WHERE pair_id=?').all(pairId), 'user_id');
+    add(db.prepare('SELECT user_id, ts FROM photos WHERE pair_id=?').all(pairId), 'user_id');
+    add(db.prepare('SELECT user_id, ts FROM expenses WHERE pair_id=?').all(pairId), 'user_id');
+    return days;
+  },
+  loveStreak: (pairId) => {
+    const days = store.activityDays(pairId);
+    if (days.length < 2) return 0;
+    const both = new Set([...days[0]].filter(d => days[1].has(d)));
+    let streak = 0; const d = new Date();
+    if (!both.has(d.toDateString())) d.setDate(d.getDate() - 1);
+    while (both.has(d.toDateString())) { streak++; d.setDate(d.getDate() - 1); }
+    return streak;
+  },
+  // rekap mingguan — dipakai wrap card
+  weekWrap: (pairId) => {
+    const since = Date.now() - 7 * 86400000;
+    const c = (t) => db.prepare(`SELECT COUNT(*) c FROM ${t} WHERE pair_id=? AND ts>=?`).get(pairId, since).c;
+    return {
+      msgs: c('couple_msgs'), miss: c('miss_events'), photos: c('photos'), mems: c('memories'),
+      letters: c('letters'), games: c('suit_results'),
+      habits: db.prepare('SELECT COUNT(*) c FROM habit_checks hc JOIN habits h ON h.id=hc.habit_id WHERE h.pair_id=? AND hc.ts>=?').get(pairId, since).c,
+      spent: db.prepare("SELECT COALESCE(SUM(amount),0) s FROM expenses WHERE pair_id=? AND kind='out' AND pot='daily' AND ts>=?").get(pairId, since).s,
+      income: db.prepare("SELECT COALESCE(SUM(amount),0) s FROM expenses WHERE pair_id=? AND kind='in' AND pot='daily' AND ts>=?").get(pairId, since).s,
+      saved: db.prepare("SELECT COALESCE(SUM(amount),0) s FROM expenses WHERE pair_id=? AND kind='in' AND pot='saving' AND ts>=?").get(pairId, since).s,
+    };
+  },
+  searchCmsgs: (pairId, q) => db.prepare(
+    "SELECT m.*, u.name from_name FROM couple_msgs m JOIN users u ON u.id=m.user_id WHERE m.pair_id=? AND m.kind='text' AND m.text LIKE ? ESCAPE '\\' ORDER BY m.ts DESC LIMIT 50")
+    .all(pairId, '%' + String(q).replace(/[%_\\]/g, m => '\\' + m) + '%'),
+
   // reset per kategori — pair tetap utuh, cuma data pilihan yang dihapus
   resetPair: (pairId, cats) => {
     const del = (t) => { try { db.prepare(`DELETE FROM ${t} WHERE pair_id=?`).run(pairId); } catch {} };
