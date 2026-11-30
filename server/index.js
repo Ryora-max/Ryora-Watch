@@ -304,7 +304,7 @@ app.put('/api/pin/:id/photo', auth, (req, res) => {
 // --- mini-chat pasangan ---
 app.get('/api/msgs', auth, (req, res) => {
   if (!req.user.pair_id) return res.json([]);
-  const n = Math.min(5000, Math.max(1, +req.query.n || 0)) || undefined;
+  const n = Math.min(5000, Math.max(1, +req.query.n || 80));
   res.json(store.cmsgs(req.user.pair_id, n).map(m => ({ ...m, mine: m.user_id === req.user.id })));
 });
 // cari pesan — buat search bar di chat

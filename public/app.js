@@ -1121,7 +1121,7 @@ function _showTab(tab) {
       <button id="vmode" class="mini" title="Mode suara: ngobrol hands-free">🎙️</button>
       <button id="aiToggle" class="mini">${me.user.ai_enabled ? '🔊 ON' : '🔇 OFF'}</button></div>
       <div id="msgs"></div>
-      <div id="chips"><button class="chip">Jadwal hari ini apa?</button><button class="chip">Dia di mana?</button><button class="chip">Cuaca sekarang gimana?</button><button class="chip">Lagi kangen nih</button><button class="chip">💌 Puisi buat dia</button><button class="chip">💡 Ide date weekend</button><button class="chip">🫶 Semangatin aku dong</button><button class="chip">🌙 Ucapan malem buat dia</button></div>
+      <div id="chips"><button class="chip">Jadwal hari ini apa?</button><button class="chip">Dia di mana?</button><button class="chip">Cuaca sekarang gimana?</button><button class="chip">Lagi kangen nih</button><button class="chip">💌 Puisi buat dia</button><button class="chip">💡 Ide date weekend</button><button class="chip">💪 Semangatin aku dong</button><button class="chip">🌙 Ucapan malem buat dia</button></div>
       <div id="chatform"><button id="micBtn">🎤</button><input id="cin" placeholder="Tulis pesan…" maxlength="500"><button id="csend">➤</button></div></div>`;
     if (!chatMsgs.length) chatMsgs.push({ role: 'ai', text: `Hai ${me.user.name}! Aku ${aiName()} ✦ mau ngobrol apa? Tanya jadwal atau lokasi ${pname()} juga bisa.`, ts: Date.now() });
     renderMsgs();
@@ -1504,7 +1504,7 @@ async function renderHome(v) {
         <div class="lmslot">${heart(wt)}<em>${esc(pname())}</em></div>
         <div class="lmweek">${days.map(dy => { const r = lmap[dy] || {}; return `<div class="lmd"><span class="lmbars"><i class="lmdu" style="height:${r.m ? 4 + r.m * .16 : 3}px"></i><i class="lmdt" style="height:${r.t ? 4 + r.t * .16 : 3}px"></i></span><em>${new Date(dy).getDate()}</em></div>`; }).join('')}</div>
       </div>
-      <div class="hqin"><input type="range" id="lmIn" min="0" max="100" value="${wm ?? 70}"><b id="lmVal">${wm ?? 70}%</b><button id="lmBtn" class="mini">💗</button></div>
+      <div class="hqin"><input type="range" id="lmIn" min="0" max="100" value="${wm ?? 70}" style="--v:${wm ?? 70}%"><b id="lmVal">${wm ?? 70}%</b><button id="lmBtn" class="mini">💗</button></div>
       <div class="hsub">${wm == null ? 'seberapa kangen hari ini? geser & kirim — dia lihat live' : wt == null ? `menunggu ${esc(pname())} isi meter-nya…` : 'meter kalian hari ini 💕'}</div>
     </div>`; })()}
     <div class="hchips">
@@ -1629,7 +1629,7 @@ async function renderHome(v) {
   // 💗 love meter — slider live + kirim
   const lmIn = $('#lmIn');
   if (lmIn) {
-    lmIn.oninput = () => { $('#lmVal').textContent = lmIn.value + '%'; };
+    lmIn.oninput = () => { $('#lmVal').textContent = lmIn.value + '%'; lmIn.style.setProperty('--v', lmIn.value + '%'); };
     const lmSend = async () => {
       const r = await api('/love', { method: 'POST', body: { value: +lmIn.value } });
       if (r.ok) { toast(`💗 Meter kangenmu: ${lmIn.value}% — terkirim ke ${pname()}`); renderHome(v); }
