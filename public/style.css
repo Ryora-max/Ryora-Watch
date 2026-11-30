@@ -858,3 +858,8 @@ header .who { flex:1; min-width:0; }
 .rstgrid label:has(.rstc:checked) { border-color:var(--accent); background:linear-gradient(135deg,rgba(255,133,161,.12),rgba(184,146,255,.12)); box-shadow:0 4px 12px var(--shadow); }
 .rstc { accent-color:var(--accent); width:15px; height:15px; flex-shrink:0; }
 .rstbox .ghost { margin-top:6px; }
+
+/* notif item bisa diklik → loncat ke tab */
+.npitem { cursor:pointer; }
+.npchev { margin-left:auto; color:var(--accent); font-size:18px; font-weight:800; opacity:.7; align-self:center; }
+.npitem:active { transform:scale(.98); }

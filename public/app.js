@@ -767,15 +767,18 @@ async function refreshNotif() {
 }
 const bumpNotif = () => { clearTimeout(notifT); notifT = setTimeout(refreshNotif, 1200); };
 const NICO = { chat: '💬', miss: '💓', note: '📝', photo: '📸', mem: '🖼️', sched: '📅', habit: '🎯', bucket: '🌟', letter: '💌', voice: '🎤', pin: '📌', exp: '💰', sav: '🏦', game: '🎮', quiz: '💘', mood: '😊', goal: '🎯', capsule: '🎁' };
+// notif type → tab tujuan pas diklik
+const NGO = { chat: 'chat', miss: 'miss', game: 'miss', quiz: 'miss', sched: 'sched', habit: 'sched', exp: 'uang', sav: 'uang', goal: 'uang', pin: 'map', mood: 'home', letter: 'kita', capsule: 'kita', voice: 'kita', photo: 'kita', mem: 'kita', note: 'kita', bucket: 'kita' };
 async function openNotif() {
   if ($('.notifpanel')) { $('.notifpanel').remove(); return; }
   await refreshNotif();
   const el = document.createElement('div'); el.className = 'notifpanel';
-  el.innerHTML = `<div class="nphd"><b>🔔 Notifikasi</b><span>aktivitas terbaru</span></div>
+  el.innerHTML = `<div class="nphd"><b>🔔 Notifikasi</b><span>tap buat buka</span></div>
     <div class="nplist">${notifCache.length ? notifCache.map(x => `
-      <div class="npitem ${x.mine ? 'mine' : ''} ${!x.mine && x.ts > notifRead ? 'new' : ''}"><i>${NICO[x.type] || '✨'}</i><div><span>${esc(x.text)}</span><em>${esc(x.who || '')} · ${agoText(x.ts)}</em></div></div>`).join('')
+      <div class="npitem ${x.mine ? 'mine' : ''} ${!x.mine && x.ts > notifRead ? 'new' : ''}" data-go="${NGO[x.type] || 'home'}"><i>${NICO[x.type] || '✨'}</i><div><span>${esc(x.text)}</span><em>${esc(x.who || '')} · ${agoText(x.ts)}</em></div><b class="npchev">›</b></div>`).join('')
       : '<div class="npempty">belum ada notif — kabar dari dia muncul di sini 💜</div>'}</div>`;
   document.body.appendChild(el);
+  el.querySelectorAll('.npitem').forEach(it => it.onclick = () => { el.remove(); goTab(it.dataset.go || 'home'); });
   notifRead = Date.now(); localStorage.cw_notif_read = notifRead;
   const bd = $('#nbadge'); if (bd) bd.style.display = 'none';
   setTimeout(() => document.addEventListener('click', function c(e) {
