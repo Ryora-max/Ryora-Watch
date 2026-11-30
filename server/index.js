@@ -34,10 +34,14 @@ const io = new Server(http);
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: '3mb' }));
-// SW version = commit hash — tiap deploy otomatis refresh di HP tanpa bump manual
-const DEPLOY_VER = (() => { try { return execSync('git rev-parse --short HEAD').toString().trim(); } catch { return String(Date.now()); } })();
+// SW version = commit hash — dibaca ulang tiap 60s biar deploy baru ke-detect tanpa restart
+let depVer = 'x', depAt = 0;
+const deployVer = () => {
+  if (Date.now() - depAt > 60000) { depAt = Date.now(); try { depVer = execSync('git rev-parse --short HEAD').toString().trim(); } catch { depVer = String(Date.now()); } }
+  return depVer;
+};
 app.get('/sw.js', (req, res) => {
-  const sw = fs.readFileSync('public/sw.js', 'utf8').replace(/const CACHE = '[^']*'/, `const CACHE = 'ryora-${DEPLOY_VER}'`);
+  const sw = fs.readFileSync('public/sw.js', 'utf8').replace(/const CACHE = '[^']*'/, `const CACHE = 'ryora-${deployVer()}'`);
   res.type('application/javascript').send(sw);
 });
 app.use(express.static('public'));
