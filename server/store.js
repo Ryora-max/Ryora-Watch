@@ -450,4 +450,29 @@ export const store = {
       'couple_msgs', 'letters', 'pins', 'expenses', 'habits', 'quiz', 'suit_results', 'mood_log']
       .forEach(t => { try { db.prepare(`DELETE FROM ${t} WHERE pair_id=?`).run(pairId); } catch {} });
   },
+
+  // reset per kategori — pair tetap utuh, cuma data pilihan yang dihapus
+  resetPair: (pairId, cats) => {
+    const del = (t) => { try { db.prepare(`DELETE FROM ${t} WHERE pair_id=?`).run(pairId); } catch {} };
+    const uids = db.prepare('SELECT id FROM users WHERE pair_id=?').all(pairId).map(r => r.id);
+    const delU = (t) => { try { uids.forEach(u => db.prepare(`DELETE FROM ${t} WHERE user_id=?`).run(u)); } catch {} };
+    const MAP = {
+      chat:    () => del('couple_msgs'),
+      foto:    () => ['photos', 'memories', 'voices'].forEach(del),
+      surat:   () => ['letters', 'capsules'].forEach(del),
+      pin:     () => del('pins'),
+      uang:    () => { del('expenses'); try { db.prepare('DELETE FROM kv WHERE k=?').run('goal:' + pairId); } catch {} },
+      habit:   () => { try { db.prepare('DELETE FROM habit_checks WHERE habit_id IN (SELECT id FROM habits WHERE pair_id=?)').run(pairId); } catch {} del('habits'); del('schedules'); },
+      game:    () => { try { db.prepare('DELETE FROM quiz_guesses WHERE quiz_id IN (SELECT id FROM quiz WHERE pair_id=?)').run(pairId); } catch {} del('quiz'); del('suit_results'); },
+      mood:    () => { del('mood_log'); del('miss_events'); },
+      catatan: () => ['notes', 'answers'].forEach(del),
+      bucket:  () => del('bucket'),
+      reaksi:  () => del('reactions'),
+      ai:      () => { delU('chat_msgs'); delU('ai_facts'); },
+    };
+    const done = [];
+    cats.forEach(c => { if (MAP[c]) { MAP[c](); done.push(c); } });
+    return done;
+  },
+  RESET_CATS: ['chat', 'foto', 'surat', 'pin', 'uang', 'habit', 'game', 'mood', 'catatan', 'bucket', 'reaksi', 'ai'],
 };

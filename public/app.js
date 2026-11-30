@@ -544,6 +544,11 @@ function connectSocket() {
   });
   // badge notif refresh di SEMUA event pasangan (kecuali yang high-freq / bukan feed)
   socket.onAny(ev => { if (!/^(connect|disconnect|location|partner:battery|partner:status|touch:|focus:go)/.test(ev)) bumpNotif(); });
+  // dia reset data → device ini ikut refresh biar nggak nampilin data hantu
+  socket.on('data:reset', d => {
+    toast(`🧹 ${esc(d?.by || 'Dia')} reset ${d?.cats?.includes('ai') || d?.cats?.length >= 12 ? 'semua data' : (d?.cats || []).join(', ')} — me-refresh…`, 2500);
+    setTimeout(() => location.reload(), 2600);
+  });
 }
 
 let suitMyPick = null, suitWaiting = false;
@@ -1122,6 +1127,25 @@ function renderKita(v) {
       <button id="wrapYr" class="ghost">🗓️ Rekap ${new Date().getFullYear()}</button>
       <button id="exportBtn" class="ghost">⬇️ Export semua data</button>
       <button id="tourBtn" class="ghost">🧭 Tour aplikasi</button>
+      <div class="rstbox">
+        <div class="hlabel"><em class="ic">🧹</em> Reset data <span class="hsub">— pilih yang mau dihapus permanen</span></div>
+        <div class="rstgrid">
+          <label><input type="checkbox" class="rstc" value="chat"><span>💬 Chat</span></label>
+          <label><input type="checkbox" class="rstc" value="foto"><span>📸 Foto & memori</span></label>
+          <label><input type="checkbox" class="rstc" value="surat"><span>💌 Surat & kado</span></label>
+          <label><input type="checkbox" class="rstc" value="pin"><span>📌 Pin peta</span></label>
+          <label><input type="checkbox" class="rstc" value="uang"><span>💰 Keuangan</span></label>
+          <label><input type="checkbox" class="rstc" value="habit"><span>🎯 Habit & jadwal</span></label>
+          <label><input type="checkbox" class="rstc" value="game"><span>🎮 Game & quiz</span></label>
+          <label><input type="checkbox" class="rstc" value="mood"><span>😊 Mood & kangen</span></label>
+          <label><input type="checkbox" class="rstc" value="catatan"><span>📝 Catatan & Q&A</span></label>
+          <label><input type="checkbox" class="rstc" value="bucket"><span>🌟 Bucket list</span></label>
+          <label><input type="checkbox" class="rstc" value="reaksi"><span>❤️ Reaksi</span></label>
+          <label><input type="checkbox" class="rstc" value="ai"><span>🤖 Memori AI</span></label>
+        </div>
+        <button id="rstSel" class="ghost">🧹 Hapus yang dipilih</button>
+        <button id="rstAll" class="ghost" style="border-color:var(--accent);color:var(--accent)">⚠️ Reset SEMUANYA</button>
+      </div>
       ${deferredInstall ? '<button id="install" class="ghost">📲 Install aplikasi</button>' : ''}
       ${!deferredInstall && /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone ? '<button id="iosInstall" class="ghost">📲 Cara install di iPhone</button>' : ''}
       <button id="brk" class="ghost" style="border-color:var(--accent);color:var(--accent)">💔 Putus pair</button>
@@ -1232,6 +1256,23 @@ function renderKita(v) {
       const keep = ['cw_token', 'cw_theme', 'cw_theme_lock', 'cw_toured', 'cw_setup_done', 'cw_pitch', 'cw_geon'];
       Object.keys(localStorage).forEach(k => { if (!keep.includes(k)) localStorage.removeItem(k); });
       location.reload();
+    }
+  };
+  q('#rstSel').onclick = async () => {
+    const cats = [...v.querySelectorAll('.rstc:checked')].map(c => c.value);
+    if (!cats.length) return toast('Pilih dulu kategorinya 😅');
+    if (confirm(`Hapus permanen ${cats.length} kategori ini? Nggak bisa dibalikin.`)) {
+      const r = await api('/reset', { method: 'POST', body: { cats } });
+      if (r.ok) { toast(`${r.cleared.length} kategori dihapus 🧹`); setTimeout(() => location.reload(), 700); }
+      else toast(r.error || 'Gagal reset');
+    }
+  };
+  q('#rstAll').onclick = async () => {
+    if (confirm('RESET SEMUANYA? Semua data kalian dihapus permanen (pair tetap nyambung, kayak baru jadian).')
+      && confirm('Beneran yakin? Ini kesempatan terakhir 😬')) {
+      const r = await api('/reset', { method: 'POST', body: { all: true } });
+      if (r.ok) { toast('Semua data di-reset 🧹 kayak awal lagi'); setTimeout(() => location.reload(), 800); }
+      else toast(r.error || 'Gagal reset');
     }
   };
 }

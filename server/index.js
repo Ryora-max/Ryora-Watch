@@ -515,6 +515,16 @@ app.get('/api/feed', auth, (req, res) => {
   res.json(store.feed(req.user.pair_id, 15).map(f => ({ ...f, mine: f.uid === req.user.id, who: f.uid === req.user.id ? req.user.name : partner?.name })));
 });
 
+// reset data per kategori — 'semua' = semua kategori, pair tetap utuh
+app.post('/api/reset', auth, (req, res) => {
+  if (!req.user.pair_id) return res.status(400).json({ error: 'belum punya pair' });
+  let cats = Array.isArray(req.body?.cats) ? req.body.cats : [];
+  if (req.body?.all || cats.includes('semua')) cats = store.RESET_CATS;
+  const done = store.resetPair(req.user.pair_id, cats);
+  io.to(req.user.pair_id).emit('data:reset', { cats: done, by: req.user.name });
+  res.json({ ok: true, cleared: done });
+});
+
 // sapaan pagi otomatis — dipanggil sekali per hari per device
 app.post('/api/ai/greeting', auth, async (req, res) => {
   const partner = req.user.pair_id ? store.partnerOf(req.user) : null;
