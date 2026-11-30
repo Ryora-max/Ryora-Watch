@@ -1392,29 +1392,28 @@ function capsuleMenu() {
   loadCapsules();
 }
 
-// ---------- QUIZ "SEBERAPA KENAL" ----------
-const simMatch = (a, b) => {
-  const wa = String(a).toLowerCase().split(/\W+/).filter(w => w.length >= 3);
-  const wb = new Set(String(b).toLowerCase().split(/\W+/).filter(w => w.length >= 3));
-  return wa.some(w => wb.has(w));
-};
+// ---------- QUIZ "SEBERAPA KENAL" — pilihan ganda, tap opsi ----------
 async function quizMenu() {
   $('.settings')?.remove();
   const d = await api('/quiz');
   if (!d) return;
   const el = document.createElement('div'); el.className = 'settings card';
-  const revealRows = (answers, guesses, aName, gName) => d.qs.map((q, i) => `
-    <div class="qrow"><div class="qq">${esc(q)}</div>
-    <div class="qa">${esc(answers[i])} <i>— ${esc(aName)}</i></div>
-    <div class="qa ${simMatch(answers[i], guesses[i]) ? 'hit' : 'miss'}">${simMatch(answers[i], guesses[i]) ? '✅' : '💭'} ${esc(guesses[i])} <i>— tebakan ${esc(gName)}</i></div></div>`).join('');
-  const guessForm = (idpfx) => d.qs.map((q, i) => `<div class="hsub" style="text-align:left;margin-top:6px">${esc(q)}</div><input id="${idpfx}${i}" maxlength="120" placeholder="tebakanmu…">`).join('');
-  let html = `<h3>💘 Seberapa kenal</h3>`;
+  const N = d.qs.length;
+  const revealRows = (answers, guesses, aName, gName) => d.qs.map((q, i) => {
+    const hit = String(answers[i]) === String(guesses[i]);
+    return `<div class="qrow"><div class="qq">${i + 1}. ${esc(q.q)}</div>
+    <div class="qa">${esc(q.o[+answers[i]] ?? '–')} <i>— ${esc(aName)}</i></div>
+    <div class="qa ${hit ? 'hit' : 'miss'}">${hit ? '✅' : '💭'} ${esc(q.o[+guesses[i]] ?? '–')} <i>— tebakan ${esc(gName)}</i></div></div>`;
+  }).join('');
+  const optForm = (idpfx) => d.qs.map((q, i) => `<div class="qrow"><div class="qq">${i + 1}. ${esc(q.q)}</div>
+    <div class="qopts" id="${idpfx}${i}">${q.o.map((o, j) => `<button class="qopt" data-o="${j}">${esc(o)}</button>`).join('')}</div></div>`).join('');
+  let html = `<h3>💘 Seberapa kenal</h3><div class="hsub">5 soal pilihan ganda baru tiap hari — isi jawabanmu, biar ${esc(pname())} nebak!</div>`;
   // bagian tebak jawaban dia
   if (d.theirs && !d.theirs.myGuesses) {
-    html += `<div class="ssect"><b>🔮 Tebak jawaban ${esc(d.theirs.by)}</b>${guessForm('qg')}<button id="qsend" class="mini" style="width:100%">Kirim tebakan</button></div>`;
+    html += `<div class="ssect"><b>🔮 Tebak jawaban ${esc(d.theirs.by)}</b>${optForm('qg')}<button id="qsend" class="mini" style="width:100%">Kirim tebakan</button></div>`;
   } else if (d.theirs && d.theirs.myGuesses) {
-    const score = d.theirs.answers.filter((a, i) => simMatch(a, d.theirs.myGuesses[i])).length;
-    html += `<div class="ssect"><b>🔮 Tebakanmu vs jawaban ${esc(d.theirs.by)} — ${score}/3!</b>${revealRows(d.theirs.answers, d.theirs.myGuesses, d.theirs.by, 'kamu')}</div>`;
+    const score = d.theirs.answers.filter((a, i) => String(a) === String(d.theirs.myGuesses[i])).length;
+    html += `<div class="ssect"><b>🔮 Tebakanmu vs jawaban ${esc(d.theirs.by)} — ${score}/${N}!</b>${revealRows(d.theirs.answers, d.theirs.myGuesses, d.theirs.by, 'kamu')}</div>`;
   } else {
     html += `<div class="ssect"><b>🔮 Tebak dia</b><div class="hsub">${esc(pname())} belum isi quiz hari ini — ingetin dia ya!</div></div>`;
   }
@@ -1424,22 +1423,28 @@ async function quizMenu() {
       ? `<div class="ssect"><b>📋 Tebakan ${esc(d.mine.theirName || 'dia')} vs jawabanmu</b>${revealRows(d.mine.answers, d.mine.theirGuesses, 'kamu', d.mine.theirName || 'dia')}</div>`
       : `<div class="ssect"><b>📋 Quiz-mu</b><div class="hsub">jawabanmu tersimpan — nunggu ${esc(d.mine.theirName || 'dia')} nebak…</div></div>`;
   } else {
-    html += `<div class="ssect"><b>✍️ Isi jawabanmu (tentang dirimu)</b>${guessForm('qm')}<button id="qmine" class="mini" style="width:100%">Simpan & tantang dia</button></div>`;
+    html += `<div class="ssect"><b>✍️ Jawab tentang dirimu</b>${optForm('qm')}<button id="qmine" class="mini" style="width:100%">Simpan & tantang dia</button></div>`;
   }
   html += `<button id="qcls" class="ghost">Tutup</button>`;
   el.innerHTML = html;
   $('#view').appendChild(el);
+  el.querySelectorAll('.qopt').forEach(b => b.onclick = () => {
+    const grp = b.parentElement;
+    grp.querySelectorAll('.qopt').forEach(x => x.classList.toggle('on', x === b));
+    grp.dataset.sel = b.dataset.o;
+  });
+  const picks = pfx => d.qs.map((_, i) => el.querySelector('#' + pfx + i)?.dataset.sel);
   el.querySelector('#qcls').onclick = () => el.remove();
   el.querySelector('#qsend')?.addEventListener('click', async () => {
-    const guesses = [0, 1, 2].map(i => el.querySelector('#qg' + i).value.trim());
-    if (guesses.some(g => !g)) return toast('Isi semua tebakan dulu');
+    const guesses = picks('qg');
+    if (guesses.some(g => g == null)) return toast('Pilih semua tebakan dulu');
     const r = await api('/quiz/guess', { method: 'POST', body: { guesses } });
     if (r.ok) { el.remove(); quizMenu(); toast('Tebakan terkirim! Lihat jawaban aslinya 💘'); }
     else toast(r.error || 'gagal');
   });
   el.querySelector('#qmine')?.addEventListener('click', async () => {
-    const answers = [0, 1, 2].map(i => el.querySelector('#qm' + i).value.trim());
-    if (answers.some(a => !a)) return toast('Isi semua jawaban dulu');
+    const answers = picks('qm');
+    if (answers.some(a => a == null)) return toast('Pilih semua jawaban dulu');
     const r = await api('/quiz', { method: 'POST', body: { answers } });
     if (r.ok) { el.remove(); quizMenu(); toast(`Quiz terkirim — ${pname()} dikasih notif buat nebak! 💘`); }
     else toast(r.error || 'gagal');

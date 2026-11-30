@@ -485,25 +485,70 @@ app.get('/api/scores/week', auth, (req, res) => {
   res.json(out);
 });
 
-// --- quiz "seberapa kenal" ---
-const QUIZ_QS = ['Makanan favorit aku?', 'Hal kecil yang bikin aku senyum?', 'Mimpi terbesar aku?'];
+// --- quiz "seberapa kenal" — 40 soal pilihan ganda, 5 soal rotasi per hari ---
+const QUIZ_BANK = [
+  { q: 'makanan favoritku?', o: ['🍜 mie ayam', '🍗 ayam geprek', '🍕 pizza', '🍚 nasi goreng'] },
+  { q: 'minuman andalanku?', o: ['☕ kopi', '🧋 boba', '🍵 teh', '🥛 susu'] },
+  { q: 'kalau lagi bete aku maunya?', o: ['🎧 dengerin lagu', '😴 tidur', '🍟 ngemil', '💬 cerita ke kamu'] },
+  { q: 'genre film favoritku?', o: ['💘 romance', '👻 horror', '😂 komedi', '💥 action'] },
+  { q: 'liburan impianku?', o: ['🏖️ pantai', '⛰️ gunung', '🌆 kota besar', '🏯 luar negeri'] },
+  { q: 'aku paling suka dibangunin pagi pakai?', o: ['😘 ucapan sayang', '☕ kopi/teh', '📱 chat lucu', '🍳 sarapan'] },
+  { q: 'kalau dapat THR aku pertama beliin?', o: ['👕 baju baru', '📱 gadget', '🍖 makan enak', '💝 hadiah buat kamu'] },
+  { q: 'musik yang paling sering kuputar?', o: ['🎵 pop Indo', '🎸 rock', '🎤 dangdut', '🎶 barat galau'] },
+  { q: 'kalau marah aku biasanya?', o: ['🤫 diem dulu', '💬 langsung bilang', '😤 drama dikit', '🚶 pergi dulu'] },
+  { q: 'tempat paling nyaman buatku?', o: ['🛏️ kamar', '🏠 rumah kamu', '🏞️ alam', '🛋️ ruang tamu'] },
+  { q: 'hp atau dompet ketinggalan, aku panik duluan?', o: ['📱 hp', '👛 dompet', '🤷 santai aja', '😱 dua-duanya'] },
+  { q: 'aku tim?', o: ['🌅 morning person', '🌙 night owl', '😴 tidur aja', '🤔 tergantung mood'] },
+  { q: 'camilan favoritku?', o: ['🍫 coklat', '🍿 popcorn', '🍟 kentang', '🍬 permen'] },
+  { q: 'kalau hujan aku penginnya?', o: ['☕ minum hangat', '😴 pelukan tidur', '🌧️ main hujan', '🎬 nonton film'] },
+  { q: 'superpower yang kupilih?', o: ['🕊️ terbang', '👻 ngilang', '⏰ ulang waktu', '💭 baca pikiran'] },
+  { q: 'hal kecil yang bikin aku senyum?', o: ['💬 chat tiba-tiba', '🤗 pelukan', '🍬 jajan dibeliin', '😂 meme lucu'] },
+  { q: 'aku paling takut?', o: ['👻 hantu', '🕷️ serangga', '🏥 sendirian', '🐍 ular'] },
+  { q: 'warna favoritku?', o: ['💗 pink', '💜 ungu', '💙 biru', '🖤 hitam'] },
+  { q: 'kalau kangen parah aku biasanya?', o: ['📱 spam chat', '📞 langsung nelpon', '😶 diem liatin fotomu', '🎵 dengerin lagu kita'] },
+  { q: 'peliharaan impianku?', o: ['🐱 kucing', '🐶 anjing', '🐹 hamster', '🐰 kelinci'] },
+  { q: 'aku lebih suka dikasih?', o: ['💐 bunga', '🍫 coklat', '💌 surat', '🎁 barang lucu'] },
+  { q: 'masa kecilku paling sering?', o: ['📺 nonton kartun', '⚽ main di luar', '🎮 main game', '📚 baca komik'] },
+  { q: 'kalau nangis aku maunya?', o: ['🤗 dipeluk', '💬 didengerin', '🍦 dibeliin es krim', '😶 dibiarin sendiri dulu'] },
+  { q: 'transportasi favoritku?', o: ['🛵 motor', '🚗 mobil', '🚆 kereta', '✈️ pesawat'] },
+  { q: 'aku tipe kalau belanja?', o: ['🛒 langsung beli', '🤔 mikir lama', '📋 bandingin dulu', '💸 jarang belanja'] },
+  { q: 'dessert favoritku?', o: ['🍦 es krim', '🍰 cake', '🍮 puding', '🧁 cupcake'] },
+  { q: 'kalau weekend kosong aku maunya?', o: ['😴 rebahan', '🛵 jalan-jalan', '🍳 masak bareng', '🎬 nonton bareng'] },
+  { q: 'aku paling suka musim?', o: ['☀️ kemarau', '🌧️ hujan', '🌸 semi', '❄️ dingin'] },
+  { q: 'hal yang bikin aku langsung luluh?', o: ['🥹 kata-kata manis', '🤗 kejutan kecil', '💆 pijatan', '🍜 dibikinin makanan'] },
+  { q: 'kalau jadi miliarder aku beli duluan?', o: ['🏠 rumah buat kita', '🚗 mobil', '🌏 tiket keliling dunia', '💼 usaha'] },
+  { q: 'aku tim sosmed?', o: ['📸 Instagram', '🎵 TikTok', '💬 WhatsApp aja', '🐦 X/Twitter'] },
+  { q: 'bakat rahasiaku?', o: ['🎤 nyanyi', '💃 nari', '🎨 gambar', '🍳 masak'] },
+  { q: 'kalau kamu telat aku?', o: ['😤 sebel dulu', '🥺 khawatir', '📱 spam chat', '😌 santai nunggu'] },
+  { q: 'nongkrong favku?', o: ['🏪 warkop/angkringan', '☕ cafe', '🛍️ mall', '🏠 di rumah aja'] },
+  { q: 'aku mau dipanggil?', o: ['💖 sayang', '😘 cintaku', '👑 baby/kakak', '🐻 nama panggilan lucu'] },
+  { q: 'olahraga yang kusukai?', o: ['🏃 lari', '🏸 badminton', '⚽ futsal', '🧘 yoga'] },
+  { q: 'kalau lagi sulit aku cerita ke?', o: ['💑 kamu', '👭 sahabat', '👨‍👩‍👧 keluarga', '📓 diem simpan sendiri'] },
+  { q: 'hadiah paling berkesan?', o: ['💌 surat tulis tangan', '📸 foto bareng', '🎁 barang favorit', '🤗 kehadiran'] },
+  { q: 'aku tim nasi?', o: ['🍚 nasi banyak', '🍜 mie aja', '🍞 roti', '🥗 lauk doyan'] },
+  { q: 'mimpi terbesar kita nanti?', o: ['🏠 rumah sendiri', '👨‍👩‍👧 keluarga kecil', '🌏 jalan-jalan bareng', '💍 nikah tahun depan'] },
+];
+const QUIZ_N = 5;
+const quizToday = () => { const dn = Math.floor(Date.parse(dayKey()) / 864e5), off = (dn * QUIZ_N) % QUIZ_BANK.length; return [...Array(QUIZ_N)].map((_, i) => QUIZ_BANK[(off + i) % QUIZ_BANK.length]); };
 app.get('/api/quiz', auth, (req, res) => {
-  if (!req.user.pair_id) return res.json({ qs: QUIZ_QS });
+  const qs = quizToday();
+  if (!req.user.pair_id) return res.json({ qs });
   const day = dayKey(), p = store.partnerOf(req.user);
   const mine = store.quizGet(req.user.pair_id, day, req.user.id);
   const theirs = p ? store.quizGet(req.user.pair_id, day, p.id) : null;
   const myGuesses = theirs ? store.quizGuessGet(theirs.id, req.user.id) : null;
   const theirGuesses = mine && p ? store.quizGuessGet(mine.id, p.id) : null;
   res.json({
-    qs: QUIZ_QS,
+    qs,
     mine: mine ? { answers: JSON.parse(mine.answers), theirGuesses: theirGuesses ? JSON.parse(theirGuesses.guesses) : null, theirName: p?.name } : null,
     theirs: theirs ? { by: theirs.by_name, answers: myGuesses ? JSON.parse(theirs.answers) : null, myGuesses: myGuesses ? JSON.parse(myGuesses.guesses) : null } : null,
   });
 });
+const validQuizIdx = arr => arr.length === QUIZ_N && arr.every(a => ['0', '1', '2', '3'].includes(String(a)));
 app.post('/api/quiz', auth, (req, res) => {
   if (!req.user.pair_id) return res.status(400).json({ error: 'no pair' });
-  const ans = (req.body?.answers || []).slice(0, 3).map(a => String(a).trim().slice(0, 120));
-  if (ans.length < 3 || ans.some(a => !a)) return res.status(400).json({ error: 'invalid' });
+  const ans = (req.body?.answers || []).slice(0, QUIZ_N).map(a => String(a));
+  if (!validQuizIdx(ans)) return res.status(400).json({ error: 'invalid' });
   store.quizSet(req.user.pair_id, dayKey(), req.user.id, ans);
   io.to(req.user.pair_id).emit('home:changed');
   pushPartner(req.user, { title: '💘 LYNX LIFE', body: `${req.user.name} isi quiz "seberapa kenal" — coba tebak jawabannya!`, tag: 'quiz' });
@@ -514,8 +559,8 @@ app.post('/api/quiz/guess', auth, (req, res) => {
   const p = store.partnerOf(req.user);
   const q = p && store.quizGet(req.user.pair_id, dayKey(), p.id);
   if (!q) return res.status(400).json({ error: 'dia belum isi quiz hari ini' });
-  const gs = (req.body?.guesses || []).slice(0, 3).map(a => String(a).trim().slice(0, 120));
-  if (gs.length < 3 || gs.some(a => !a)) return res.status(400).json({ error: 'invalid' });
+  const gs = (req.body?.guesses || []).slice(0, QUIZ_N).map(a => String(a));
+  if (!validQuizIdx(gs)) return res.status(400).json({ error: 'invalid' });
   store.quizGuessSet(q.id, req.user.id, gs);
   const answers = JSON.parse(q.answers);
   io.to(req.user.pair_id).emit('home:changed');
