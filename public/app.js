@@ -500,6 +500,14 @@ function connectSocket() {
     if (g.phase === 'done') { if (g.match && g.mine?.[me.user.id]) heartRain(25); }
     renderMatch(g);
   });
+  socket.on('mem:state', (g) => {
+    if (!window._memG && !g.done && g.turn !== me.user.id && currentTab !== 'miss') { toast('🃏 Dia ngajak Memory Emoji!', 3000); document.querySelector('[data-t="miss"]')?.click(); }
+    renderMem(g);
+  });
+  socket.on('dnum:state', (g) => {
+    if (g.phase === 'pick' && !window._dnumG && currentTab !== 'miss') { toast('🔢 Dia ngajak Duel Angka!', 3000); document.querySelector('[data-t="miss"]')?.click(); }
+    renderDnum(g);
+  });
   socket.on('pins:changed', () => { if (map) loadPins(); });
   socket.on('ulta:state', (s) => {
     if (s.end) { ultaState = null; $('.ultamodal')?.remove(); toast('🐍 Ular tangga ditutup'); return; }
@@ -969,6 +977,19 @@ function _showTab(tab) {
             <div id="matchOpts" class="matchopts" style="display:none"></div>
           </div>
         </div>
+        <div class="playgrid" style="margin-top:8px">
+          <div class="playbox"><div class="pbt"><em class="ic icv">🃏</em> Memory</div>
+            <div id="memState" class="hsub" style="min-height:16px;text-align:center">cari pasangan emoji — bergantian!</div>
+            <div id="memBoard" class="memboard" style="display:none"></div>
+            <div id="memScore" class="muted" style="font-size:10px;text-align:center;min-height:12px"></div>
+            <button id="memBtn" class="mini" style="width:100%">Mulai</button>
+          </div>
+          <div class="playbox"><div class="pbt"><em class="ic icb">🔢</em> Duel angka</div>
+            <div id="dnumState" class="hsub" style="min-height:16px;text-align:center">siapa nebak paling dekat target?</div>
+            <div class="hqin" id="dnumRow" style="display:none"><input id="dnumIn" type="number" inputmode="numeric" min="1" max="100" placeholder="1-100"><button id="dnumPick" class="mini">Kirim</button></div>
+            <button id="dnumBtn" class="mini" style="width:100%">Mulai</button>
+          </div>
+        </div>
         <button id="ultaBtn" class="sbtn" style="--c:#ff8fb1;width:100%;margin-top:8px"><em class="ic icp">🐍</em><span>Ular Tangga — race ke 100 bareng!</span></button>
         <button id="quizBtn" class="sbtn" style="--c:#f0b93c;width:100%;margin-top:8px"><em class="ic icg">💘</em><span>Quiz "seberapa kenal"</span></button>
         <div class="league" id="league"></div>
@@ -976,6 +997,8 @@ function _showTab(tab) {
       </div>
       <div class="msect"><b><em class="ic icg">🪙</em> Acak bareng <span class="hsub">— hasil sama di dua HP, nggak bisa curang</span></b>
         <button class="randbtn coinflip" data-t="coin"><svg class="coinface" viewBox="0 0 48 48" width="42" height="42"><defs><linearGradient id="coing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe6a8"/><stop offset=".55" stop-color="#f0b93c"/><stop offset="1" stop-color="#d99a1f"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="url(#coing)" stroke="#c98a12" stroke-width="2"/><circle cx="24" cy="24" r="15" fill="none" stroke="#fff3cf" stroke-width="2.5" stroke-dasharray="4 5"/><text x="24" y="30.5" text-anchor="middle" font-size="17" font-weight="800" fill="#8a5e00" font-family="Fredoka,sans-serif">L</text></svg><span><b>Lempar koin</b><i>ANGKA atau GAMBAR — biar koin yang mutusin</i></span></button>
+        <button class="randbtn coinflip" data-t="dspin" style="margin-top:8px"><span class="coinface">🎡</span><span><b>Date spin</b><i>bingung mau ngapain — roda milihin ide date</i></span></button>
+        <button class="randbtn coinflip" data-t="dice" style="margin-top:8px"><span class="coinface">🎲</span><span><b>Lempar dadu</b><i>angka 1–6 muncul sama di dua HP</i></span></button>
       </div>
       <div class="msect"><b><em class="ic icp">💌</em> Kirim sesuatu</b>
         <div class="sendgrid">
@@ -1012,6 +1035,18 @@ function _showTab(tab) {
     $('#matchBtn').onclick = () => { socket.emit('match:go'); $('#matchBtn').style.display = 'none'; };
     $('#matchOpts').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { socket.emit('match:pick', { side: b.dataset.s }); $('#matchOpts').style.display = 'none'; $('#matchState').textContent = 'nunggu dia milih… ⏳'; } };
     if (window._matchG) renderMatch(window._matchG);
+    // 🃏 memory emoji + 🔢 duel angka
+    $('#memBtn').onclick = () => socket.emit('mem:go');
+    $('#memBoard').onclick = e => { const c = e.target.closest('.memcell'); if (c && !c.dataset.done && !c.textContent) socket.emit('mem:flip', { cell: +c.dataset.i }); };
+    if (window._memG) renderMem(window._memG);
+    $('#dnumBtn').onclick = () => socket.emit('dnum:go');
+    $('#dnumPick').onclick = () => {
+      const n = Math.round(+($('#dnumIn').value || 0));
+      if (n >= 1 && n <= 100) { socket.emit('dnum:pick', { n }); $('#dnumRow').style.display = 'none'; $('#dnumState').textContent = 'nunggu dia nebak… ⏳'; }
+      else toast('isi angka 1-100 ya');
+    };
+    $('#dnumIn').onkeydown = e => { if (e.key === 'Enter') $('#dnumPick').click(); };
+    if (window._dnumG) renderDnum(window._dnumG);
     $$('.randbtn').forEach(b => b.onclick = () => { socket.emit('rand:go', { tool: b.dataset.t }); toast('Mengacak… 🪙'); });
     // 🏅 LOVE LEAGUE — poin aktivitas bulan ini + tier
     api('/league').then(lg => {
@@ -1974,6 +2009,48 @@ function renderMatch(g) {
     st.innerHTML = `${g.match ? '💞 KLOP!' : '💔 beda…'} kamu ${esc(pickTxt(my))} · dia ${esc(pickTxt(their))}${g.streak >= 2 ? `<br><span class="mstreak">🔥 ${g.streak} klop beruntun!</span>` : ''}`;
     if (g.match) { heartRain(25); ding(); }
     setTimeout(() => { window._matchG = null; }, 4000);
+  }
+}
+
+// ---------- 🃏 MEMORY EMOJI ----------
+function renderMem(g) {
+  window._memG = g;
+  const box = $('#memBoard'), st = $('#memState'), btn = $('#memBtn'), sc = $('#memScore');
+  if (!box) return;
+  box.style.display = 'grid';
+  box.innerHTML = g.cells.map((e, i) => {
+    const m = g.matched.includes(i);
+    return `<button class="memcell ${m ? 'done' : e ? 'on' : ''}" data-i="${i}" ${m ? 'data-done="1"' : ''}>${e || ''}</button>`;
+  }).join('');
+  const sa = g.scores?.[me.user.id] || 0, sb = g.scores?.[me.partner?.id] || 0;
+  if (sc) sc.textContent = `kamu ${sa} · ${pname()} ${sb}`;
+  if (g.done) {
+    st.textContent = g.winner === 'draw' ? `🤝 seri ${sa}–${sb}!` : g.winner === me.user.id ? `🎉 KAMU MENANG ${sa}–${sb}!` : `😆 ${pname()} menang ${sb}–${sa}`;
+    btn.textContent = '🔁 Main lagi'; btn.style.display = '';
+    if (g.winner === me.user.id) { heartRain(25); ding(); navigator.vibrate?.([150, 80, 150]); }
+    setTimeout(() => { window._memG = null; }, 4000);
+  } else {
+    st.textContent = g.turn === me.user.id ? '✨ giliran kamu — buka 2 kartu' : `giliran ${pname()}…`;
+    btn.style.display = 'none';
+  }
+}
+
+// ---------- 🔢 DUEL ANGKA ----------
+function renderDnum(g) {
+  window._dnumG = g;
+  const st = $('#dnumState'), btn = $('#dnumBtn'), row = $('#dnumRow');
+  if (!st) return;
+  if (g.phase === 'pick') {
+    st.innerHTML = `🎯 target rahasia <b>1–100</b> — tebak paling dekat!`;
+    btn.style.display = 'none'; row.style.display = '';
+  } else if (g.phase === 'picked') {
+    st.textContent = `${g.who} udah nebak — giliranmu!`;
+  } else if (g.phase === 'done') {
+    row.style.display = 'none'; btn.style.display = ''; btn.textContent = '🔁 Lagi!';
+    const mine = g.picks?.[me.user.id], theirs = g.picks?.[me.partner?.id];
+    st.innerHTML = `🎯 target <b>${g.target}</b><br>kamu <b>${mine}</b> · ${esc(pname())} <b>${theirs}</b><br>${g.winner === 'draw' ? '🤝 seri!' : g.winner === me.user.id ? '🏆 KAMU MENANG!' : '😆 ' + esc(pname()) + ' menang!'}`;
+    if (g.winner === me.user.id) { heartRain(20); ding(); }
+    setTimeout(() => { window._dnumG = null; }, 5000);
   }
 }
 

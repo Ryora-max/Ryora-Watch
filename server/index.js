@@ -985,6 +985,21 @@ const tttGames = new Map(), tttInvites = new Map();
 const ulta = new Map(); // pairId -> {pos:{uid:cell}, turn, order:[a,b], win}
 const tapGames = new Map(); // pairId -> {phase, timer, at}
 const matchGames = new Map(); // pairId -> {qi, picks, streak}
+const memGames = new Map(); // pairId -> {board, open, matched, turn, a, b, scores, wins, busy, done}
+const dnumGames = new Map(); // pairId -> {target, picks, names}
+const MEM_E = ['💜', '🌙', '⭐', '🍓', '🐱', '🎀', '🌈', '🍩'];
+const memState = g => ({
+  cells: g.board.map((e, i) => (g.matched.includes(i) || g.open.includes(i)) ? e : ''),
+  open: g.open, matched: g.matched,
+  turn: g.turn, a: g.a, b: g.b, scores: g.scores, wins: g.wins || {}, done: !!g.done, winner: g.winner || null,
+});
+const DSPIN = [
+  '🍜 makan malam bareng', '🎬 nonton film bareng', '🛵 jalan sore muter-muter', '☕ ngopi cantik', '🧋 hunting boba',
+  '🍳 masak bareng di rumah', '🎮 main game bareng', '🌅 liat sunset', '🛍️ jalan mall', '🎤 karaokean',
+  '📸 photobox date', '🚶 jalan kaki ngobrol', '🍦 es krim date', '🎡 pasar malam', '🧺 piknik di taman',
+  '🌃 night ride liat lampu kota', '📚 bookstore date', '🎨 workshop bareng', '💆 pijat/spa bareng', '🍢 angkringan',
+  '🎳 bowling/biliar', '🌭 street food hunting', '🏛️ museum date', '🎧 dengerin album bareng', '🍕 pizza night',
+];
 const MATCH_QS = [
   { q: 'date impian?', a: '🏖️ pantai', b: '⛰️ gunung' },
   { q: 'abis gajian?', a: '🛍️ shopping', b: '💸 nabung' },
@@ -1154,6 +1169,8 @@ io.on('connection', (socket) => {
     const partner = store.partnerOf(u);
     let result, label;
     if (tool === 'coin') { const angka = Math.random() < .5; result = angka ? '🔢 ANGKA' : '🦅 GAMBAR'; label = 'lempar koin'; }
+    else if (tool === 'dspin') { result = DSPIN[Math.floor(Math.random() * DSPIN.length)]; label = 'muter ide date'; }
+    else if (tool === 'dice') { const n = Math.floor(Math.random() * 6); result = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'][n] + ' = ' + (n + 1); label = 'lempar dadu'; }
     else return;
     io.to(u.pair_id).emit('rand:result', { tool, result, from: u.name, label });
     pushPartner(u, { title: '🎲 LYNX LIFE', body: `${u.name} ${label} → ${result}`, tag: 'rand' });
@@ -1281,6 +1298,74 @@ io.on('connection', (socket) => {
       mine: { [u.id]: g.picks[u.id], [partner.id]: g.picks[partner.id] },
       a: q.a, b: q.b, streak: g.streak, names: { [u.id]: u.name, [partner.id]: partner.name },
     });
+  });
+
+  // --- 🃏 memory emoji — papan 4x4, buka 2 kartu per giliran, sinkron dua HP ---
+  socket.on('mem:go', () => {
+    if (!u.pair_id) return;
+    const now = Date.now();
+    if (now - (lastMiss.get('mg' + u.id) || 0) < 8000) return;
+    lastMiss.set('mg' + u.id, now);
+    const partner = store.partnerOf(u); if (!partner) return;
+    const old = memGames.get(u.pair_id);
+    const board = [...MEM_E, ...MEM_E].sort(() => Math.random() - .5);
+    memGames.set(u.pair_id, { board, open: [], matched: [], turn: u.id, a: u.id, b: partner.id, scores: { [u.id]: 0, [partner.id]: 0 }, wins: old?.wins || {}, busy: false, done: false });
+    io.to(u.pair_id).emit('mem:state', memState(memGames.get(u.pair_id)));
+    pushPartner(u, { title: '🃏 LYNX LIFE', body: `${u.name} ngajak main Memory Emoji!`, tag: 'mem' });
+  });
+  socket.on('mem:flip', ({ cell }) => {
+    const g = u.pair_id && memGames.get(u.pair_id);
+    if (!g || g.busy || g.done || g.turn !== u.id || !(cell >= 0 && cell < 16)) return;
+    if (g.matched.includes(cell) || g.open.includes(cell)) return;
+    g.open.push(cell);
+    io.to(u.pair_id).emit('mem:state', memState(g));
+    if (g.open.length === 2) {
+      g.busy = true;
+      setTimeout(() => {
+        if (memGames.get(u.pair_id) !== g) return;
+        const [i, j] = g.open;
+        if (g.board[i] === g.board[j]) {
+          g.matched.push(i, j);
+          g.scores[u.id] = (g.scores[u.id] || 0) + 1;
+          if (g.matched.length === 16) {
+            g.done = true;
+            const sa = g.scores[g.a] || 0, sb = g.scores[g.b] || 0;
+            g.winner = sa === sb ? 'draw' : (sa > sb ? g.a : g.b);
+            g.wins[g.winner] = (g.wins[g.winner] || 0) + 1;
+            store.suitAdd(u.pair_id, g.winner, 'mem');
+          }
+        } else g.turn = g.turn === g.a ? g.b : g.a;
+        g.open = []; g.busy = false;
+        io.to(u.pair_id).emit('mem:state', memState(g));
+      }, 950);
+    }
+  });
+
+  // --- 🔢 duel angka — server pegang target 1-100, terdekat menang ---
+  socket.on('dnum:go', () => {
+    if (!u.pair_id) return;
+    const now = Date.now();
+    if (now - (lastMiss.get('dn' + u.id) || 0) < 8000) return;
+    lastMiss.set('dn' + u.id, now);
+    const partner = store.partnerOf(u); if (!partner) return;
+    const g = { target: 1 + Math.floor(Math.random() * 100), picks: {}, names: { [u.id]: u.name, [partner.id]: partner.name } };
+    dnumGames.set(u.pair_id, g);
+    io.to(u.pair_id).emit('dnum:state', { phase: 'pick', target: g.target, names: g.names });
+    pushPartner(u, { title: '🔢 LYNX LIFE', body: `${u.name} ngajak Duel Angka — tebak terdekat!`, tag: 'dnum' });
+  });
+  socket.on('dnum:pick', ({ n }) => {
+    const g = u.pair_id && dnumGames.get(u.pair_id);
+    n = Math.round(+n);
+    if (!g || !(n >= 1 && n <= 100) || g.picks[u.id]) return;
+    const partner = store.partnerOf(u);
+    g.picks[u.id] = n;
+    socket.to(u.pair_id).emit('dnum:state', { phase: 'picked', who: u.name });
+    if (!partner || g.picks[partner.id] == null) return;
+    const da = Math.abs(g.target - g.picks[u.id]), db = Math.abs(g.target - g.picks[partner.id]);
+    const winner = da === db ? 'draw' : (da < db ? u.id : partner.id);
+    store.suitAdd(u.pair_id, winner === 'draw' ? 'draw' : winner, 'dnum');
+    io.to(u.pair_id).emit('dnum:state', { phase: 'done', target: g.target, picks: g.picks, winner, names: g.names });
+    dnumGames.delete(u.pair_id);
   });
 
   // --- fokus bareng — timer sinkron di dua HP ---
