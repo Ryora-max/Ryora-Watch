@@ -317,6 +317,61 @@ function banner(t) {
   app.prepend(b); setTimeout(() => b.remove(), 12000);
 }
 
+// ---------- CATCH-UP SYNC ----------
+// Socket putus-nyambung di HP itu biasa (sinyal, background). Event yang kelewat selama putus
+// hilang permanen — ini yang bikin dua HP keliatan "nggak sinkron". Tiap reconnect / balik ke app,
+// ambil ulang state dari server: partner online/mood/status, chat baru, jadwal — lalu render ulang
+// cuma kalau ada yang berubah (biar nggak ganggu yang lagi ngetik).
+let bootSynced = false;
+async function catchUp(force = false) {
+  const prevMood = me.partner?.mood, prevStatus = me.partner?.status, prevOnline = partnerOnline, prevMsgs = chatCache.length;
+  try {
+    const d = await api('/me');
+    if (d?.partner) {
+      me.partner = d.partner; if (d.pair) me.pair = d.pair;
+      partnerOnline = !!d.online;
+      if (d.partnerLastSeen) partnerSeen = d.partnerLastSeen;
+      const pb = $('#pbatt'); if (pb && d.partnerBattery != null) pb.textContent = ` ${d.partnerBattery}%`;
+      const dot = $('#dot'); if (dot) dot.textContent = partnerOnline ? '🟢' : '⚪';
+      const cs = $('#cpStat'); if (cs) cs.textContent = partnerOnline ? '🟢 online' : '⚪ aktif ' + agoText(partnerSeen);
+      const hs = $('#hstatus'); if (hs) hs.textContent = me.partner.status || '';
+      updateSeen();
+    }
+  } catch {}
+  try { schedCache = await api('/schedules'); } catch {}
+  let newPartnerMsg = false;
+  try {
+    const msgs = await api('/msgs');
+    if (Array.isArray(msgs)) {
+      const known = new Set(chatCache.map(m => m.id));
+      const news = msgs.filter(m => m.id && !known.has(m.id));
+      if (news.length) {
+        chatCache = [...chatCache, ...news].sort((a, b) => a.ts - b.ts);
+        renderChatPrev();
+        newPartnerMsg = news.some(m => !(m.mine ?? (m.user_id === me?.user?.id)));
+      }
+    }
+  } catch {}
+  try { refreshMissStat(); } catch {}
+  const changed = force || newPartnerMsg || me.partner?.mood !== prevMood || me.partner?.status !== prevStatus || partnerOnline !== prevOnline;
+  if (!changed) return;
+  if (newPartnerMsg) { ding(); navigator.vibrate?.(100); }
+  const draft = $('#cmIn')?.value; // selamatkan ketikan sebelum re-render
+  if (currentTab === 'home') renderHome($('#view'));
+  else if (currentTab === 'chat') { renderChatTab($('#view')); const ci = $('#cmIn'); if (ci && draft) { ci.value = draft; ci.focus(); } }
+  else if (currentTab === 'sched') { try { loadSchedules(); loadBucket(); } catch {} }
+  else if (currentTab === 'uang') show('uang');
+  else if (currentTab === 'miss') { try { loadMissTab(); } catch {} }
+}
+// balik ke app (dari background) → sambungin socket kalau putus + catch-up
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (socket && !socket.connected) socket.connect();
+  catchUp();
+});
+// safety poll tiap 4 mnt — cover celah aneh yang lolos dari reconnect+visibility
+setInterval(() => { if (document.visibilityState === 'visible') catchUp(); }, 4 * 60000);
+
 // ---------- SOCKET ----------
 function connectSocket() {
   socket?.disconnect();
@@ -327,6 +382,7 @@ function connectSocket() {
     const t0 = Date.now();
     socket.emit('time:ping', t0, (srv) => { clkOff = srv - Math.round((t0 + Date.now()) / 2); });
     if (pendingMissBack) { pendingMissBack = false; socket.emit('miss:send', { pattern: 1 }); toast('💓 kangen dibales!'); history.replaceState({}, '', '/'); }
+    if (bootSynced) catchUp(true); else bootSynced = true; // reconnect = ambil ulang yang kelewat
   });
   socket.on('disconnect', () => conn('off'));
   socket.on('connect_error', () => conn('off'));
