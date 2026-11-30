@@ -22,3 +22,4 @@ tools/
 tunnel.log
 test/tmp/
 server*.log
+deploy/*.log
