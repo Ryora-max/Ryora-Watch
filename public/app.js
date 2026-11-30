@@ -2116,7 +2116,8 @@ function pinModal(p) {
 function initMap() {
   if (typeof L === 'undefined') { $('#view').innerHTML = '<div class="muted" style="padding:40px">Peta gagal dimuat — cek koneksi internet</div>'; return; }
   mapUserMoved = false;
-  map = L.map('map', { zoomControl: true }).setView([-6.2, 106.8], 13);
+  map = L.map('map', { zoomControl: false }).setView([-6.2, 106.8], 13);
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
   // user udah geser/zoom sendiri → auto-fit berhenti biar nggak "balik terus"
   map.on('dragstart zoomstart', () => { mapUserMoved = true; });
   // OSM tiles + tint custom via CSS (look "buatan kita" tanpa API key — CARTO sekarang butuh key)

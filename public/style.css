@@ -234,6 +234,10 @@ nav button.on span { color:#fff; }
 .msect>b { font-size:13px; color:var(--dim); letter-spacing:.5px; }
 .misspage .histlist { max-height:none; overflow:visible; }
 
+/* ---------- MAP ZOOM ---------- */
+.leaflet-bottom.leaflet-right .leaflet-control-zoom { margin-bottom:140px; margin-right:12px; border:none; box-shadow:0 10px 30px var(--shadow); border-radius:14px; overflow:hidden; }
+.leaflet-bottom.leaflet-right .leaflet-control-zoom a { border:none; color:var(--ink); background:var(--card); }
+
 /* ---------- GEO PERMISSION CARD ---------- */
 .geocard { position:absolute; top:12px; left:12px; right:12px; max-width:440px; margin:0 auto; z-index:600; background:var(--card);
   border:1px solid var(--line); border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:4px; font-size:13px; }
