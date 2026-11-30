@@ -889,9 +889,10 @@ function _showTab(tab) {
       savEl.innerHTML = `<div class="savbal" id="savBalN">Rp 0</div>
         <div class="savsplit"><span>💙 kamu nabung <b>${rp(sv.me || 0)}</b></span><span>💗 dia nabung <b>${rp(sv.them || 0)}</b></span></div>`;
       fxNum($('#savBalN'), sv.balance || 0, v => rp(Math.round(v)));
-      sumEl.innerHTML = `<div class="expchip in"><em class="ic sm">↑</em><div><b>${rp(s.in || 0)}</b><i>masuk</i></div></div>
-        <div class="expchip out"><em class="ic sm">↓</em><div><b>${rp(s.out || 0)}</b><i>keluar</i></div></div>
-        <div class="expchip bal"><em class="ic sm">💰</em><div><b>${rp(s.balance || 0)}</b><i>sisa</i></div></div>`;
+      const rpK = n => 'Rp ' + (n >= 1e6 ? (+(n / 1e6).toFixed(1)) + 'jt' : n >= 1e3 ? Math.round(n / 1e3) + 'rb' : Math.round(n));
+      sumEl.innerHTML = `<div class="expchip in"><em class="ic sm">↑</em><div><b>${rpK(s.in || 0)}</b><i>masuk</i></div></div>
+        <div class="expchip out"><em class="ic sm">↓</em><div><b>${rpK(s.out || 0)}</b><i>keluar</i></div></div>
+        <div class="expchip bal"><em class="ic sm">💰</em><div><b>${rpK(s.balance || 0)}</b><i>sisa</i></div></div>`;
       perEl.innerHTML = `<div class="persplit"><span>💙 kamu <b>↑${rp(s.meIn || 0)}</b> <b>↓${rp(s.meOut || 0)}</b></span><span>💗 ${esc(pname())} <b>↑${rp(s.themIn || 0)}</b> <b>↓${rp(s.themOut || 0)}</b></span></div>`;
       // target nabung → progress dari saldo tabungan bersama
       if (goalEl && d.goal?.amount) {
@@ -899,7 +900,7 @@ function _showTab(tab) {
         goalEl.innerHTML = `<div class="goalbox"><div class="goaltop"><b>🎯 ${esc(d.goal.name || 'Target nabung')}</b><span>${rp(sv.balance || 0)} / ${rp(d.goal.amount)} · ${pct}%</span></div>
           <div class="lgbar"><i style="width:${Math.max(0, pct)}%"></i></div>
           ${pct >= 100 ? '<div class="goalhit">🎉 TARGET TERCAPAI! Traktirannya gas 💕</div>' : ''}
-          <button id="goalDel" class="mini ghost" style="margin-top:7px;width:100%">✕ ganti target</button></div>`;
+          <button id="goalDel" class="mini ghost" style="margin-top:7px;width:100%">🎯 ganti target</button></div>`;
         goalEl.querySelector('#goalDel').onclick = async () => { await api('/goal', { method: 'DELETE' }); loadExp(); };
       } else if (goalEl) {
         goalEl.innerHTML = '<button id="goalOpen" class="mini ghost" style="width:100%;margin-top:8px">🎯 Pasang target nabung</button>';

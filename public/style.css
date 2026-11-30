@@ -423,9 +423,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .lgpts { font-size:20px; font-weight:800; color:#ffd166; }
 /* dompet kalian */
 .expsum { display:flex; gap:8px; }
-.expchip { flex:1; display:flex; align-items:center; gap:8px; background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:9px 10px; font-size:15px; }
+.expchip { flex:1; display:flex; align-items:center; gap:6px; background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:9px 8px; font-size:15px; min-width:0; }
+.expchip .ic { flex-shrink:0; }
 .expchip div { display:flex; flex-direction:column; min-width:0; }
-.expchip b { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.expchip b { font-size:12px; letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .expchip i { font-size:9px; color:var(--dim); font-style:normal; }
 .expchip.in b { color:#7ee8a2; } .expchip.out b { color:#ff8fb1; } .expchip.bal b { color:#ffd166; }
 .exprow { display:flex; align-items:center; gap:10px; padding:7px 2px; border-bottom:1px solid var(--soft); }
@@ -436,12 +437,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .expinfo b { font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .expinfo span { font-size:10px; color:var(--dim); }
 .expamt { font-size:12px; } .expamt.in { color:#7ee8a2; } .expamt.out { color:#ff8fb1; }
-.expdel { flex-shrink:0; }
+.expdel { flex-shrink:0; margin-left:4px; }
 .savtop { text-align:center; padding:6px 0 2px; }
 .savbal { font-size:30px; font-weight:800; background:linear-gradient(90deg,#ffd166,#ff8fb1); -webkit-background-clip:text; background-clip:text; color:transparent; }
-.savsplit { display:flex; justify-content:center; gap:14px; margin-top:4px; font-size:11px; color:var(--dim); }
+.savsplit { display:flex; justify-content:center; flex-wrap:wrap; gap:4px 14px; margin-top:4px; font-size:11px; color:var(--dim); }
+.savsplit span { white-space:nowrap; }
 .savsplit b { color:var(--fg); font-weight:700; }
-.persplit { display:flex; justify-content:space-between; gap:10px; font-size:11px; color:var(--dim); padding:7px 10px; background:var(--soft); border-radius:10px; }
+.persplit { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 10px; font-size:11px; color:var(--dim); padding:7px 10px; background:var(--soft); border-radius:10px; }
+.persplit span { white-space:nowrap; }
 .persplit b { color:var(--fg); font-weight:700; margin:0 2px; }
 /* ular tangga */
 .ultaboard { display:grid; grid-template-columns:repeat(10,1fr); gap:2px; margin:10px 0; }
