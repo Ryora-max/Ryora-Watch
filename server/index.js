@@ -7,6 +7,7 @@ import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import { execSync } from 'node:child_process';
 const webpush = createRequire(import.meta.url)('web-push');
 
 // --- Web Push: VAPID keys persist di DB (ikut ke-sync Turso — tidak ilang saat redeploy) ---
@@ -33,6 +34,12 @@ const io = new Server(http);
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: '3mb' }));
+// SW version = commit hash — tiap deploy otomatis refresh di HP tanpa bump manual
+const DEPLOY_VER = (() => { try { return execSync('git rev-parse --short HEAD').toString().trim(); } catch { return String(Date.now()); } })();
+app.get('/sw.js', (req, res) => {
+  const sw = fs.readFileSync('public/sw.js', 'utf8').replace(/const CACHE = '[^']*'/, `const CACHE = 'ryora-${DEPLOY_VER}'`);
+  res.type('application/javascript').send(sw);
+});
 app.use(express.static('public'));
 
 const auth = (req, res, next) => {

@@ -4,7 +4,7 @@ echo ==========================================
 echo   RYORA WATCH - daily couple app
 echo ==========================================
 cd /d C:\Invest
-start "ryora-server" /min cmd /c "npm start"
+start "ryora-deploy" /min cmd /c "node deploy\watch.cjs"
 timeout /t 4 /nobreak >nul
 rem pastikan Tailscale funnel aktif (URL tetap, bukan ganti-ganti)
 "C:\Program Files\Tailscale\tailscale.exe" funnel --bg 3000 >nul 2>&1

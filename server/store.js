@@ -148,26 +148,41 @@ db.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)');
 
 // Migrasi sekali: impor semua tabel dari couple.db lama (node:sqlite) ke replica Turso.
 // ATTACH tidak didukung di embedded replica → baca lewat koneksi libsql biasa.
+// Migrasi couple.db → replica: CUMA jalan sekali + cuma kalau replica masih kosong.
+// Insert replica per-baris itu lambat — jangan pernah block startup.
 if (useTurso && existsSync('data/couple.db') && !existsSync('data/.migrated')) {
   try {
-    const old = new Database('data/couple.db');
-    const tables = old.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(t => t.name);
-    let moved = 0;
-    for (const t of tables) {
-      try {
-        const cols = old.prepare(`PRAGMA table_info("${t}")`).all().map(c => c.name);
-        const rows = old.prepare(`SELECT * FROM "${t}"`).all();
-        if (!cols.length || !rows.length) continue;
-        const stmt = db.prepare(`INSERT OR IGNORE INTO "${t}" (${cols.map(c => `"${c}"`).join(',')}) VALUES (${cols.map(() => '?').join(',')})`);
-        for (const r of rows) stmt.run(...cols.map(c => r[c]));
-        moved += rows.length;
-      } catch (e) { console.log(`[db] tabel ${t} skip:`, e.message); }
-    }
-    old.close();
-    writeFileSync('data/.migrated', new Date().toISOString());
-    console.log(`[db] migrasi OK — ${moved} baris dari ${tables.length} tabel`);
-    try { await db.sync(); } catch (e) { console.log('[db] sync migrasi:', e.message); }
-  } catch (e) { console.log('[db] migrasi gagal:', e.message); }
+    const hasData = db.prepare('SELECT COUNT(*) c FROM users').get().c > 0;
+    if (hasData) { writeFileSync('data/.migrated', new Date().toISOString()); console.log('[db] replica udah berisi — migrasi skip'); }
+  } catch { /* tabel users mungkin belum ada — lanjut migrasi */ }
+}
+if (useTurso && existsSync('data/couple.db') && !existsSync('data/.migrated')) {
+  (async () => {
+    console.log('[db] migrasi mulai (background)');
+    try {
+      const old = new Database('data/couple.db');
+      const tables = old.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(t => t.name);
+      let moved = 0;
+      db.exec('BEGIN');
+      for (const t of tables) {
+        try {
+          if (t === 'sqlite_sequence') continue;
+          const cols = old.prepare(`PRAGMA table_info("${t}")`).all().map(c => c.name);
+          const rows = old.prepare(`SELECT * FROM "${t}"`).all();
+          if (!cols.length || !rows.length) continue;
+          const stmt = db.prepare(`INSERT OR IGNORE INTO "${t}" (${cols.map(c => `"${c}"`).join(',')}) VALUES (${cols.map(() => '?').join(',')})`);
+          for (const r of rows) stmt.run(...cols.map(c => r[c]));
+          moved += rows.length;
+          if (moved % 200 < rows.length) await new Promise(r => setImmediate(r)); // napas event loop
+        } catch (e) { console.log(`[db] tabel ${t} skip:`, e.message); }
+      }
+      db.exec('COMMIT');
+      old.close();
+      writeFileSync('data/.migrated', new Date().toISOString());
+      console.log(`[db] migrasi OK — ${moved} baris dari ${tables.length} tabel`);
+      try { await db.sync(); } catch (e) { console.log('[db] sync migrasi:', e.message); }
+    } catch (e) { console.log('[db] migrasi gagal:', e.message); try { db.exec('ROLLBACK'); } catch {} }
+  })();
 }
 
 const id = () => randomBytes(8).toString('hex');
