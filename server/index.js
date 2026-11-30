@@ -223,6 +223,8 @@ app.get('/api/home', auth, (req, res) => {
     streak: store.missStreak(req.user.pair_id),
     loveStreak: store.loveStreak(req.user.pair_id),
     week: store.weekWrap(req.user.pair_id),
+    love: store.loveToday(req.user.pair_id, day).reduce((o, r) => ({ ...o, [r.user_id === req.user.id ? 'mine' : 'theirs']: r.value }), { mine: null, theirs: null }),
+    loveWeek: store.loveWeek(req.user.pair_id, dayKey(new Date(Date.now() - 6 * 86400000))),
     feed: store.feed(req.user.pair_id, 8).map(f => ({ ...f, mine: f.uid === req.user.id, who: f.uid === req.user.id ? req.user.name : partner.name })),
     recap: {
       miss: store.missCount(req.user.pair_id, req.user.id, weekAgo.getTime()) + store.missCount(req.user.pair_id, partner.id, weekAgo.getTime()),
@@ -549,6 +551,52 @@ app.post('/api/reset', auth, (req, res) => {
   const done = store.resetPair(req.user.pair_id, cats);
   io.to(req.user.pair_id).emit('data:reset', { cats: done, by: req.user.name });
   res.json({ ok: true, cleared: done });
+});
+
+// --- Secret Box — PIN tanggal spesial, isi surat+foto rahasia ---
+const spinHash = p => createHash('sha256').update(String(p)).digest('hex');
+const spinCheck = (req) => {
+  const saved = store.kvGet('spin:' + req.user.pair_id);
+  if (!saved) return 'setup';
+  return spinHash(req.get('x-spin') || '') === saved ? 'ok' : 'fail';
+};
+app.get('/api/secrets', auth, (req, res) => {
+  if (!req.user.pair_id) return res.json({ items: [] });
+  const c = spinCheck(req);
+  if (c === 'setup') return res.json({ setup: true });
+  if (c !== 'ok') return res.status(403).json({ error: 'PIN salah' });
+  res.json({ items: store.secrets(req.user.pair_id).map(s => ({ ...s, mine: s.user_id === req.user.id })) });
+});
+app.post('/api/secret/pin', auth, (req, res) => {
+  if (!req.user.pair_id) return res.status(400).json({ error: 'invalid' });
+  const pin = String(req.body?.pin || '').trim();
+  if (!/^\d{4,8}$/.test(pin)) return res.status(400).json({ error: 'PIN harus 4-8 digit angka' });
+  const saved = store.kvGet('spin:' + req.user.pair_id);
+  if (saved && spinHash(req.body?.old || '') !== saved) return res.status(403).json({ error: 'PIN lama salah' });
+  store.kvSet('spin:' + req.user.pair_id, spinHash(pin));
+  res.json({ ok: true });
+});
+app.post('/api/secret', auth, (req, res) => {
+  if (!req.user.pair_id || spinCheck(req) !== 'ok') return res.status(403).json({ error: 'PIN salah' });
+  const kind = req.body?.kind === 'img' ? 'img' : 'text';
+  const text = String(req.body?.text || '').slice(0, kind === 'img' ? 1400000 : 500).trim();
+  if (!text || (kind === 'img' && !text.startsWith('data:image/'))) return res.status(400).json({ error: 'invalid' });
+  store.addSecret(req.user.pair_id, req.user.id, kind, text);
+  res.json({ ok: true });
+});
+app.delete('/api/secret/:id', auth, (req, res) => {
+  if (!req.user.pair_id || spinCheck(req) !== 'ok') return res.status(403).json({ error: 'PIN salah' });
+  store.delSecret(req.user.pair_id, req.params.id, req.user.id);
+  res.json({ ok: true });
+});
+
+// --- Love Meter — kadar kangen 0-100% per hari ---
+app.post('/api/love', auth, (req, res) => {
+  if (!req.user.pair_id) return res.status(400).json({ error: 'invalid' });
+  const v = Math.max(0, Math.min(100, Math.round(+req.body?.value || 0)));
+  store.setLove(req.user.pair_id, req.user.id, dayKey(), v);
+  io.to(req.user.pair_id).emit('partner:love', { value: v, name: req.user.name });
+  res.json({ ok: true });
 });
 
 // sapaan pagi otomatis — dipanggil sekali per hari per device

@@ -551,6 +551,12 @@ function connectSocket() {
   });
   // geofence — dia sampai di salah satu pin kalian
   socket.on('partner:geo', d => { toast(`📍 ${esc(d?.name || 'Dia')} sampai ${esc(d?.pin || 'tempat kalian')} 🏠`); ding('pin'); });
+  // love meter — dia update kadar kangennya live
+  socket.on('partner:love', d => {
+    ding('miss');
+    toast(`💗 ${esc(d?.name || 'Dia')} kangen kamu ${d?.value ?? '?'}% hari ini`, 4000);
+    if (currentTab === 'home') renderHome($('#view'));
+  });
 }
 
 let suitMyPick = null, suitWaiting = false;
@@ -1151,6 +1157,9 @@ function renderKita(v) {
       <div class="hsub" style="margin-top:-4px">↑ racik tema sendiri — warna utama · gradasi · dasar</div>
       <button id="autoNight" class="ghost" style="width:100%;margin-top:8px"></button>
     </div>
+    <div class="msect"><b><em class="ic">🔒</em> Kotak rahasia</b>
+      <div id="secBox"><div class="hsub">…</div></div>
+    </div>
     <details class="msect mfold"><summary>📦 Arsip &amp; Lainnya</summary>
       <button id="bakBtn" class="ghost">🔑 Kode cadangan akun</button>
       <div id="bakBox" style="display:none" class="bakbox">
@@ -1177,6 +1186,7 @@ function renderKita(v) {
           <label><input type="checkbox" class="rstc" value="bucket"><span>🌟 Bucket list</span></label>
           <label><input type="checkbox" class="rstc" value="reaksi"><span>❤️ Reaksi</span></label>
           <label><input type="checkbox" class="rstc" value="ai"><span>🤖 Memori AI</span></label>
+          <label><input type="checkbox" class="rstc" value="rahasia"><span>🔒 Kotak rahasia</span></label>
         </div>
         <button id="rstSel" class="ghost">🧹 Hapus yang dipilih</button>
         <button id="rstAll" class="ghost" style="border-color:var(--accent);color:var(--accent)">⚠️ Reset SEMUANYA</button>
@@ -1238,6 +1248,7 @@ function renderKita(v) {
   const paintAuto = () => autoBtn.innerHTML = localStorage.cw_themeauto !== '0' ? `🌙 Auto malam: <b>nyala</b> — jam 19.00–05.00 temanya ganti sendiri` : `🌙 Auto malam: <b>mati</b>`;
   paintAuto();
   autoBtn.onclick = () => { localStorage.cw_themeauto = localStorage.cw_themeauto === '0' ? '1' : '0'; applyTheme(); paintAuto(); };
+  loadSecretBox(v);
   // 🖼️ galeri — media + aktivitas terbaru
   (async () => {
     const grid = q('#galGrid'), act = q('#galAct'); if (!grid) return;
@@ -1447,6 +1458,20 @@ async function renderHome(v) {
     <div class="hcard wkcard"><div class="hlabel"><em class="ic">📊</em> ${new Date().getDay() === 1 ? 'Rekap minggu lalu ✨' : '7 hari terakhir'}</div>
       <div class="wkrow">${[['💬', d.week.msgs], ['💓', d.week.miss], ['📸', d.week.photos], ['🎯', d.week.habits], ['🎮', d.week.games], ['💌', d.week.letters]].filter(x => x[1] > 0).map(([e, n]) => `<span>${e} ${n}</span>`).join('')}${d.week.saved ? `<span>🏦 +Rp${Math.round(d.week.saved / 1000)}rb</span>` : ''}${d.week.spent ? `<span>💸 −Rp${Math.round(d.week.spent / 1000)}rb</span>` : ''}</div></div>` : ''}
     <div class="hmood"><span class="hsub">mood kamu</span><div class="moodrow">${['😊','🥰','😴','🥺','😤','🤒','🔥','🎉'].map(e => `<button class="mood ${me.user.mood === e ? 'on' : ''}" data-m="${e}">${e}</button>`).join('')}</div></div>
+    ${(() => { const lv = d.love || {}, wm = lv.mine, wt = lv.theirs;
+      const heart = (v, cls) => `<div class="lmheart"><span class="lhdim">💗</span><div class="lhfill" style="height:${v ?? 0}%"><span class="lhf">💗</span></div><b>${v != null ? v + '%' : '–'}</b></div>`;
+      const days = [...Array(7)].map((_, i) => new Date(Date.now() - (6 - i) * 86400000).toISOString().slice(0, 10));
+      const lmap = {}; (d.loveWeek || []).forEach(r => { (lmap[r.day] = lmap[r.day] || {})[r.user_id === me.user.id ? 'm' : 't'] = r.value; });
+      return `<div class="hcard lmcard">
+      <div class="hlabel"><em class="ic">💗</em> Love meter <span class="hsub">— kadar kangen hari ini</span></div>
+      <div class="lmpair">
+        <div class="lmslot">${heart(wm)}<em>kamu</em></div>
+        <div class="lmslot">${heart(wt)}<em>${esc(pname())}</em></div>
+        <div class="lmweek">${days.map(dy => { const r = lmap[dy] || {}; return `<div class="lmd"><span class="lmbars"><i class="lmdu" style="height:${r.m ? 4 + r.m * .16 : 3}px"></i><i class="lmdt" style="height:${r.t ? 4 + r.t * .16 : 3}px"></i></span><em>${new Date(dy).getDate()}</em></div>`; }).join('')}</div>
+      </div>
+      <div class="hqin"><input type="range" id="lmIn" min="0" max="100" value="${wm ?? 70}"><b id="lmVal">${wm ?? 70}%</b><button id="lmBtn" class="mini">💗</button></div>
+      <div class="hsub">${wm == null ? 'seberapa kangen hari ini? geser & kirim — dia lihat live' : wt == null ? `menunggu ${esc(pname())} isi meter-nya…` : 'meter kalian hari ini 💕'}</div>
+    </div>`; })()}
     <div class="hchips">
       <div class="hchip">🔥 ${d.streak || 0} hari</div>
       <div class="hchip" title="hari di mana dua-duanya aktif">💞 ${d.loveStreak || 0} bareng</div>
@@ -1566,6 +1591,17 @@ async function renderHome(v) {
   // 💬 mini-chat
   api('/msgs').then(m => { if (Array.isArray(m)) { chatCache = m; renderChatPrev(); } }).catch(() => {});
   $('#chatAll').onclick = () => goTab('chat');
+  // 💗 love meter — slider live + kirim
+  const lmIn = $('#lmIn');
+  if (lmIn) {
+    lmIn.oninput = () => { $('#lmVal').textContent = lmIn.value + '%'; };
+    const lmSend = async () => {
+      const r = await api('/love', { method: 'POST', body: { value: +lmIn.value } });
+      if (r.ok) { toast(`💗 Meter kangenmu: ${lmIn.value}% — terkirim ke ${pname()}`); renderHome(v); }
+    };
+    $('#lmBtn').onclick = lmSend;
+    lmIn.onchange = lmSend; // lepas slider = langsung kirim
+  }
   const nb = $('#nudgeBtn');
   if (nb) nb.onclick = () => { socket?.emit('miss:send', { pattern: 1 }); localStorage.cw_nudge = todayKey(); nb.closest('.nudge')?.remove(); toast(`💓 Sinyal kangen terkirim ke ${pname()}`); ding('miss'); };
   const nx = $('#nudgeX');
@@ -2320,17 +2356,107 @@ function setupVoice() {
   btn.onpointerdown = start; btn.onpointerup = stop; btn.onpointerleave = () => { if (vrec?.state === 'recording') stop(); }; btn.onpointercancel = stop;
 }
 
+// ---------- SECRET BOX — PIN tanggal spesial, isi rahasia berdua ----------
+let secPin = sessionStorage.cw_spin || '';
+const secApi = (p, o = {}) => api(p, { ...o, headers: { 'x-spin': secPin } });
+async function loadSecretBox(v) {
+  const el = v.querySelector('#secBox'); if (!el) return;
+  const r = await secApi('/secrets').catch(() => null);
+  if (!el.isConnected) return;
+  if (r?.setup) {
+    el.innerHTML = `<div class="secsetup">
+      <div class="seclogo">🎁</div><p class="hsub">Kotak rahasia belum punya PIN — bikin PIN dari <b>tanggal spesial kalian</b> (4-8 digit, misal 1402 = 14 Feb). Kasih tau dia PIN-nya ya!</p>
+      <div class="hqin"><input id="spNew" type="tel" inputmode="numeric" maxlength="8" placeholder="PIN 4-8 digit"><button id="spMake" class="mini">Buat 🔒</button></div></div>`;
+    el.querySelector('#spMake').onclick = async () => {
+      const pin = el.querySelector('#spNew').value.trim();
+      const rr = await api('/secret/pin', { method: 'POST', body: { pin } });
+      if (rr.ok) { secPin = pin; sessionStorage.cw_spin = pin; toast('Kotak rahasia jadi! 🔒'); loadSecretBox(v); }
+      else toast(rr.error || 'gagal');
+    };
+    return;
+  }
+  if (!r?.items) {
+    el.innerHTML = `<div class="seclock">
+      <div class="seclogo">🔒</div><p class="hsub">masukin <b>PIN tanggal spesial</b> kalian buat buka</p>
+      <div class="hqin"><input id="spIn" type="tel" inputmode="numeric" maxlength="8" placeholder="••••"><button id="spGo" class="mini">Buka</button></div>
+      ${r?.error ? `<div class="hsub" style="color:var(--accent)">${esc(r.error)} — coba lagi</div>` : ''}</div>`;
+    const go = async () => {
+      const p = el.querySelector('#spIn').value.trim(); if (!p) return;
+      secPin = p; sessionStorage.cw_spin = p;
+      loadSecretBox(v);
+    };
+    el.querySelector('#spGo').onclick = go;
+    el.querySelector('#spIn').onkeydown = e => { if (e.key === 'Enter') go(); };
+    return;
+  }
+  const items = r.items;
+  el.innerHTML = `<div class="secopen">
+    <div class="sechead"><span>🔓 terbuka — cuma kalian berdua</span><button id="spLock" class="mini">🔒 Kunci</button></div>
+    <div class="seclist">${items.length ? items.map(s => `
+      <div class="secitem ${s.mine ? 'mine' : ''}">${s.kind === 'img' ? `<img src="${s.text}">` : `<div class="secnote">“${esc(s.text)}”</div>`}<em>${s.mine ? 'Kamu' : esc(s.from_name || '?')} · ${agoText(s.ts)}</em>${s.mine ? `<b class="secdel" data-id="${s.id}">×</b>` : ''}</div>`).join('')
+      : '<div class="hsub">kotak masih kosong — simpan rahasia pertama 💌</div>'}</div>
+    <div class="secadd">
+      <div class="hqin"><input id="stIn" placeholder="Tulis rahasia…" maxlength="500"><button id="stAdd" class="mini">💌</button></div>
+      <input type="file" id="sfIn" accept="image/*" hidden><button id="sfBtn" class="ghost">📷 Tambah foto rahasia</button>
+    </div></div>`;
+  el.querySelector('#spLock').onclick = () => { secPin = ''; sessionStorage.removeItem('cw_spin'); loadSecretBox(v); };
+  el.querySelector('#stAdd').onclick = async () => {
+    const t = el.querySelector('#stIn').value.trim(); if (!t) return;
+    const rr = await secApi('/secret', { method: 'POST', body: { kind: 'text', text: t } });
+    if (rr.ok) loadSecretBox(v); else toast(rr.error || 'gagal');
+  };
+  el.querySelector('#sfBtn').onclick = () => el.querySelector('#sfIn').click();
+  el.querySelector('#sfIn').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const img = new Image();
+    img.onload = async () => {
+      const s = Math.min(1, 640 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const rr = await secApi('/secret', { method: 'POST', body: { kind: 'img', text: c.toDataURL('image/jpeg', .65) } });
+      if (rr.ok) { toast('Foto rahasia tersimpan 📷🔒'); loadSecretBox(v); } else toast(rr.error || 'gagal');
+      URL.revokeObjectURL(img.src);
+    };
+    img.src = URL.createObjectURL(f); e.target.value = '';
+  };
+  el.querySelectorAll('.secdel').forEach(b => b.onclick = async () => { if (confirm('Hapus rahasia ini?')) { await secApi('/secret/' + b.dataset.id, { method: 'DELETE' }); loadSecretBox(v); } });
+  el.querySelectorAll('.secitem img').forEach(i => { i.style.cursor = 'zoom-in'; i.onclick = () => photoViewer(i.src); });
+}
+
+let vAudio = null;
 async function loadVoices() {
   const list = await api('/voices');
   const el = $('#vlist'); if (!el) return;
-  el.innerHTML = list.length ? list.map(v => `<div class="vrow">
-    <button class="vplay" data-id="${v.id}">▶</button>
-    <span class="vinfo"><b>${v.mine ? 'Kamu' : esc(v.from_name || '?')}</b> · ${v.dur}s · ${agoText(v.ts)}</span>
-    ${v.mine ? `<button class="vdel" data-id="${v.id}">×</button>` : ''}
-  </div>`).join('') : '<div class="muted">belum ada pesan suara</div>';
+  el.innerHTML = list.length ? list.map(v => `
+    <div class="cas ${v.mine ? 'mine' : ''}" data-id="${v.id}">
+      <div class="caswin"><i class="reel"></i><div class="caslabel">💌 ${v.mine ? 'buat ' + esc(pname()) : 'dari ' + esc(v.from_name || '?')}</div><i class="reel"></i></div>
+      <div class="casfoot">
+        <button class="vplay" data-id="${v.id}">▶</button>
+        <div class="casinfo"><b>${v.dur}s</b><span>${agoText(v.ts)}</span></div>
+        <button class="vchip ${localStorage.cw_chipmunk === '1' ? 'on' : ''}" title="mode chipmunk">🐿️</button>
+        ${v.mine ? `<button class="vdel" data-id="${v.id}">×</button>` : ''}
+      </div>
+    </div>`).join('') : '<div class="muted">belum ada kaset — tahan 🎙️ buat rekam pesan suara</div>';
   el.querySelectorAll('.vplay').forEach(b => b.onclick = () => {
     const v = list.find(x => x.id === b.dataset.id);
-    if (v) { b.textContent = '⏸'; const a = new Audio(v.audio); a.onended = () => b.textContent = '▶'; a.play(); }
+    if (!v) return;
+    vAudio?.pause();
+    el.querySelectorAll('.cas').forEach(x => x.classList.remove('playing'));
+    const a = new Audio(v.audio);
+    try { a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false; } catch {}
+    a.playbackRate = localStorage.cw_chipmunk === '1' ? 1.45 : 1;
+    vAudio = a;
+    const card = b.closest('.cas');
+    card.classList.add('playing'); b.textContent = '⏸';
+    a.onended = () => { card.classList.remove('playing'); b.textContent = '▶'; };
+    a.onpause = () => { if (!a.ended) { card.classList.remove('playing'); b.textContent = '▶'; } };
+    a.play().catch(() => {});
+  });
+  el.querySelectorAll('.vchip').forEach(b => b.onclick = () => {
+    const on = localStorage.cw_chipmunk !== '1';
+    localStorage.cw_chipmunk = on ? '1' : '0';
+    el.querySelectorAll('.vchip').forEach(x => x.classList.toggle('on', on));
+    toast(on ? '🐿️ Mode chipmunk — suaranya lucu banget' : 'Suara normal');
   });
   el.querySelectorAll('.vdel').forEach(b => b.onclick = async () => { await api('/voice/' + b.dataset.id, { method: 'DELETE' }); loadVoices(); });
 }
@@ -2477,6 +2603,7 @@ function settings() {
       <input id="avcamf" type="file" accept="image/*" capture="user" style="display:none">
       <div class="hqin"><input id="nameIn" placeholder="Nama kamu" maxlength="30" value="${esc(me.user.name)}"><button id="nameBtn" class="mini">Simpan</button></div>
       <div class="hqin"><input id="statusIn" placeholder="Status kamu (misal: lagi sibuk 💼)" maxlength="40" value="${esc(me.user.status || '')}"><button id="statusBtn" class="mini">Simpan</button></div>
+      <div class="actpick">${[['😴','bobo'],['💼','kerja'],['🍽️','makan'],['📚','belajar'],['🎮','santai'],['🚗','jalan'],['✈️','traveling'],['🏠','di rumah'],['🏋️','olahraga'],['🛒','belanja']].map(([e,n])=>`<button class="actp ${(me.user.status||'')===e+' '+n?'on':''}" data-s="${e} ${n}">${e}<i>${n}</i></button>`).join('')}</div>
       <div class="hqin"><input id="bdayIn" type="date" value="${me.user.bday || ''}"><button id="bdayBtn" class="mini">🎂</button></div>
       <div class="hsub" style="margin-top:-6px">↑ tanggal lahirmu — dia bakal diingetin pas ultahmu deket</div>
       <div class="hqin" style="margin-top:4px"><span style="align-self:center;font-size:13px;color:var(--dim)">kamu:</span>
@@ -2508,12 +2635,18 @@ function settings() {
     await api('/mood', { method: 'POST', body: { mood: b.dataset.m } });
     toast(`Mood kamu: ${b.dataset.m}`);
   });
-  el.querySelector('#statusBtn').onclick = async () => {
-    const t = el.querySelector('#statusIn').value.trim();
+  const saveStatus = async (t) => {
     me.user.status = t;
     await api('/status', { method: 'POST', body: { text: t } });
     toast(t ? `Status: "${t}"` : 'Status dihapus');
   };
+  el.querySelector('#statusBtn').onclick = () => saveStatus(el.querySelector('#statusIn').value.trim());
+  el.querySelectorAll('.actp').forEach(b => b.onclick = () => {
+    const t = me.user.status === b.dataset.s ? '' : b.dataset.s; // tap lagi = hapus
+    el.querySelector('#statusIn').value = t;
+    el.querySelectorAll('.actp').forEach(x => x.classList.toggle('on', x === b && t));
+    saveStatus(t);
+  });
   el.querySelectorAll('.avpick').forEach(b => b.onclick = async () => {
     me.user.avatar = b.dataset.a;
     $('#myAv').textContent = b.dataset.a;

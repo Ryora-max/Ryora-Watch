@@ -115,6 +115,13 @@ CREATE TABLE IF NOT EXISTS habit_checks (
 CREATE TABLE IF NOT EXISTS expenses (
   id TEXT PRIMARY KEY, pair_id TEXT, user_id TEXT, kind TEXT, amount INTEGER, note TEXT, ts INTEGER
 );
+CREATE TABLE IF NOT EXISTS secrets (
+  id TEXT PRIMARY KEY, pair_id TEXT, user_id TEXT, kind TEXT, text TEXT, ts INTEGER
+);
+CREATE TABLE IF NOT EXISTS love_meter (
+  user_id TEXT, pair_id TEXT, day TEXT, value INTEGER, ts INTEGER,
+  PRIMARY KEY(user_id, day)
+);
 `);
 
 try { db.exec('ALTER TABLE users ADD COLUMN ai_enabled INTEGER DEFAULT 1'); } catch {}
@@ -309,6 +316,8 @@ export const store = {
     quiz: db.prepare('SELECT day,user_id,answers,ts FROM quiz WHERE pair_id=?').all(pairId),
     games: db.prepare('SELECT game,winner_id,ts FROM suit_results WHERE pair_id=? ORDER BY ts').all(pairId),
     moods: db.prepare('SELECT user_id,mood,ts FROM mood_log WHERE pair_id=?').all(pairId),
+    secrets: db.prepare('SELECT user_id,kind,text,ts FROM secrets WHERE pair_id=?').all(pairId),
+    love_meter: db.prepare('SELECT user_id,day,value,ts FROM love_meter WHERE pair_id=?').all(pairId),
     goal: (() => { try { return JSON.parse(db.prepare('SELECT v FROM kv WHERE k=?').get('goal:' + pairId)?.v || 'null'); } catch { return null; } })(),
   }),
   facts: (uid, limit = 20) => db.prepare('SELECT fact FROM ai_facts WHERE user_id=? ORDER BY ts DESC LIMIT ?').all(uid, limit).map(r => r.fact),
@@ -447,7 +456,8 @@ export const store = {
     // habit_checks ngikut habit — hapus dulu sebelum habits-nya hilang
     try { db.prepare('DELETE FROM habit_checks WHERE habit_id IN (SELECT id FROM habits WHERE pair_id=?)').run(pairId); } catch {}
     ['notes', 'answers', 'photos', 'bucket', 'memories', 'voices', 'reactions', 'capsules',
-      'couple_msgs', 'letters', 'pins', 'expenses', 'habits', 'quiz', 'suit_results', 'mood_log']
+      'couple_msgs', 'letters', 'pins', 'expenses', 'habits', 'quiz', 'suit_results', 'mood_log',
+      'secrets', 'love_meter']
       .forEach(t => { try { db.prepare(`DELETE FROM ${t} WHERE pair_id=?`).run(pairId); } catch {} });
   },
 
@@ -490,6 +500,14 @@ export const store = {
     "SELECT m.*, u.name from_name FROM couple_msgs m JOIN users u ON u.id=m.user_id WHERE m.pair_id=? AND m.kind='text' AND m.text LIKE ? ESCAPE '\\' ORDER BY m.ts DESC LIMIT 50")
     .all(pairId, '%' + String(q).replace(/[%_\\]/g, m => '\\' + m) + '%'),
 
+  // --- Secret Box + Love Meter ---
+  secrets: (pairId) => db.prepare('SELECT s.*, u.name from_name FROM secrets s LEFT JOIN users u ON u.id=s.user_id WHERE s.pair_id=? ORDER BY s.ts DESC LIMIT 60').all(pairId),
+  addSecret: (pairId, uid, kind, text) => db.prepare('INSERT INTO secrets (id,pair_id,user_id,kind,text,ts) VALUES (?,?,?,?,?,?)').run(id(), pairId, uid, kind, text, Date.now()),
+  delSecret: (pairId, sid, uid) => db.prepare('DELETE FROM secrets WHERE pair_id=? AND id=? AND user_id=?').run(pairId, sid, uid),
+  setLove: (pairId, uid, day, value) => db.prepare('INSERT INTO love_meter (user_id,pair_id,day,value,ts) VALUES (?,?,?,?,?) ON CONFLICT(user_id,day) DO UPDATE SET value=excluded.value,ts=excluded.ts').run(uid, pairId, day, Math.max(0, Math.min(100, value | 0)), Date.now()),
+  loveToday: (pairId, day) => db.prepare('SELECT user_id, value FROM love_meter WHERE pair_id=? AND day=?').all(pairId, day),
+  loveWeek: (pairId, sinceDay) => db.prepare('SELECT user_id, day, value FROM love_meter WHERE pair_id=? AND day>=? ORDER BY day').all(pairId, sinceDay),
+
   // reset per kategori — pair tetap utuh, cuma data pilihan yang dihapus
   resetPair: (pairId, cats) => {
     const del = (t) => { try { db.prepare(`DELETE FROM ${t} WHERE pair_id=?`).run(pairId); } catch {} };
@@ -503,7 +521,8 @@ export const store = {
       uang:    () => { del('expenses'); try { db.prepare('DELETE FROM kv WHERE k=?').run('goal:' + pairId); } catch {} },
       habit:   () => { try { db.prepare('DELETE FROM habit_checks WHERE habit_id IN (SELECT id FROM habits WHERE pair_id=?)').run(pairId); } catch {} del('habits'); del('schedules'); },
       game:    () => { try { db.prepare('DELETE FROM quiz_guesses WHERE quiz_id IN (SELECT id FROM quiz WHERE pair_id=?)').run(pairId); } catch {} del('quiz'); del('suit_results'); },
-      mood:    () => { del('mood_log'); del('miss_events'); },
+      mood:    () => { del('mood_log'); del('miss_events'); del('love_meter'); },
+      rahasia: () => del('secrets'),
       catatan: () => ['notes', 'answers'].forEach(del),
       bucket:  () => del('bucket'),
       reaksi:  () => del('reactions'),
@@ -513,5 +532,5 @@ export const store = {
     cats.forEach(c => { if (MAP[c]) { MAP[c](); done.push(c); } });
     return done;
   },
-  RESET_CATS: ['chat', 'foto', 'surat', 'pin', 'uang', 'habit', 'game', 'mood', 'catatan', 'bucket', 'reaksi', 'ai'],
+  RESET_CATS: ['chat', 'foto', 'surat', 'pin', 'uang', 'habit', 'game', 'mood', 'catatan', 'bucket', 'reaksi', 'ai', 'rahasia'],
 };
