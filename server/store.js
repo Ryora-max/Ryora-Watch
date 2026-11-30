@@ -264,9 +264,10 @@ export const store = {
   delSchedule: (pairId, sid) => db.prepare('DELETE FROM schedules WHERE pair_id=? AND id=?').run(pairId, sid),
 
   setLoc: (uid, lat, lng) => {
-    db.prepare('INSERT INTO latest_loc VALUES (?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET lat=excluded.lat,lng=excluded.lng,ts=excluded.ts').run(uid, lat, lng, Date.now());
-    db.prepare('INSERT INTO loc_pings (user_id,lat,lng,ts) VALUES (?,?,?,?)').run(uid, lat, lng, Date.now());
-    db.prepare('DELETE FROM loc_pings WHERE ts < ?').run(Date.now() - 86400000);
+    // update lokasi tiap beberapa detik — satu ping gagal sync bukan alasan server mati
+    try { db.prepare('INSERT INTO latest_loc VALUES (?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET lat=excluded.lat,lng=excluded.lng,ts=excluded.ts').run(uid, lat, lng, Date.now()); } catch (e) { console.log('[db] setLoc:', e.message); return; }
+    try { db.prepare('INSERT INTO loc_pings (user_id,lat,lng,ts) VALUES (?,?,?,?)').run(uid, lat, lng, Date.now()); } catch {}
+    try { db.prepare('DELETE FROM loc_pings WHERE ts < ?').run(Date.now() - 86400000); } catch {}
   },
   trail: (uid, sinceMs) => db.prepare('SELECT lat,lng,ts FROM loc_pings WHERE user_id=? AND ts>? ORDER BY ts').all(uid, sinceMs),
   latestLoc: (uid) => db.prepare('SELECT * FROM latest_loc WHERE user_id=?').get(uid),

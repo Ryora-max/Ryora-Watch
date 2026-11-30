@@ -1,0 +1,21 @@
+[deploy] watcher aktif — poll tiap 60d
+[deploy] server jalan (pid 9548)
+[db] sync awal Turso OK
+LYNX LIFE → http://localhost:3000
+[deploy] server mati — restart 3d
+[deploy] server jalan (pid 9452)
+[db] sync awal Turso OK
+LYNX LIFE → http://localhost:3000
+[deploy] versi beda → restart ke 07d6308
+[deploy] live di 07d6308 ✓
+[deploy] server jalan (pid 20244)
+[db] sync awal Turso OK
+LYNX LIFE → http://localhost:3000
+[deploy] server mati — restart 3d
+[deploy] server jalan (pid 19076)
+[db] sync awal Turso OK
+LYNX LIFE → http://localhost:3000
+[deploy] server mati — restart 3d
+[deploy] server jalan (pid 12740)
+[db] sync awal Turso OK
+LYNX LIFE → http://localhost:3000

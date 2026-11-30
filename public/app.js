@@ -337,6 +337,8 @@ async function catchUp(force = false) {
       const hs = $('#hstatus'); if (hs) hs.textContent = me.partner.status || '';
       updateSeen();
     }
+    // lokasi terakhir dia ikut ditarik — peta nggak basi
+    if (d?.loc?.lat != null) { partnerLoc = d.loc; lastSync = Date.now(); try { updatePartnerMarkers(d.loc); } catch {} }
   } catch {}
   try { schedCache = await api('/schedules'); } catch {}
   let newPartnerMsg = false;
@@ -353,6 +355,7 @@ async function catchUp(force = false) {
     }
   } catch {}
   try { refreshMissStat(); } catch {}
+  try { loadLetters(); loadVoices(); } catch {}
   const changed = force || newPartnerMsg || me.partner?.mood !== prevMood || me.partner?.status !== prevStatus || partnerOnline !== prevOnline;
   if (!changed) return;
   if (newPartnerMsg) { ding(); navigator.vibrate?.(100); }

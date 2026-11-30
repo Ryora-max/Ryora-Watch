@@ -10,6 +10,11 @@ import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 const webpush = createRequire(import.meta.url)('web-push');
 
+// Safety net — error transien (sync Turso ngelag, socket race) jangan boleh banting server.
+// Server mati = semua socket couple putus; lebih baik log & lanjut.
+process.on('uncaughtException', e => console.error('[fatal-dicegah]', e.message));
+process.on('unhandledRejection', e => console.error('[rejection]', e?.message || e));
+
 // --- Web Push: VAPID keys persist di DB (ikut ke-sync Turso — tidak ilang saat redeploy) ---
 let VAPID = null;
 try {
@@ -1088,6 +1093,14 @@ io.on('connection', (socket) => {
   if (u.pair_id) {
     socket.join(u.pair_id);
     socket.to(u.pair_id).emit('partner:status', { online: true });
+    // resync game yang masih jalan — socket putus di tengah main nggak bikin HP-nya stuck
+    const tg = tttGames.get(u.pair_id); if (tg) socket.emit('ttt:state', tttState(tg));
+    const ug = ulta.get(u.pair_id); if (ug) socket.emit('ulta:state', { pos: ug.pos, turn: ug.turn, win: ug.win, order: ug.order });
+    const mg = memGames.get(u.pair_id); if (mg) socket.emit('mem:state', memState(mg));
+    const mtc = matchGames.get(u.pair_id);
+    if (mtc && mtc.qi != null) { const q = MATCH_QS[mtc.qi]; socket.emit('match:state', { phase: 'pick', q: q.q, a: q.a, b: q.b, streak: mtc.streak }); }
+    const dg = dnumGames.get(u.pair_id); if (dg) socket.emit('dnum:state', { phase: dg.picks[u.id] != null ? 'picked' : 'pick', target: dg.target, names: dg.names });
+    const tp = tapGames.get(u.pair_id); if (tp && tp.phase === 'wait') socket.emit('tap:state', { phase: 'wait', by: tp.by });
   }
 
   // sinkron jam — client ukur offset biar countdown bareng beneran serentak

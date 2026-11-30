@@ -1,0 +1,16 @@
+C:\Invest\node_modules\libsql\index.js:335
+      throw convertError(err);
+      ^
+
+Error: Sync(HttpDispatch(hyper::Error(Io, Os { code: 10054, kind: ConnectionReset, message: "An existing connection was forcibly closed by the remote host." })))
+    at Statement.run (C:\Invest\node_modules\libsql\index.js:332:29)
+    at Object.setLoc (file:///C:/Invest/server/store.js:269:54)
+    at Socket.<anonymous> (file:///C:/Invest/server/index.js:1098:11)
+    at Socket.emit (node:events:509:28)
+    at Socket.emitUntyped (C:\Invest\node_modules\socket.io\dist\typed-events.js:69:22)
+    at C:\Invest\node_modules\socket.io\dist\socket.js:693:39
+    at process.processTicksAndRejections (node:internal/process/task_queues:85:11) {
+  code: ''
+}
+
+Node.js v24.18.0
