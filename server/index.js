@@ -570,6 +570,16 @@ app.post('/api/quiz', auth, (req, res) => {
   pushPartner(req.user, { title: '💘 LYNX LIFE', body: `${req.user.name} isi quiz "seberapa kenal" — coba tebak jawabannya!`, tag: 'quiz' });
   res.json({ ok: true });
 });
+// "ingetin dia" — nudge partner yang belum isi quiz (1x/jam)
+app.post('/api/quiz/nudge', auth, (req, res) => {
+  if (!req.user.pair_id) return res.status(400).json({ error: 'no pair' });
+  const n = Date.now();
+  if (n - (lastMiss.get('qn' + req.user.id) || 0) < 3600000) return res.json({ ok: true });
+  lastMiss.set('qn' + req.user.id, n);
+  pushPartner(req.user, { title: '💘 LYNX LIFE', body: `${req.user.name} nungguin — isi quiz "seberapa kenal" yuk!`, tag: 'quiz' });
+  res.json({ ok: true });
+});
+
 app.post('/api/quiz/guess', auth, (req, res) => {
   if (!req.user.pair_id) return res.status(400).json({ error: 'no pair' });
   const p = store.partnerOf(req.user);

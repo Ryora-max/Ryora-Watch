@@ -1556,7 +1556,7 @@ async function quizMenu() {
     const score = d.theirs.answers.filter((a, i) => String(a) === String(d.theirs.myGuesses[i])).length;
     html += `<div class="ssect"><b>🔮 Tebakanmu vs jawaban ${esc(d.theirs.by)} — ${score}/${N}!</b>${revealRows(d.theirs.answers, d.theirs.myGuesses, d.theirs.by, 'kamu')}</div>`;
   } else {
-    html += `<div class="ssect"><b>🔮 Tebak dia</b><div class="hsub">${esc(pname())} belum isi quiz hari ini — ingetin dia ya!</div></div>`;
+    html += `<div class="ssect"><b>🔮 Tebak dia</b><div class="hsub">${esc(pname())} belum isi quiz hari ini</div><button id="qnudge" class="mini" style="width:100%">🔔 Ingetin dia</button></div>`;
   }
   // bagian quiz-mu
   if (d.mine) {
@@ -1576,6 +1576,10 @@ async function quizMenu() {
   });
   const picks = pfx => d.qs.map((_, i) => el.querySelector('#' + pfx + i)?.dataset.sel);
   el.querySelector('#qcls').onclick = () => el.remove();
+  el.querySelector('#qnudge')?.addEventListener('click', async () => {
+    await api('/quiz/nudge', { method: 'POST', body: {} });
+    toast(`🔔 ${pname()} diingetin buat isi quiz`);
+  });
   el.querySelector('#qsend')?.addEventListener('click', async () => {
     const guesses = picks('qg');
     if (guesses.some(g => g == null)) return toast('Pilih semua tebakan dulu');
