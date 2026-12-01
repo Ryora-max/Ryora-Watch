@@ -13,7 +13,7 @@ let token = localStorage.getItem('cw_token');
 let me = null, socket = null, map = null, markers = {}, trailLine = null, linkLine = null, midMark = null;
 let currentTab = 'home', remindTimer = null, tapCount = 0, tapTimer = null;
 let partnerLoc = null, myLoc = null, lastSync = null, schedCache = [], reminded = new Set(JSON.parse(localStorage.cw_reminded || '[]'));
-let partnerOnline = false, partnerSeen = null, deferredInstall = null;
+let partnerOnline = false, partnerSeen = null, deferredInstall = null, homeLast = null;
 // offset jam server — biar countdown bareng serentak walau jam HP beda
 let clkOff = 0;
 const srvNow = () => Date.now() + clkOff;
@@ -27,9 +27,12 @@ function toast(t, ms = 2600) {
 }
 
 const api = async (path, opts = {}) => {
-  const r = await fetch('/api' + path, { ...opts, headers: { 'Content-Type': 'application/json', 'x-token': token, ...opts.headers }, body: opts.body ? JSON.stringify(opts.body) : undefined });
-  if (r.status === 401) { localStorage.removeItem('cw_token'); location.reload(); }
-  return r.json();
+  try {
+    const r = await fetch('/api' + path, { ...opts, headers: { 'Content-Type': 'application/json', 'x-token': token, ...opts.headers }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+    if (r.status === 401) { localStorage.removeItem('cw_token'); location.reload(); }
+    if (opts.method && opts.method !== 'GET') homeLast = null; // write apapun → home cache basi
+    return await r.json();
+  } catch { return { error: 'offline' }; } // mati sinyal — semua call site aman tanpa try masing-masing
 };
 const agoText = (ts) => { const m = Math.max(0, Math.round((srvNow() - ts) / 60000)); if (m < 1) return 'baru saja'; if (m < 60) return m + ' mnt lalu'; if (m < 1440) return Math.round(m / 60) + ' jam lalu'; return Math.round(m / 1440) + ' hari lalu'; };
 const distM = () => {
@@ -362,15 +365,21 @@ async function catchUp(force = false) {
     // lokasi terakhir dia ikut ditarik — peta nggak basi
     if (d?.loc?.lat != null) { partnerLoc = d.loc; lastSync = Date.now(); try { updatePartnerMarkers(d.loc); } catch {} }
   } catch {}
-  try { schedCache = await api('/schedules'); } catch {}
+  try { const s = await api('/schedules'); if (Array.isArray(s)) schedCache = s; } catch {}
   let newPartnerMsg = false;
   try {
     const msgs = await api('/msgs');
     if (Array.isArray(msgs)) {
       const known = new Set(chatCache.map(m => m.id));
       const news = msgs.filter(m => m.id && !known.has(m.id));
-      if (news.length) {
-        chatCache = [...chatCache, ...news].sort((a, b) => a.ts - b.ts);
+      // msg:del yang kelewat pas putus: cache di dalam window fetch tapi id-nya
+      // hilang dari server → hapus. Di luar window (lebih tua) tetap disimpan.
+      // Window kosong berarti server kosong → semua cache lokal usang.
+      const fetched = new Set(msgs.map(m => m.id));
+      const floor = msgs.length ? msgs[0].ts : Infinity;
+      const kept = chatCache.filter(m => !m.id || m.ts < floor || fetched.has(m.id));
+      if (news.length || kept.length !== chatCache.length) {
+        chatCache = [...kept, ...news].sort((a, b) => a.ts - b.ts);
         renderChatPrev();
         newPartnerMsg = news.some(m => !(m.mine ?? (m.user_id === me?.user?.id)));
       }
@@ -378,7 +387,7 @@ async function catchUp(force = false) {
   } catch {}
   try { refreshMissStat(); } catch {}
   try { loadLetters(); loadVoices(); } catch {}
-  const changed = force || newPartnerMsg || me.partner?.mood !== prevMood || me.partner?.status !== prevStatus || partnerOnline !== prevOnline;
+  const changed = force || newPartnerMsg || chatCache.length !== prevMsgs || me.partner?.mood !== prevMood || me.partner?.status !== prevStatus || partnerOnline !== prevOnline;
   if (!changed) return;
   if (newPartnerMsg) { ding(); navigator.vibrate?.(100); }
   const draft = $('#cmIn')?.value; // selamatkan ketikan sebelum re-render
@@ -414,7 +423,7 @@ function connectSocket() {
   socket.on('partner:status', ({ online, lastSeen }) => { partnerOnline = !!online; if (!online) partnerSeen = lastSeen || Date.now(); $('#dot').textContent = online ? '🟢' : '⚪'; updateSeen(); const cs = $('#cpStat'); if (cs) cs.textContent = online ? '🟢 online' : '⚪ aktif ' + agoText(partnerSeen); });
   socket.on('partner:battery', ({ level }) => { $('#pbatt').textContent = ` ${level}%`; });
   socket.on('schedules:changed', async () => {
-    schedCache = await api('/schedules');
+    const s = await api('/schedules'); if (Array.isArray(s)) schedCache = s;
     refreshMissStat();
     if (currentTab === 'sched') loadSchedules();
 
@@ -432,11 +441,17 @@ function connectSocket() {
     refreshMissStat();
   });
   socket.on('miss:sent', () => { navigator.vibrate?.(80); toast('💓 terkirim!'); refreshMissStat(); if (currentTab === 'miss') loadMissTab(); });
-  socket.on('home:changed', async () => {
-    try { const d = await api('/me'); if (d?.partner) { me.partner = d.partner; me.pair = d.pair; } } catch {}
-    if (currentTab === 'home') renderHome($('#view'));
-    else if (currentTab === 'uang') show('uang');
-    const hn = $('.whoinfo .pname'); if (hn) hn.childNodes[0].textContent = pname() + (me.partner.mood ? ' ' + me.partner.mood : '') + ' ';
+  // debounce — 5 write beruntun cuma 1 refresh, nggak fetch/render 5x
+  let hcT = null;
+  socket.on('home:changed', () => {
+    homeLast = null;
+    clearTimeout(hcT);
+    hcT = setTimeout(async () => {
+      try { const d = await api('/me'); if (d?.partner) { me.partner = d.partner; me.pair = d.pair; } } catch {}
+      if (currentTab === 'home') renderHome($('#view'));
+      else if (currentTab === 'uang') show('uang');
+      const hn = $('.whoinfo .pname'); if (hn) hn.childNodes[0].textContent = pname() + (me.partner.mood ? ' ' + me.partner.mood : '') + ' ';
+    }, 350);
   });
   socket.on('bucket:changed', () => { if (currentTab === 'sched') loadBucket(); });
   socket.on('partner:statustext', ({ text, uid }) => {
@@ -548,7 +563,7 @@ function connectSocket() {
     const list = $('#cmlist');
     if (list) {
       const nearBottom = list.scrollTop + list.clientHeight > list.scrollHeight - 90;
-      const empty = list.querySelector('.hsub'); if (empty) empty.remove();
+      const empty = list.querySelector('.cpempty, .hsub'); if (empty) empty.remove();
       const prev = chatCache[chatCache.length - 2];
       if (!prev || new Date(prev.ts).toDateString() !== new Date(m.ts).toDateString()) list.insertAdjacentHTML('beforeend', cdateRow(m.ts));
       list.insertAdjacentHTML('beforeend', cmsgRow(m));
@@ -653,7 +668,7 @@ function connectSocket() {
     }
   });
   // badge notif refresh di SEMUA event pasangan (kecuali yang high-freq / bukan feed)
-  socket.onAny(ev => { if (!/^(connect|disconnect|location|partner:battery|partner:status|touch:|focus:go)/.test(ev)) bumpNotif(); });
+  socket.onAny(ev => { if (!/^(connect|disconnect|location|partner:battery|partner:status|partner:typing|touch:|focus:go)/.test(ev)) bumpNotif(); });
   // dia reset data → device ini ikut refresh biar nggak nampilin data hantu
   socket.on('data:reset', d => {
     toast(`🧹 ${esc(d?.by || 'Dia')} reset ${d?.cats?.includes('ai') || d?.cats?.length >= 12 ? 'semua data' : (d?.cats || []).join(', ')} — me-refresh…`, 2500);
@@ -928,6 +943,7 @@ function goTab(t) {
 function show(tab) { _showTab(tab); requestAnimationFrame(() => fxCards($('#view'))); }
 function _showTab(tab) {
   currentTab = tab;
+  try { vAudio?.pause(); vAudio = null; } catch {}
   try { map?.remove(); } catch {}
   map = null; delete markers.me; delete markers.p; trailLine = null; linkLine = null; midMark = null;
   const v = $('#view');
@@ -1555,10 +1571,18 @@ async function quizMenu() {
 }
 
 // ---------- HOME / WIDGET DASHBOARD ----------
+// /api/home itu berat (~2d) — render 2-fase: paint cache instan, fetch segar di background
+// lalu paint ulang. Balik ke Home kerasa instan, data tetep update.
 async function renderHome(v) {
-  v.innerHTML = `<div class="home"><div class="hskel"><i></i><i></i><i></i><i></i></div></div>`;
+  if (homeLast) renderHomeBody(v, homeLast);
+  else v.innerHTML = `<div class="home"><div class="hskel"><i></i><i></i><i></i><i></i></div></div>`;
   const d = await api('/home');
-  if (!d || currentTab !== 'home' || !$('#view .home')) return;
+  if (!d || d.error) return;
+  homeLast = d;
+  if (currentTab !== 'home' || !$('#view .home')) return;
+  renderHomeBody(v, d);
+}
+function renderHomeBody(v, d) {
   const p = me.partner;
   const next = schedCache.map(s => ({ s, t: nextOcc(s) })).filter(x => x.t > Date.now() - 60000).sort((a, b) => a.t - b.t)[0]?.s;
   const answered = !!d.myAnswer, both = answered && !!d.theirAnswer;
@@ -1868,7 +1892,13 @@ function renderChatTab(v) {
   </div>`;
   const list = v.querySelector('#cmlist');
   list.scrollTop = list.scrollHeight;
-  const send = async () => { const t = v.querySelector('#cmIn').value.trim(); if (!t) return; v.querySelector('#cmIn').value = ''; await api('/msg', { method: 'POST', body: { text: t } }); };
+  const send = async () => {
+    const inp = v.querySelector('#cmIn'), t = inp.value.trim();
+    if (!t) return;
+    inp.value = '';
+    const r = await api('/msg', { method: 'POST', body: { text: t } });
+    if (r?.error) { inp.value = t; inp.focus(); toast('📴 Offline — pesan belum terkirim, coba lagi'); }
+  };
   v.querySelector('#cmSend').onclick = send;
   let lastType = 0;
   v.querySelector('#cmIn').oninput = () => { const n = Date.now(); if (n - lastType > 2500 && socket?.connected) { lastType = n; socket.emit('chat:typing'); } };
@@ -1876,6 +1906,10 @@ function renderChatTab(v) {
   v.querySelector('#cmImg').onclick = () => v.querySelector('#cmFile').click();
   v.querySelector('#cmFile').onchange = e => { sendChatImg(e.target.files[0]); e.target.value = ''; };
   list.onclick = e => { if (e.target.classList.contains('cimg')) photoViewer(e.target.src); };
+  // scroll sampai bawah sendiri → pill "pesan baru" beres
+  list.addEventListener('scroll', () => {
+    if (list.scrollTop + list.clientHeight > list.scrollHeight - 60) list.parentElement.querySelector('.newmsg')?.remove();
+  }, { passive: true });
   // 🔍 cari pesan — debounce, hasil dropdown
   const csbar = v.querySelector('#csbar'), csIn = v.querySelector('#csIn'), csres = v.querySelector('#csres');
   v.querySelector('#cmSrch').onclick = () => { const on = csbar.style.display === 'none'; csbar.style.display = on ? '' : 'none'; if (on) csIn.focus(); else csres.innerHTML = ''; };
