@@ -991,7 +991,7 @@ function _showTab(tab) {
     v.innerHTML = `<div class="list">
       <div class="hcard">
         <div class="hlabel"><em class="ic">🏦</em> Tabungan bersama <span class="hsub">— pot bareng, buat target kalian</span></div>
-        <div class="savtop" id="savTop"><div class="hsub">…</div></div>
+        <div class="savtop" id="savTop"><div class="skl" style="width:45%;height:28px;margin:4px auto 8px"></div><div class="skl" style="width:80%;margin:0 auto"></div></div>
         <div id="goalBox"></div>
         <div id="goalForm" style="display:none"><div class="hqin"><input id="goalName" placeholder="target buat apa? (date, jalan-jalan)" maxlength="60"><input id="goalAmt" type="number" inputmode="numeric" placeholder="Rp target" style="max-width:110px"></div>
         <button id="goalSet" class="mini" style="margin-top:8px;width:100%">🎯 Pasang target</button></div>
@@ -1004,7 +1004,7 @@ function _showTab(tab) {
       </div>
       <div class="hcard">
         <div class="hlabel"><em class="ic">💰</em> Uang harian <span class="hsub">— masuk/keluar ${bulan} (pribadi, keliatan siapa catat)</span></div>
-        <div class="expsum" id="expSum"><div class="hsub">…</div></div>
+        <div class="expsum" id="expSum"><div class="skl" style="width:32%;height:38px"></div><div class="skl" style="width:32%;height:38px"></div><div class="skl" style="width:32%;height:38px"></div></div>
         <div id="perSum" style="margin-top:8px"></div>
         <div class="hqin" style="margin-top:10px"><input id="expAmt" type="number" inputmode="numeric" placeholder="Rp jumlah" min="1" max="999999999"></div>
         <input id="expNote" placeholder="buat apa? (makan, jajan, bensin)" maxlength="80">
@@ -1013,7 +1013,7 @@ function _showTab(tab) {
           <button id="expOutBtn" class="mini ghost" style="flex:1">− Pengeluaran</button>
         </div>
       </div>
-      <div class="msect"><b><em class="ic">🧾</em> Riwayat ${bulan}</b><div id="expList"><div class="hsub">…</div></div></div>
+      <div class="msect"><b><em class="ic">🧾</em> Riwayat ${bulan}</b><div id="expList"><div class="skl" style="margin:8px 0"></div><div class="skl" style="margin:8px 0;width:88%"></div><div class="skl" style="margin:8px 0;width:70%"></div></div></div>
     </div>`;
     const rp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
     const row = (e) => `<div class="exprow">
@@ -1225,7 +1225,7 @@ function _showTab(tab) {
       <div id="scal" style="display:none"></div>
       <div id="slist"></div>
       <div class="msect" style="margin-top:14px"><b>🎯 Disiplin bareng <span class="hsub">— streak 🔥 kalau dua-duanya ✓</span></b>
-        <div id="habitList"><div class="hsub">…</div></div>
+        <div id="habitList"><div class="skl" style="margin:8px 0;height:30px"></div><div class="skl" style="margin:8px 0;height:30px;width:85%"></div></div>
         <div class="hqin"><input id="habIn" placeholder="Habit baru (misal: minum air 💧)" maxlength="60"><button id="habAdd" class="mini">＋</button></div>
       </div>
       <div class="msect" style="margin-top:14px"><b>🌟 Bucket list bersama</b>
@@ -1312,8 +1312,8 @@ function renderKita(v) {
       <div class="hqin"><input id="songIn" placeholder="🎵 Lagu kita" maxlength="60" value="${esc(me.pair.song || '')}"><button id="songBtn" class="mini">🎵</button></div>
     </div>
     <div class="msect"><b><em class="ic">📡</em> Monitoring dia <span class="hsub">— status &amp; aktivitas terbaru</span></b>
-      <div class="monit" id="monit"><div class="hsub">…</div></div>
-      <div id="monitFeed"><div class="hsub">…</div></div>
+      <div class="monit" id="monit"><div class="skl" style="margin:6px 0"></div><div class="skl" style="margin:6px 0;width:75%"></div></div>
+      <div id="monitFeed"><div class="skl" style="margin:8px 0"></div><div class="skl" style="margin:8px 0;width:82%"></div><div class="skl" style="margin:8px 0;width:64%"></div></div>
     </div>
     <div class="msect"><b><em class="ic">📊</em> Statistik kalian</b>
       <div class="statgrid" id="statGrid"><div class="hsub">memuat…</div></div>
@@ -1334,7 +1334,7 @@ function renderKita(v) {
       <button id="autoNight" class="ghost" style="width:100%;margin-top:8px"></button>
     </div>
     <div class="msect"><b><em class="ic">🔒</em> Kotak rahasia</b>
-      <div id="secBox"><div class="hsub">…</div></div>
+      <div id="secBox"><div class="skl" style="width:55%;height:22px;margin:8px auto"></div></div>
     </div>
     <details class="msect mfold"><summary>📦 Arsip &amp; Lainnya</summary>
       <button id="bakBtn" class="ghost">🔑 Kode cadangan akun</button>

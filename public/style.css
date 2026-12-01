@@ -1018,3 +1018,7 @@ header .who { flex:1; min-width:0; }
 .actp i { font-style:normal; font-size:11px; color:var(--dim); font-weight:600; }
 .actp.on { background:var(--grad); border-color:transparent; box-shadow:0 4px 12px var(--shadow); }
 .actp.on i { color:rgba(255,255,255,.9); }
+
+/* shimmer skeleton — loading placeholder premium */
+.skl{display:block;border-radius:8px;min-height:13px;background:linear-gradient(90deg,var(--soft) 25%,var(--card2) 55%,var(--soft) 80%);background-size:200% 100%;animation:skl 1.15s ease-in-out infinite}
+@keyframes skl{0%{background-position:200% 0}100%{background-position:-200% 0}}
