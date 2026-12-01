@@ -579,8 +579,9 @@ app.post('/api/quiz/guess', auth, (req, res) => {
   if (!validQuizIdx(gs)) return res.status(400).json({ error: 'invalid' });
   store.quizGuessSet(q.id, req.user.id, gs);
   const answers = JSON.parse(q.answers);
+  const score = answers.filter((a, i) => String(a) === gs[i]).length;
   io.to(req.user.pair_id).emit('home:changed');
-  pushPartner(req.user, { title: '💘 LYNX LIFE', body: `${req.user.name} udah nebak quiz-mu — lihat hasilnya!`, tag: 'quiz' });
+  pushPartner(req.user, { title: '💘 LYNX LIFE', body: `${req.user.name} nebak quiz-mu: ${score}/${QUIZ_N} bener${score === QUIZ_N ? ' — kenal banget! 🥹' : ''}`, tag: 'quiz' });
   res.json({ ok: true, answers });
 });
 
