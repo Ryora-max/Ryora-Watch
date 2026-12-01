@@ -210,6 +210,28 @@ function conn(state) {
 window.addEventListener('offline', () => conn('net'));
 window.addEventListener('online', () => conn('off'));
 
+// pull-to-refresh — tarik dari puncak scroll >90px → catch-up, gesture yang udah biasa di HP
+let ptrY = null, ptrEl = null, ptrInd = null, ptrReady = false;
+document.addEventListener('touchstart', e => {
+  ptrY = null; ptrEl = null;
+  const t = e.target.closest('.tab, .cmlist, .list');
+  if (t && t.scrollTop <= 0 && e.touches.length === 1) { ptrY = e.touches[0].clientY; ptrEl = t; }
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (ptrY == null || !ptrEl) return;
+  const dy = e.touches[0].clientY - ptrY;
+  if (dy <= 0 || ptrEl.scrollTop > 0) { if (ptrInd) { ptrInd.remove(); ptrInd = null; } return; }
+  if (!ptrInd) { ptrInd = document.createElement('div'); ptrInd.className = 'ptr-ind'; ptrInd.textContent = '🐾'; document.body.appendChild(ptrInd); }
+  const p = Math.min(1, dy / 90);
+  ptrReady = p >= 1;
+  ptrInd.style.opacity = p;
+  ptrInd.style.transform = `translate(-50%,${Math.min(60, dy * .55)}px) rotate(${p * 220}deg) scale(${0.7 + p * .45})`;
+}, { passive: true });
+document.addEventListener('touchend', () => {
+  if (ptrInd) { ptrInd.remove(); ptrInd = null; if (ptrReady) { navigator.vibrate?.(25); catchUp(true); toast('🔄 nyusul yang kelewat…', 1500); } }
+  ptrY = null; ptrEl = null; ptrReady = false;
+}, { passive: true });
+
 async function mainUI() {
   app.innerHTML = `
   <div id="col">
@@ -511,16 +533,35 @@ function connectSocket() {
     suitMyPick = null;
     $$('.suit').forEach(x => x.classList.remove('on'));
   });
+  // "dia lagi ngetik…" — muncul di header chat, auto-hilang
+  let typingT = null;
+  socket.on('partner:typing', ({ name }) => {
+    const cs = $('#cpStat'); if (!cs) return;
+    cs.textContent = '💬 lagi ngetik…'; cs.classList.add('typing');
+    clearTimeout(typingT);
+    typingT = setTimeout(() => { cs.classList.remove('typing'); cs.textContent = partnerOnline ? '🟢 online' : '⚪ aktif ' + agoText(partnerSeen); }, 4500);
+  });
   socket.on('msg:new', (m) => {
     chatCache.push(m);
+    const cs = $('#cpStat'); if (cs && m.uid !== me?.user?.id) { cs.classList.remove('typing'); clearTimeout(typingT); cs.textContent = partnerOnline ? '🟢 online' : '⚪ aktif ' + agoText(partnerSeen); }
     renderChatPrev();
     const list = $('#cmlist');
     if (list) {
+      const nearBottom = list.scrollTop + list.clientHeight > list.scrollHeight - 90;
       const empty = list.querySelector('.hsub'); if (empty) empty.remove();
       const prev = chatCache[chatCache.length - 2];
       if (!prev || new Date(prev.ts).toDateString() !== new Date(m.ts).toDateString()) list.insertAdjacentHTML('beforeend', cdateRow(m.ts));
       list.insertAdjacentHTML('beforeend', cmsgRow(m));
-      list.scrollTop = list.scrollHeight;
+      if (nearBottom || m.uid === me.user.id) list.scrollTop = list.scrollHeight;
+      else {
+        // lagi baca chat lama — kasih pill "pesan baru" buat loncat ke bawah
+        let jp = list.parentElement.querySelector('.newmsg');
+        if (!jp) {
+          jp = document.createElement('button'); jp.className = 'newmsg'; jp.textContent = '⬇ pesan baru';
+          jp.onclick = () => { list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' }); jp.remove(); };
+          list.parentElement.appendChild(jp);
+        }
+      }
     }
     if (m.uid !== me.user.id) { ding(); navigator.vibrate?.(120); if (!list) toast(m.kind === 'img' ? `📷 ${m.from} kirim foto` : `💬 ${m.from}: ${m.text.slice(0, 60)}`, 3500); }
   });
@@ -1829,6 +1870,8 @@ function renderChatTab(v) {
   list.scrollTop = list.scrollHeight;
   const send = async () => { const t = v.querySelector('#cmIn').value.trim(); if (!t) return; v.querySelector('#cmIn').value = ''; await api('/msg', { method: 'POST', body: { text: t } }); };
   v.querySelector('#cmSend').onclick = send;
+  let lastType = 0;
+  v.querySelector('#cmIn').oninput = () => { const n = Date.now(); if (n - lastType > 2500 && socket?.connected) { lastType = n; socket.emit('chat:typing'); } };
   v.querySelector('#cmIn').onkeydown = e => { if (e.key === 'Enter') send(); };
   v.querySelector('#cmImg').onclick = () => v.querySelector('#cmFile').click();
   v.querySelector('#cmFile').onchange = e => { sendChatImg(e.target.files[0]); e.target.value = ''; };
@@ -2594,6 +2637,7 @@ async function loadVoices() {
       <div class="casfoot">
         <button class="vplay" data-id="${v.id}">▶</button>
         <div class="casinfo"><b>${v.dur}s</b><span>${agoText(v.ts)}</span></div>
+        <button class="vspd" title="kecepatan putar">${localStorage.cw_vspeed || '1'}×</button>
         <button class="vchip ${localStorage.cw_chipmunk === '1' ? 'on' : ''}" title="mode chipmunk">🐿️</button>
         ${v.mine ? `<button class="vdel" data-id="${v.id}">×</button>` : ''}
       </div>
@@ -2604,14 +2648,22 @@ async function loadVoices() {
     vAudio?.pause();
     el.querySelectorAll('.cas').forEach(x => x.classList.remove('playing'));
     const a = new Audio(v.audio);
-    try { a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false; } catch {}
-    a.playbackRate = localStorage.cw_chipmunk === '1' ? 1.45 : 1;
+    const chipmunk = localStorage.cw_chipmunk === '1';
+    try { a.preservesPitch = !chipmunk; a.mozPreservesPitch = !chipmunk; a.webkitPreservesPitch = !chipmunk; } catch {}
+    a.playbackRate = chipmunk ? 1.45 : (+localStorage.cw_vspeed || 1);
     vAudio = a;
     const card = b.closest('.cas');
     card.classList.add('playing'); b.textContent = '⏸';
     a.onended = () => { card.classList.remove('playing'); b.textContent = '▶'; };
     a.onpause = () => { if (!a.ended) { card.classList.remove('playing'); b.textContent = '▶'; } };
     a.play().catch(() => {});
+  });
+  el.querySelectorAll('.vspd').forEach(b => b.onclick = () => {
+    const next = { '1': '1.5', '1.5': '2', '2': '1' }[localStorage.cw_vspeed || '1'];
+    localStorage.cw_vspeed = next;
+    el.querySelectorAll('.vspd').forEach(x => x.textContent = next + '×');
+    if (vAudio && !vAudio.paused && localStorage.cw_chipmunk !== '1') vAudio.playbackRate = +next;
+    toast(`⏩ Kecepatan ${next}×`);
   });
   el.querySelectorAll('.vchip').forEach(b => b.onclick = () => {
     const on = localStorage.cw_chipmunk !== '1';

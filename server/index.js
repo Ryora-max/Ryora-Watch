@@ -336,7 +336,7 @@ app.post('/api/msg', auth, (req, res) => {
   if (!req.user.pair_id || !text) return res.status(400).json({ error: 'invalid' });
   if (kind === 'img' && !text.startsWith('data:image/')) return res.status(400).json({ error: 'invalid' });
   const now = Date.now();
-  if (now - (lastMiss.get('m' + req.user.id) || 0) < 800) return res.json({ ok: true });
+  if (now - (lastMiss.get('m' + req.user.id) || 0) < 300) return res.json({ ok: true });
   lastMiss.set('m' + req.user.id, now);
   const mid = store.addCMsg(req.user.pair_id, req.user.id, text, kind);
   io.to(req.user.pair_id).emit('msg:new', { id: mid, from: req.user.name, text, kind, uid: req.user.id, ts: now });
@@ -1121,6 +1121,15 @@ io.on('connection', (socket) => {
     geoDebounce.set(k, Date.now());
     socket.to(u.pair_id).emit('partner:geo', { pin: name, name: u.name });
     pushPartner(u, { title: '📍 ' + u.name, body: `baru sampai ${name}`, tag: 'geo' });
+  });
+
+  // "lagi ngetik…" — throttle 2s per user, passthrough aja
+  socket.on('chat:typing', () => {
+    if (!u.pair_id) return;
+    const now = Date.now();
+    if (now - (lastMiss.get('ty' + u.id) || 0) < 2000) return;
+    lastMiss.set('ty' + u.id, now);
+    socket.to(u.pair_id).emit('partner:typing', { name: u.name });
   });
 
   socket.on('battery:update', ({ level }) => {
