@@ -23,7 +23,7 @@ const freePort = () => {
 const start = () => {
   freePort();
   spawnedAt = Date.now();
-  server = spawn('node', ['--env-file-if-exists=.env', 'server/index.js'], { cwd: ROOT, stdio: 'inherit' });
+  server = spawn('node', ['--env-file-if-exists=.env', 'server/boot.js'], { cwd: ROOT, stdio: 'inherit' });
   server.on('exit', () => {
     if (stopping) return;
     fastDeaths = Date.now() - spawnedAt > 60e3 ? 1 : fastDeaths + 1;

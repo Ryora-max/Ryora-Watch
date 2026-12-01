@@ -5,8 +5,8 @@
   "description": "Couple Watch — app eksklusif 2 orang: jadwal bersama, live location, AI companion, tombol kangen",
   "type": "module",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server/index.js",
-    "dev": "node --env-file=.env --watch server/index.js",
+    "start": "node --env-file-if-exists=.env server/boot.js",
+    "dev": "node --env-file=.env --watch server/boot.js",
     "deploy": "node deploy/watch.cjs"
   },
   "dependencies": {
