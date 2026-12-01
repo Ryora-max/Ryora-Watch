@@ -1465,4 +1465,7 @@ io.on('connection', (socket) => {
   });
 });
 
+// Port konflik = server lain udah megang — mati bersih biar watcher yang ngatur,
+// jangan jadi zombie tanpa port yang tetep nulis DB barengan.
+http.on('error', e => { if (e.code === 'EADDRINUSE') { console.log('[server] port ' + PORT + ' dipake — exit, biar watcher ngatur'); process.exit(1); } });
 http.listen(PORT, () => console.log(`LYNX LIFE → http://localhost:${PORT}`));
