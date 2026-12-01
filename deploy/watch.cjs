@@ -6,11 +6,31 @@ const ROOT = path.resolve(__dirname, '..');
 const POLL = 60e3; // cek tiap 60 detik
 
 const sh = (cmd, opts = {}) => execSync(cmd, { cwd: ROOT, stdio: 'pipe', ...opts }).toString().trim();
-let server = null, stopping = false;
+let server = null, stopping = false, spawnedAt = 0, fastDeaths = 0;
+
+// bebaskan :3000 dari proses orphan (server lama yang pegang port tapi bukan anak kita)
+const freePort = () => {
+  try {
+    sh('netstat -ano').split('\n').forEach(l => {
+      const m = l.match(/^\s*TCP\s+\S+:3000\s+\S+\s+LISTENING\s+(\d+)/);
+      if (m && m[1] !== String(server?.pid)) {
+        try { execSync(`taskkill /PID ${m[1]} /F`, { stdio: 'pipe' }); console.log('[deploy] :3000 direbut dari pid', m[1]); } catch {}
+      }
+    });
+  } catch {}
+};
 
 const start = () => {
+  freePort();
+  spawnedAt = Date.now();
   server = spawn('node', ['--env-file-if-exists=.env', 'server/index.js'], { cwd: ROOT, stdio: 'inherit' });
-  server.on('exit', () => { if (!stopping) { console.log('[deploy] server mati — restart 3d'); setTimeout(start, 3000); } });
+  server.on('exit', () => {
+    if (stopping) return;
+    fastDeaths = Date.now() - spawnedAt > 60e3 ? 1 : fastDeaths + 1;
+    const wait = fastDeaths >= 4 ? 30e3 : 3e3;
+    console.log(`[deploy] server mati — restart ${wait / 1000}d`);
+    setTimeout(start, wait);
+  });
   console.log('[deploy] server jalan (pid', server.pid + ')');
 };
 const restart = () => {
