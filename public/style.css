@@ -105,6 +105,10 @@ nav { display:flex; background:var(--navbg); backdrop-filter:blur(18px); -webkit
 nav button { flex:1; background:transparent; color:var(--dim); padding:7px 4px 6px; font-size:19px; border-radius:14px; box-shadow:none; transition:all .2s; display:flex; flex-direction:column; align-items:center; gap:2px; }
 nav button span { font-size:10px; font-weight:600; letter-spacing:.3px; }
 nav button.on { color:#fff; background:var(--grad); box-shadow:0 4px 16px #5cc8ff44; }
+nav button.unread { position:relative; }
+nav button.unread::after { content:''; position:absolute; top:4px; right:calc(50% - 17px); width:9px; height:9px; border-radius:50%; background:#ff4d6d; border:2px solid var(--navbg); box-shadow:0 0 8px #ff4d6daa; }
+.dw-item.unread { position:relative; }
+.dw-item.unread::after { content:''; position:absolute; right:12px; top:50%; transform:translateY(-50%); width:9px; height:9px; border-radius:50%; background:#ff4d6d; box-shadow:0 0 8px #ff4d6daa; }
 nav button.on span { color:#fff; }
 #missBtn { position:absolute; right:16px; bottom:calc(150px + env(safe-area-inset-bottom)); z-index:500; width:62px; height:62px; border-radius:50%; font-size:26px;
   background:var(--grad); box-shadow:0 6px 24px #5cc8ff77; display:flex;align-items:center;justify-content:center; }

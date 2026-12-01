@@ -22,6 +22,7 @@ let pendingMissBack = new URLSearchParams(location.search).get('missback') === '
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
 
 function toast(t, ms = 2600) {
+  document.querySelectorAll('.toast').forEach(x => x.remove()); // jangan numpuk — toast baru gantiin yang lama
   const el = document.createElement('div'); el.className = 'toast'; el.textContent = t;
   document.body.appendChild(el); setTimeout(() => el.remove(), ms);
 }
@@ -234,6 +235,19 @@ document.addEventListener('touchend', () => {
   if (ptrInd) { ptrInd.remove(); ptrInd = null; if (ptrReady) { navigator.vibrate?.(25); catchUp(true); toast('🔄 nyusul yang kelewat…', 1500); } }
   ptrY = null; ptrEl = null; ptrReady = false;
 }, { passive: true });
+document.addEventListener('touchcancel', () => { if (ptrInd) { ptrInd.remove(); ptrInd = null; } ptrY = null; ptrEl = null; ptrReady = false; }, { passive: true });
+// tahan bubble chat 550ms → salin teksnya (bukan foto)
+let lpT = null;
+document.addEventListener('touchstart', e => {
+  clearTimeout(lpT);
+  const b = e.target.closest('.cbub');
+  if (!b || b.querySelector('img')) return;
+  lpT = setTimeout(() => {
+    const txt = b.childNodes[0]?.textContent || '';
+    if (txt) navigator.clipboard?.writeText(txt).then(() => { navigator.vibrate?.(25); toast('📋 Pesan disalin'); }).catch(() => {});
+  }, 550);
+}, { passive: true });
+['touchmove', 'touchend', 'touchcancel'].forEach(ev => document.addEventListener(ev, () => clearTimeout(lpT), { passive: true }));
 
 async function mainUI() {
   app.innerHTML = `
@@ -558,6 +572,7 @@ function connectSocket() {
   });
   socket.on('msg:new', (m) => {
     chatCache.push(m);
+    if (chatCache.length > 400) chatCache.splice(0, chatCache.length - 400); // ikut batas server
     const cs = $('#cpStat'); if (cs && m.uid !== me?.user?.id) { cs.classList.remove('typing'); clearTimeout(typingT); cs.textContent = partnerOnline ? '🟢 online' : '⚪ aktif ' + agoText(partnerSeen); }
     renderChatPrev();
     const list = $('#cmlist');
@@ -578,7 +593,13 @@ function connectSocket() {
         }
       }
     }
-    if (m.uid !== me.user.id) { ding(); navigator.vibrate?.(120); if (!list) toast(m.kind === 'img' ? `📷 ${m.from} kirim foto` : `💬 ${m.from}: ${m.text.slice(0, 60)}`, 3500); }
+    if (m.uid !== me.user.id) {
+      ding(); navigator.vibrate?.(120);
+      if (!list) { // nggak lagi di chat → titik merah di tombol 💬 + toast
+        document.querySelectorAll('[data-t="chat"]').forEach(x => x.classList.add('unread'));
+        toast(m.kind === 'img' ? `📷 ${m.from} kirim foto` : `💬 ${m.from}: ${m.text.slice(0, 60)}`, 3500);
+      }
+    }
   });
   socket.on('msg:del', ({ id }) => {
     chatCache = chatCache.filter(x => x.id !== id);
@@ -938,6 +959,7 @@ async function openNotif() {
 // ---------- TABS ----------
 function goTab(t) {
   document.querySelectorAll('nav button,.dw-item').forEach(x => x.classList.toggle('on', x.dataset.t === t));
+  if (t === 'chat') document.querySelectorAll('[data-t="chat"]').forEach(x => x.classList.remove('unread'));
   show(t);
 }
 function show(tab) { _showTab(tab); requestAnimationFrame(() => fxCards($('#view'))); }

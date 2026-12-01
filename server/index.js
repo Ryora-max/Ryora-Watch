@@ -688,6 +688,9 @@ app.post('/api/ai/greeting', auth, async (req, res) => {
 
 // bestie proaktif — check-in random di tengah hari
 app.post('/api/ai/ping', auth, async (req, res) => {
+  const pNow = Date.now();
+  if (pNow - (lastMiss.get('p' + req.user.id) || 0) < 60000) return res.json({ greeting: null });
+  lastMiss.set('p' + req.user.id, pNow);
   const partner = req.user.pair_id ? store.partnerOf(req.user) : null;
   const schedules = req.user.pair_id ? store.schedules(req.user.pair_id) : [];
   const ctx = {
@@ -953,6 +956,10 @@ app.delete('/api/letter/:id', auth, (req, res) => {
 
 // --- AI ---
 app.post('/api/ai/chat', auth, async (req, res) => {
+  // panggilan AI keluar biaya — throttle 3d per user biar nggak ke-spam
+  const now0 = Date.now();
+  if (now0 - (lastMiss.get('ai' + req.user.id) || 0) < 3000) return res.json({ reply: 'Bentar ya, kasih aku napas bentar 😅', source: 'throttle' });
+  lastMiss.set('ai' + req.user.id, now0);
   const partner = req.user.pair_id ? store.partnerOf(req.user) : null;
   const week = Date.now() - 7 * 86400000;
   const msg = (req.body?.message || '').slice(0, 500);
