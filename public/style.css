@@ -1375,3 +1375,12 @@ button:active { transform:scale(.94); }
 /* --- 23. FIX gradient text robustness — solid fallback --- */
 .khday { background:none; -webkit-background-clip:initial; background-clip:initial; color:var(--acc);
   text-shadow:0 3px 10px color-mix(in srgb,var(--acc) 35%,transparent), 0 0 24px color-mix(in srgb,#f472b6 30%,transparent); }
+
+/* --- 24. EMPTY state mascot --- */
+.emptyasc { width:130px; height:130px; object-fit:contain; display:block; margin:0 auto 8px;
+  filter:drop-shadow(0 5px 14px rgba(244,114,182,.28)); animation:khfloating 3.6s ease-in-out infinite; }
+.empty { text-align:center; padding:26px 12px; }
+.empty-art { width:120px; height:120px; object-fit:contain; margin-bottom:10px;
+  filter:drop-shadow(0 5px 14px rgba(244,114,182,.28)); animation:khfloating 3.8s ease-in-out infinite; }
+.empty b { font-family:'Fredoka',sans-serif; font-size:16px; display:block; }
+.empty p { font-size:12px; color:var(--dim); margin-top:3px; }

@@ -87,7 +87,7 @@ const mkIcon = (c, letter = '') => L.divIcon({ html: `<div style="width:20px;hei
 // ---------- AUTH ----------
 function authScreen() {
   const urlCode = new URLSearchParams(location.search).get('join');
-  app.innerHTML = `<div class="screen"><div class="floathearts"><i>💜</i><i>🩷</i><i>💗</i><i>💜</i><i>🩷</i></div><img class="logo lgimg lgart loginmascot" src="/logo-mascot.png" alt="LYNX LIFE"><h1 class="loginh1">LYNX LIFE</h1><div class="byryo">ruang rahasia kalian berdua 💕</div>
+  app.innerHTML = `<div class="screen"><div class="floathearts"><i>💜</i><i>🩷</i><i>💗</i><i>💜</i><i>🩷</i></div><img class="logo lgimg lgart loginmascot" src="/couple-love.png" alt="LYNX LIFE"><h1 class="loginh1">LYNX LIFE</h1><div class="byryo">ruang rahasia kalian berdua 💕</div>
   <div class="card logincard"><input id="name" placeholder="nama kamu 🌸" maxlength="30"><button id="go">Masuk 💜</button>
   <button class="ghost" id="rstBtn" style="margin-top:10px">🔑 Masuk dengan kode cadangan</button>
   <div id="rstBox" style="display:none;margin-top:10px"><input id="rstIn" placeholder="Tempel kode cadanganmu"><button id="rstGo" class="mini">Pulihkan akun</button></div>
@@ -1950,7 +1950,7 @@ function renderChatTab(v) {
     <div class="cphd">${avHtml(me.partner)}<div class="cpinfo"><b>${esc(pname())}</b><span id="cpStat">${partnerOnline ? '🟢 online' : partnerSeen ? '⚪ aktif ' + agoText(partnerSeen) : '⚪ offline'}</span></div>
       <div class="cphd-btns"><button id="cmSrch" class="cpbtn" title="Cari pesan">🔍</button><button id="cmBak" class="cpbtn" title="Backup chat">⬇️</button></div></div>
     <div id="csbar" class="csbar" style="display:none"><input id="csIn" placeholder="🔍 cari pesan…" maxlength="60" autocomplete="off"><div id="csres" class="csres"></div></div>
-    <div id="cmlist" class="cmlist">${withDates(chatCache) || `<div class="cpempty"><span>💬</span>belum ada chat<br><i>sapa ${esc(pname())} duluan 👋</i></div>`}</div>
+    <div id="cmlist" class="cmlist">${withDates(chatCache) || `<div class="cpempty"><img class="emptyasc" src="/couple-phone.png" alt="">belum ada chat<br><i>sapa ${esc(pname())} duluan 👋</i></div>`}</div>
     <div class="cpin"><button id="cmStk" class="cpbtn" title="Kirim stiker">😽</button><button id="cmImg" class="cpbtn" title="Kirim foto">📷</button><input id="cmIn" placeholder="Ketik pesan…" maxlength="500" autocomplete="off"><button id="cmSend" class="cpsend">➤</button><input type="file" id="cmFile" accept="image/*" capture="environment" hidden></div>
     <div class="stkpanel" id="stkPanel" style="display:none">${['wave','love','phone','cal'].map(p => `<img class="stkpick" src="${mascotFor(me.user, p)}" data-p="${p}">`).join('')}</div>
   </div>`;
@@ -2379,7 +2379,7 @@ async function loadSchedules() {
       <button class="del" data-id="${s.id}" title="Hapus">🗑</button></div>`;
   }
   const sl = $('#slist'); if (!sl) return;
-  sl.innerHTML = html || `<div class="empty"><img class="empty-art" src="${mascotFor(me.user, 'cal')}" alt=""><b>Belum ada jadwal</b><p>Tambah jadwal bareng ${esc(pname())}</p></div>`;
+  sl.innerHTML = html || `<div class="empty"><img class="empty-art" src="/couple-cal.png" alt=""><b>Belum ada jadwal</b><p>Tambah jadwal bareng ${esc(pname())}</p></div>`;
   document.querySelectorAll('.del').forEach(b => b.onclick = async () => { await api('/schedules/' + b.dataset.id, { method: 'DELETE' }); schedCache = await api('/schedules'); loadSchedules(); });
 }
 
@@ -2459,7 +2459,7 @@ async function loadHabits() {
   el.innerHTML = (hs || []).map(h => `<div class="habrow">
     <button class="habcheck ${h.mine ? 'on' : ''}" data-id="${h.id}" title="Check">${h.mine ? '✅' : '⬜'}</button>
     <div class="habinfo"><b>${esc(h.name)}</b><span>${h.theirs ? '💗 dia udah' : '💭 dia belum'}${h.streak ? ` · 🔥 ${h.streak} hari` : ''}</span></div>
-    <b class="hdel" data-id="${h.id}" title="Hapus">×</b></div>`).join('') || '<div class="hsub">belum ada habit — bikin satu yuk 🎯</div>';
+    <b class="hdel" data-id="${h.id}" title="Hapus">×</b></div>`).join('') || `<div class="empty"><img class="empty-art" src="${mascotFor(me.user, 'cal')}" alt=""><b>Belum ada habit</b><p>bikin satu yuk 🎯</p></div>`;
   el.querySelectorAll('.habcheck').forEach(b => b.onclick = async () => { await api('/habit/' + b.dataset.id + '/check', { method: 'POST' }); loadHabits(); });
   el.querySelectorAll('.hdel').forEach(b => b.onclick = async () => { if (confirm('Hapus habit ini?')) { await api('/habit/' + b.dataset.id, { method: 'DELETE' }); loadHabits(); } });
 }
