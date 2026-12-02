@@ -624,7 +624,7 @@ function connectSocket() {
       ding(); navigator.vibrate?.(120);
       if (!list) { // nggak lagi di chat → titik merah di tombol 💬 + toast
         document.querySelectorAll('[data-t="chat"]').forEach(x => x.classList.add('unread'));
-        toast(m.kind === 'img' ? `📷 ${m.from} kirim foto` : `💬 ${m.from}: ${m.text.slice(0, 60)}`, 3500);
+        toast(m.kind === 'img' ? `📷 ${m.from} kirim foto` : m.kind === 'stk' ? `😽 ${m.from} kirim stiker` : `💬 ${m.from}: ${m.text.slice(0, 60)}`, 3500);
       }
     }
   });
@@ -1893,7 +1893,7 @@ const renderChatPrev = () => {
   const el = $('#chatPrev'); if (!el) return;
   el.innerHTML = chatCache.slice(-3).map(m => {
     const mine = m.mine ?? (m.uid === me?.user?.id);
-    return `<div class="cpmsg ${mine ? 'me' : ''}"><b>${mine ? 'Kamu' : esc(m.from_name || pname())}</b>${m.kind === 'img' ? '<i>📷 foto</i>' : esc(m.text)}</div>`;
+    return `<div class="cpmsg ${mine ? 'me' : ''}"><b>${mine ? 'Kamu' : esc(m.from_name || pname())}</b>${m.kind === 'img' ? '<i>📷 foto</i>' : m.kind === 'stk' ? '<i>😽 stiker</i>' : esc(m.text)}</div>`;
   }).join('') || '<div class="hsub">belum ada chat — mulai ngobrol 💬</div>';
   el.onclick = e => { if (e.target.classList.contains('cimg')) { e.stopPropagation(); photoViewer(e.target.src); } else goTab('chat'); };
 };
