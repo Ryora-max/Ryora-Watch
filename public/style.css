@@ -1022,3 +1022,137 @@ header .who { flex:1; min-width:0; }
 /* shimmer skeleton — loading placeholder premium */
 .skl{display:block;border-radius:8px;min-height:13px;background:linear-gradient(90deg,var(--soft) 25%,var(--card2) 55%,var(--soft) 80%);background-size:200% 100%;animation:skl 1.15s ease-in-out infinite}
 @keyframes skl{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ================================================================
+   ROMBAK PLAYFUL — sistem desain hangat & hidup
+   ================================================================ */
+
+/* --- 1. TYPOGRAPHY: Quicksand body (rounded friendly), Fredoka display --- */
+body { font-family:'Quicksand','Plus Jakarta Sans',system-ui,sans-serif; font-weight:500; }
+h1,h2,h3,b,strong,.pname,.hlabel,.dayh,.sp-name,button,.code,.itemtime b,
+.savbal,.dnumtg,.expamt,.qq,.tourcard b,.statnum,.lovenum {
+  font-family:'Fredoka','Quicksand',system-ui,sans-serif;
+}
+input,textarea,select { font-family:'Quicksand',system-ui,sans-serif; font-weight:600; }
+
+/* --- 2. PALET WARM: violet→pink romantic, bukan violet→biru dingin --- */
+:root {
+  --accent:#a76fe0; --accent2:#ff8fab;
+  --grad:linear-gradient(135deg,#c78bfa,#f472b6);
+  --chip:linear-gradient(135deg,rgba(199,139,250,.18),rgba(244,114,182,.16));
+  --shadow:rgba(150,80,160,.16);
+  --bodybg:radial-gradient(1000px 480px at 50% -12%,#ffe3f1,transparent),linear-gradient(180deg,#fdf0f8 0%,#fff9fb 55%,#fdf2f8 100%);
+}
+[data-theme=night] {
+  --grad:linear-gradient(135deg,#b78bfa,#f07bb8);
+}
+/* tint biru es yang tersebar → pink hangat */
+input:focus { box-shadow:0 0 0 3px rgba(244,114,182,.22); }
+button { box-shadow:0 8px 24px rgba(244,114,182,.28), inset 0 1px 0 var(--soft); }
+.avatar { box-shadow:0 4px 14px rgba(244,114,182,.35); }
+nav button.on { box-shadow:0 4px 16px rgba(244,114,182,.4); }
+#missBtn { box-shadow:0 6px 24px rgba(244,114,182,.55); }
+.logo { filter:drop-shadow(0 6px 24px rgba(244,114,182,.5)); }
+.empty div { filter:grayscale(.3) drop-shadow(0 6px 20px rgba(244,114,182,.35)); }
+
+/* --- 3. SPRING PHYSICS — semua interaksi mental-mentul --- */
+:root { --spring:cubic-bezier(.34,1.56,.64,1); --springbig:cubic-bezier(.2,1.8,.4,1); }
+button { transition:transform .18s var(--spring),box-shadow .25s,filter .2s; }
+button:active { transform:scale(.9); }
+button.mini:active { transform:scale(.86); }
+.iconbtn { transition:transform .18s var(--spring); }
+.iconbtn:active { transform:scale(.82) rotate(-6deg); }
+nav button { transition:all .22s var(--spring); }
+nav button:active { transform:scale(.85); }
+nav button.on { animation:navpop .38s var(--springbig); }
+@keyframes navpop { 0% { transform:scale(.7) } 100% { transform:scale(1) } }
+.qopt { transition:all .18s var(--spring); }
+.qopt:active { transform:scale(.94); }
+.qopt.on { animation:navpop .3s var(--springbig); }
+.chip,.hchip,.pinchip,.expchip,.streakchip { transition:transform .18s var(--spring); }
+.chip:active,.hchip:active { transform:scale(.92); }
+.mood { transition:transform .18s var(--spring); }
+.mood:active { transform:scale(1.3) rotate(-8deg); }
+.mood.sel { animation:navpop .34s var(--springbig); }
+
+/* toast mental masuk */
+.toast { animation:toastpop .38s var(--springbig); }
+@keyframes toastpop { 0% { transform:translateX(-50%) scale(.6); opacity:0 } 100% { transform:translateX(-50%) scale(1); opacity:1 } }
+
+/* --- 4. STICKER STYLE — rounded gede + shadow tegas lucu --- */
+.card,.hcard,.msect,.addform,.playbox { border-radius:24px; }
+button { border-radius:16px; }
+button.mini { border-radius:12px; }
+input,textarea,select { border-radius:14px; }
+.item { border-radius:18px; }
+.qopt { border-radius:14px; }
+
+/* --- 5. HIDUP: detil playful --- */
+/* love meter hearts heartbeat */
+.lmheart,.loveic,.hlive { animation:beat 1.6s ease-in-out infinite; transform-origin:center; display:inline-block; }
+/* mascot floating gentle */
+.mascot,.mmascot,.hmascot { animation:float 3.4s ease-in-out infinite; }
+/* chat bubble masuk mental */
+.cmsg { animation:bubblein .3s var(--springbig) both; }
+@keyframes bubblein { 0% { transform:scale(.7) translateY(8px); opacity:0 } 100% { transform:scale(1) translateY(0); opacity:1 } }
+/* date separator pill wiggle subtle */
+.cdate { animation:pop .3s var(--spring); }
+/* nav unread dot pulse */
+nav button.unread::after,.dw-item.unread::after { animation:dotpulse 1.4s ease-in-out infinite; }
+@keyframes dotpulse { 50% { transform:scale(1.35); box-shadow:0 0 12px #ff4d6d; } }
+.dw-item.unread::after { animation-name:dotpulse2; }
+@keyframes dotpulse2 { 50% { box-shadow:0 0 12px #ff4d6d; } }
+/* garden plant sway */
+#gStage { display:inline-block; animation:sway 3s ease-in-out infinite; transform-origin:bottom center; }
+@keyframes sway { 0%,100% { transform:rotate(-4deg) } 50% { transform:rotate(4deg) } }
+/* miss button heartbeat biar ke-notice */
+#missBtn { animation:beat 2.2s ease-in-out infinite; }
+
+/* --- 6. HERO MASCOT — speech bubble ala kartun --- */
+.mascot { position:relative; padding:4px 6px 0; }
+.mascot .msvg { width:104px; height:104px; object-fit:contain; filter:drop-shadow(0 8px 18px rgba(244,114,182,.35)); animation:float 3.4s ease-in-out infinite; }
+.mascot .mtxt { position:relative; background:var(--card); border:1px solid var(--line); border-radius:18px 18px 18px 4px; padding:10px 14px; box-shadow:0 6px 20px var(--shadow); }
+.mascot .mtxt::before { content:''; position:absolute; left:-7px; bottom:10px; width:14px; height:14px; background:inherit; border-left:1px solid var(--line); border-bottom:1px solid var(--line); transform:rotate(45deg); border-radius:0 0 0 3px; }
+.mascot-hi { font-family:'Fredoka'; font-weight:600; font-size:17px; display:block; margin-bottom:2px; color:var(--accent); }
+
+/* --- 7. FOTO STICKER — miring ala scrapbook --- */
+.hphoto { transform:rotate(-1.6deg); transition:transform .25s var(--spring); }
+.hphoto:nth-child(2n) { transform:rotate(1.8deg); }
+.hphoto:active { transform:rotate(0deg) scale(1.04); z-index:5; }
+.hphoto img { border:3px solid #fff; box-shadow:0 6px 18px var(--shadow); border-radius:14px; }
+[data-theme=night] .hphoto img { border-color:#3d3560; }
+.pcard .avatar.big, .avatar.big { border:3px solid #fff; box-shadow:0 6px 20px rgba(244,114,182,.3); }
+[data-theme=night] .pcard .avatar.big, [data-theme=night] .avatar.big { border-color:#3d3560; }
+
+/* --- 8. CHAT BUBBLE playful --- */
+.cmsg { border-radius:20px; }
+.cmsg.mine { border-radius:20px 20px 6px 20px; }
+.cmsg.theirs { border-radius:20px 20px 20px 6px; }
+.cmsg.mine { background:linear-gradient(135deg,#c78bfa,#f472b6); box-shadow:0 4px 14px rgba(244,114,182,.3); }
+.cmsg.theirs { box-shadow:0 3px 10px var(--shadow); }
+.cdate span { font-family:'Fredoka'; font-weight:500; letter-spacing:.4px; box-shadow:0 3px 10px var(--shadow); }
+
+/* --- 9. BUTTON sticker hard-shadow lucu --- */
+button { position:relative; }
+button.mini { box-shadow:0 3px 0 rgba(120,60,140,.25), 0 6px 16px rgba(244,114,182,.2); }
+button.mini:active { box-shadow:0 1px 0 rgba(120,60,140,.25); transform:translateY(2px) scale(.95); }
+nav button.on { border-radius:16px; }
+
+/* --- 10. GAME tiles wiggle saat hover/tap --- */
+.playbox,.gamecard { transition:transform .2s var(--spring); }
+.playbox:active,.gamecard:active { transform:scale(.94) rotate(-1deg); }
+
+/* --- 11. INPUT focus memantul --- */
+input:focus,textarea:focus { transform:scale(1.01); transition:transform .2s var(--spring); }
+
+/* --- 12. HARI counter — angka gede Fredoka --- */
+.hdays b { font-family:'Fredoka'; font-size:26px; font-weight:700; }
+
+/* --- 13. love slider thumb gede empuk --- */
+input[type=range] { -webkit-appearance:none; appearance:none; height:10px; border-radius:99px; padding:0; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:26px; height:26px; border-radius:50%; background:linear-gradient(135deg,#c78bfa,#f472b6); border:3px solid #fff; box-shadow:0 3px 10px rgba(244,114,182,.5); cursor:pointer; transition:transform .15s var(--spring); }
+input[type=range]::-webkit-slider-thumb:active { transform:scale(1.25); }
+
+/* --- 14. splash & login makin playful --- */
+.logo,img.lgimg { animation:float 3s ease-in-out infinite; border-radius:28px; }
+.screen h1 { font-family:'Fredoka'; letter-spacing:1px; }
