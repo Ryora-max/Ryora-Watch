@@ -1401,3 +1401,8 @@ button:active { transform:scale(.94); }
 .aiavatar img { width:100%; height:100%; object-fit:cover; }
 /* tanggal separator pill */
 .cdate { animation:msgpop .3s ease; }
+
+/* --- 26. kitahero single-couple fallback --- */
+.khm-single { width:150px; height:150px; object-fit:contain; margin-right:8px;
+  filter:drop-shadow(0 6px 16px rgba(244,114,182,.4)); animation:khfloating 3.6s ease-in-out infinite; }
+.kitahero { min-height:150px; align-items:center; }

@@ -1328,13 +1328,19 @@ function _showTab(tab) {
 function renderKita(v) {
   v.innerHTML = `<div class="list">
     <div class="kitahero">
+      ${me.user.gender && me.partner?.gender ? `
       <img class="khm asc-left" src="${mascotFor(me.user, 'love')}" alt="">
       <div class="khmid">
         <div class="khday">${daysTogether()}</div>
         <div class="khlbl">hari bareng ${me.partner ? '💕 ' + esc(me.partner.name) : ''}</div>
         <div class="khheart">💗</div>
       </div>
-      <img class="khm asc-right" src="${mascotFor(me.partner || me.user, 'love')}" alt="">
+      <img class="khm asc-right" src="${mascotFor(me.partner, 'love')}" alt="">` : `
+      <img class="khm-single" src="/couple-love.png" alt="">
+      <div class="khmid">
+        <div class="khday">${daysTogether()}</div>
+        <div class="khlbl">hari bareng ${me.partner ? '💕 ' + esc(me.partner.name) : ''}</div>
+      </div>`}
     </div>
     <div class="msect"><b><em class="ic">💕</em> Kalian</b>
       <div class="srow"><span>💕 Bareng</span><b>hari ke-${daysTogether()}</b></div>
