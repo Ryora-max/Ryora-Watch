@@ -1985,6 +1985,20 @@ function renderChatTab(v) {
     if (r.error) toast(r.error);
   });
   list.onclick = e => { if (e.target.classList.contains('cimg')) photoViewer(e.target.src); };
+  // double-tap stiker dia → mirror balik instan (mainan couple)
+  list.ondblclick = async e => {
+    if (!e.target.classList.contains('cstik')) return;
+    const mine = e.target.closest('.cmsg')?.classList.contains('me');
+    if (mine) return; // stiker sendiri nggak usah di-mirror
+    navigator.vibrate?.([30, 40, 30]);
+    toast('😽 dibalesin!');
+    // pose gender di-swap ke genderku — couple pose tetap sama
+    let path = e.target.getAttribute('src');
+    const gm = path.match(/^\/m-(cewe|cowo)-(wave|love|phone|cal)\.png$/);
+    if (gm && me.user.gender) path = `/m-${me.user.gender}-${gm[2]}.png`;
+    const r = await api('/msg', { method: 'POST', body: { text: path, kind: 'stk' } });
+    if (r.error) toast(r.error);
+  };
   // scroll sampai bawah sendiri → pill "pesan baru" beres
   list.addEventListener('scroll', () => {
     if (list.scrollTop + list.clientHeight > list.scrollHeight - 60) list.parentElement.querySelector('.newmsg')?.remove();

@@ -1447,3 +1447,8 @@ button:active { transform:scale(.94); }
 .hlabel .ic { font-style:normal; }
 /* input rupiah rounded */
 input[type=number] { font-variant-numeric:tabular-nums; font-weight:700; }
+
+/* --- 30. stiker mirror dblclick --- */
+.cmlist, .cstik { touch-action:manipulation; }
+.cstik { cursor:pointer; transition:transform .18s var(--springbig); }
+.cstik:active { transform:scale(1.14) rotate(-4deg); }
