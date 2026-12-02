@@ -621,7 +621,7 @@ function connectSocket() {
       }
     }
     if (m.uid !== me.user.id) {
-      ding(); navigator.vibrate?.(120);
+      ding(m.kind === 'stk' ? 'stk' : 'chat'); navigator.vibrate?.(m.kind === 'stk' ? [40, 50, 40] : 120);
       if (!list) { // nggak lagi di chat → titik merah di tombol 💬 + toast
         document.querySelectorAll('[data-t="chat"]').forEach(x => x.classList.add('unread'));
         toast(m.kind === 'img' ? `📷 ${m.from} kirim foto` : m.kind === 'stk' ? `😽 ${m.from} kirim stiker` : `💬 ${m.from}: ${m.text.slice(0, 60)}`, 3500);
@@ -748,6 +748,7 @@ function ding(kind = 'chat') {
       care:   [[987.8, 0], [880, .14]],
       game:   [[784, 0], [987.8, .11], [1174.7, .22]],
       pin:    [[659.3, 0], [987.8, .12]],
+      stk:    [[698.5, 0], [1046.5, .07], [1396.9, .15]],
     };
     const VOL = isSleepy() ? 0.35 : 1; // mode tidur — nada pelan
     (MOTIF[kind] || MOTIF.chat).forEach(([f, at]) => {
@@ -1981,6 +1982,7 @@ function renderChatTab(v) {
   stkP.querySelectorAll('.stkpick').forEach(im => im.onclick = async () => {
     stkP.style.display = 'none';
     navigator.vibrate?.(30);
+    ding('stk');
     const r = await api('/msg', { method: 'POST', body: { text: im.getAttribute('src'), kind: 'stk' } });
     if (r.error) toast(r.error);
   });

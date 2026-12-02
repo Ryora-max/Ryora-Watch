@@ -1452,3 +1452,33 @@ input[type=number] { font-variant-numeric:tabular-nums; font-weight:700; }
 .cmlist, .cstik { touch-action:manipulation; }
 .cstik { cursor:pointer; transition:transform .18s var(--springbig); }
 .cstik:active { transform:scale(1.14) rotate(-4deg); }
+
+/* --- 31. SECRET BOX playful --- */
+.seclock { text-align:center; padding:18px 8px; }
+.seclogo { font-size:44px; animation:secbob 3s ease-in-out infinite; display:inline-block;
+  filter:drop-shadow(0 4px 10px color-mix(in srgb,var(--acc) 40%,transparent)); }
+@keyframes secbob { 0%,100% { transform:scale(1) rotate(0) } 50% { transform:scale(1.08) rotate(-5deg) } }
+.seclock input { text-align:center; font-size:19px !important; letter-spacing:6px; font-weight:800;
+  font-family:'Fredoka',sans-serif; border-radius:14px; }
+/* shake pas PIN salah — error text ada = shake */
+.seclock:has(.hsub[style*="accent"]) input { animation:pinshake .45s ease; border-color:#f43f5e !important; }
+@keyframes pinshake { 0%,100% { transform:translateX(0) } 20% { transform:translateX(-9px) } 40% { transform:translateX(8px) } 60% { transform:translateX(-6px) } 80% { transform:translateX(4px) } }
+.sechead { display:flex; justify-content:space-between; align-items:center; padding:2px 2px 8px; font-size:12px; font-weight:700; color:var(--dim); }
+/* secitem — note ala sticky note */
+.secitem { position:relative; background:linear-gradient(160deg,#fffaf1,#fff3e2); color:#5b4a3a;
+  border-radius:4px 14px 14px 14px; padding:11px 13px; margin-top:8px;
+  box-shadow:0 3px 10px rgba(120,70,30,.14); border-left:3px solid #f4a261;
+  transform:rotate(-.3deg); transition:transform .2s var(--springbig); }
+.secitem:nth-child(even) { transform:rotate(.4deg); border-left-color:#e76f9b; }
+.secitem:active { transform:scale(.97) rotate(0); }
+.secitem .secnote { font-weight:600; font-size:13.5px; line-height:1.55; font-family:'Quicksand',sans-serif; }
+.secitem em { font-size:10px; color:#a88a70; display:block; margin-top:4px; font-style:normal; }
+.secitem img { border-radius:10px; width:100%; }
+.secitem .secdel { position:absolute; top:-6px; right:-5px; background:#fff; border:1px solid rgba(180,130,90,.35);
+  border-radius:50%; width:19px; height:19px; font-size:11px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#b89a80; }
+
+/* --- 32. chat foto polaroid --- */
+.cimg { border:3px solid #fff !important; border-radius:12px !important;
+  box-shadow:0 4px 12px rgba(0,0,0,.18) !important; transform:rotate(-.8deg); transition:transform .22s var(--springbig); }
+.cmsg.me .cimg { transform:rotate(.8deg); }
+.cimg:active { transform:scale(.96) rotate(0) !important; }
