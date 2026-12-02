@@ -1958,7 +1958,7 @@ function renderChatTab(v) {
     <div id="csbar" class="csbar" style="display:none"><input id="csIn" placeholder="🔍 cari pesan…" maxlength="60" autocomplete="off"><div id="csres" class="csres"></div></div>
     <div id="cmlist" class="cmlist">${withDates(chatCache) || `<div class="cpempty"><img class="emptyasc" src="/couple-phone.png" alt="">belum ada chat<br><i>sapa ${esc(pname())} duluan 👋</i></div>`}</div>
     <div class="cpin"><button id="cmStk" class="cpbtn" title="Kirim stiker">😽</button><button id="cmImg" class="cpbtn" title="Kirim foto">📷</button><input id="cmIn" placeholder="Ketik pesan…" maxlength="500" autocomplete="off"><button id="cmSend" class="cpsend">➤</button><input type="file" id="cmFile" accept="image/*" capture="environment" hidden></div>
-    <div class="stkpanel" id="stkPanel" style="display:none">${['wave','love','phone','cal'].map(p => `<img class="stkpick" src="${mascotFor(me.user, p)}" data-p="${p}">`).join('')}</div>
+    <div class="stkpanel" id="stkPanel" style="display:none">${me.user.gender ? ['wave','love','phone','cal'].map(p => `<img class="stkpick" src="${mascotFor(me.user, p)}" data-p="${p}">`).join('') + '<span class="stkdiv"></span>' : ''}${['love','wave','phone','cal'].map(p => `<img class="stkpick couple" src="/couple-${p}.png" data-p="${p}">`).join('')}</div>
   </div>`;
   const list = v.querySelector('#cmlist');
   list.scrollTop = list.scrollHeight;

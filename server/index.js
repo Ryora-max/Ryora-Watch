@@ -335,7 +335,7 @@ app.post('/api/msg', auth, (req, res) => {
   const text = String(req.body?.text || '').slice(0, kind === 'img' ? 1400000 : 500).trim();
   if (!req.user.pair_id || !text) return res.status(400).json({ error: 'invalid' });
   if (kind === 'img' && !text.startsWith('data:image/')) return res.status(400).json({ error: 'invalid' });
-  if (kind === 'stk' && !/^\/m-(cewe|cowo)-(wave|love|phone|cal)\.png$/.test(text)) return res.status(400).json({ error: 'invalid' });
+  if (kind === 'stk' && !/^\/(m-(cewe|cowo)-(wave|love|phone|cal)|couple-(wave|love|phone|cal))\.png$/.test(text)) return res.status(400).json({ error: 'invalid' });
   const now = Date.now();
   if (now - (lastMiss.get('m' + req.user.id) || 0) < 300) return res.json({ ok: true });
   lastMiss.set('m' + req.user.id, now);
