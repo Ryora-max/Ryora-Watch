@@ -1192,3 +1192,58 @@ input[type=range]::-webkit-slider-thumb:active { transform:scale(1.25); }
 @keyframes stikpop { 0% { transform:scale(.3) rotate(-14deg); opacity:0 } 100% { transform:scale(1) rotate(0deg); opacity:1 } }
 .cstikwrap i { font-size:10px; color:var(--dim); margin-top:2px; font-style:normal; }
 .cstikwrap .cmdel { position:absolute; top:-4px; right:-4px; background:var(--card); border:1px solid var(--line); border-radius:50%; width:18px; height:18px; font-size:11px; display:flex; align-items:center; justify-content:center; opacity:.7; cursor:pointer; }
+
+/* --- 18. GAMES playful overhaul --- */
+/* playbox = kartu stiker — border tegas, shadow offset keras, rotasi bergantian */
+.playbox { border:2px solid color-mix(in srgb,var(--acc) 25%,var(--line)) !important; border-radius:20px !important;
+  box-shadow:0 4px 0 color-mix(in srgb,var(--acc) 30%,transparent), 0 10px 24px var(--shadow) !important;
+  transition:transform .25s var(--springbig), box-shadow .25s var(--spring) !important; position:relative; overflow:hidden; }
+.playbox::before { content:''; position:absolute; top:-40%; left:-40%; width:80%; height:80%;
+  background:radial-gradient(circle, color-mix(in srgb,var(--acc) 9%,transparent), transparent 70%); pointer-events:none; }
+.playgrid .playbox:nth-child(odd) { transform:rotate(-.7deg); }
+.playgrid .playbox:nth-child(even) { transform:rotate(.7deg); }
+.playbox:active { transform:scale(.97) rotate(0deg) !important; }
+/* judul game — chip pill dengan emoji memantul */
+.pbt { font-size:12.5px !important; display:inline-flex; align-items:center; gap:5px; align-self:center;
+  background:color-mix(in srgb,var(--acc) 12%,var(--soft)); padding:4px 11px; border-radius:99px; }
+.pbt .ic { font-style:normal; font-size:15px; display:inline-block; animation:icbob 2.8s ease-in-out infinite; }
+@keyframes icbob { 0%,100% { transform:translateY(0) rotate(0) } 50% { transform:translateY(-2.5px) rotate(-7deg) } }
+.playbox:nth-child(even) .pbt .ic { animation-delay:-1.4s; }
+/* sbtn — tombol game besar, chunky + warna dari --c */
+.sbtn { border:2px solid color-mix(in srgb,var(--c, var(--acc)) 45%,transparent) !important;
+  border-radius:18px !important; padding:15px 12px !important;
+  background:linear-gradient(135deg, color-mix(in srgb,var(--c, var(--acc)) 16%,var(--card)), var(--card)) !important;
+  box-shadow:0 4px 0 color-mix(in srgb,var(--c, var(--acc)) 40%,transparent), 0 10px 22px var(--shadow) !important;
+  transition:transform .22s var(--springbig), box-shadow .22s var(--spring) !important;
+  flex-direction:row !important; justify-content:flex-start; gap:12px !important; text-align:left; }
+.sbtn .ic { font-size:26px !important; font-style:normal; animation:icbob 3s ease-in-out infinite; flex-shrink:0;
+  filter:drop-shadow(0 2px 5px color-mix(in srgb,var(--c, var(--acc)) 50%,transparent)); }
+.sbtn span { font-size:12.5px !important; font-weight:700 !important; color:var(--text) !important; text-align:left !important; line-height:1.3; }
+.sbtn:active { transform:scale(.96) !important; box-shadow:0 1px 0 color-mix(in srgb,var(--c, var(--acc)) 40%,transparent) !important; }
+/* care buttons — squishy + emoji bounce pas tap */
+.care { border:2px solid color-mix(in srgb,var(--acc) 22%,var(--line)) !important; border-radius:15px !important;
+  background:linear-gradient(160deg, color-mix(in srgb,var(--acc) 8%,var(--card2)), var(--card2)) !important;
+  box-shadow:0 3px 0 color-mix(in srgb,var(--acc) 25%,transparent) !important;
+  transition:transform .2s var(--springbig) !important; padding:12px !important; }
+.care:active { transform:scale(.93) rotate(-1.5deg) !important; }
+.care { font-size:19px !important; }
+.care span { font-weight:700 !important; color:var(--text) !important; font-size:11.5px !important; }
+/* suit/tod — emoji raksasa squishy */
+.suit, .tod { font-size:31px !important; padding:11px 15px !important; border-radius:17px !important;
+  border:2px solid color-mix(in srgb,var(--acc) 25%,var(--line)) !important;
+  background:color-mix(in srgb,var(--acc) 7%,var(--card2)) !important;
+  box-shadow:0 3px 0 color-mix(in srgb,var(--acc) 28%,transparent) !important;
+  transition:transform .22s var(--springbig) !important; }
+.suit:active, .tod:active { transform:scale(.82) rotate(-6deg) !important; }
+.suitrow, .todrow { display:flex; gap:9px; justify-content:center; }
+/* randbtn — chip acak playful */
+.randbtn { border:2px solid color-mix(in srgb,#f0b93c 35%,var(--line)) !important; border-radius:17px !important;
+  box-shadow:0 3px 0 color-mix(in srgb,#f0b93c 30%,transparent), 0 8px 18px var(--shadow) !important;
+  transition:transform .22s var(--springbig) !important; }
+.randbtn:active { transform:scale(.95) rotate(1deg) !important; }
+.randbtn span b { font-family:'Fredoka',sans-serif; }
+/* league board — frame stiker */
+.league { border:2px dashed color-mix(in srgb,var(--acc) 35%,var(--line)) !important; border-radius:18px !important; }
+/* msect judul section — lebih playful */
+.msect > b { display:flex !important; align-items:center; gap:6px; font-size:14.5px; letter-spacing:.2px; }
+.msect > b .ic { font-style:normal; font-size:18px; }
