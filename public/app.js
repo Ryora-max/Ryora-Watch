@@ -1863,6 +1863,7 @@ const renderChatPrev = () => {
 };
 const cmsgRow = (m) => {
   const mine = m.mine ?? (m.uid === me?.user?.id);
+  if (m.kind === 'stk') return `<div class="cmsg stk ${mine ? 'me' : ''}" ${m.id ? `data-mid="${m.id}"` : ''}><div class="cstikwrap"><img class="cstik" src="${m.text}"><i>${msgTime(m.ts)}</i>${mine && m.id ? `<b class="cmdel" data-id="${m.id}">×</b>` : ''}</div></div>`;
   const body = m.kind === 'img' ? `<img class="cimg" src="${m.text}">` : esc(m.text);
   return `<div class="cmsg ${mine ? 'me' : ''}" ${m.id ? `data-mid="${m.id}"` : ''}><div class="cbub">${body}<i>${msgTime(m.ts)}</i>${mine && m.id ? `<b class="cmdel" data-id="${m.id}">×</b>` : ''}</div></div>`;
 };
@@ -1914,7 +1915,8 @@ function renderChatTab(v) {
       <div class="cphd-btns"><button id="cmSrch" class="cpbtn" title="Cari pesan">🔍</button><button id="cmBak" class="cpbtn" title="Backup chat">⬇️</button></div></div>
     <div id="csbar" class="csbar" style="display:none"><input id="csIn" placeholder="🔍 cari pesan…" maxlength="60" autocomplete="off"><div id="csres" class="csres"></div></div>
     <div id="cmlist" class="cmlist">${withDates(chatCache) || `<div class="cpempty"><span>💬</span>belum ada chat<br><i>sapa ${esc(pname())} duluan 👋</i></div>`}</div>
-    <div class="cpin"><button id="cmImg" class="cpbtn" title="Kirim foto">📷</button><input id="cmIn" placeholder="Ketik pesan…" maxlength="500" autocomplete="off"><button id="cmSend" class="cpsend">➤</button><input type="file" id="cmFile" accept="image/*" capture="environment" hidden></div>
+    <div class="cpin"><button id="cmStk" class="cpbtn" title="Kirim stiker">😽</button><button id="cmImg" class="cpbtn" title="Kirim foto">📷</button><input id="cmIn" placeholder="Ketik pesan…" maxlength="500" autocomplete="off"><button id="cmSend" class="cpsend">➤</button><input type="file" id="cmFile" accept="image/*" capture="environment" hidden></div>
+    <div class="stkpanel" id="stkPanel" style="display:none">${['wave','love','phone','cal'].map(p => `<img class="stkpick" src="${mascotFor(me.user, p)}" data-p="${p}">`).join('')}</div>
   </div>`;
   const list = v.querySelector('#cmlist');
   list.scrollTop = list.scrollHeight;
@@ -1931,6 +1933,15 @@ function renderChatTab(v) {
   v.querySelector('#cmIn').onkeydown = e => { if (e.key === 'Enter') send(); };
   v.querySelector('#cmImg').onclick = () => v.querySelector('#cmFile').click();
   v.querySelector('#cmFile').onchange = e => { sendChatImg(e.target.files[0]); e.target.value = ''; };
+  // stiker mascot — panel pose, tap langsung kirim
+  const stkP = v.querySelector('#stkPanel');
+  v.querySelector('#cmStk').onclick = () => { stkP.style.display = stkP.style.display === 'none' ? 'flex' : 'none'; if (stkP.style.display === 'flex') fxPop(stkP); };
+  stkP.querySelectorAll('.stkpick').forEach(im => im.onclick = async () => {
+    stkP.style.display = 'none';
+    navigator.vibrate?.(30);
+    const r = await api('/msg', { method: 'POST', body: { text: im.getAttribute('src'), kind: 'stk' } });
+    if (r.error) toast(r.error);
+  });
   list.onclick = e => { if (e.target.classList.contains('cimg')) photoViewer(e.target.src); };
   // scroll sampai bawah sendiri → pill "pesan baru" beres
   list.addEventListener('scroll', () => {

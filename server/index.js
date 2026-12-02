@@ -331,16 +331,17 @@ app.get('/api/msgs/search', auth, (req, res) => {
   res.json(store.searchCmsgs(req.user.pair_id, q).map(m => ({ ...m, mine: m.user_id === req.user.id })));
 });
 app.post('/api/msg', auth, (req, res) => {
-  const kind = req.body?.kind === 'img' ? 'img' : 'text';
+  const kind = ['img', 'stk'].includes(req.body?.kind) ? req.body.kind : 'text';
   const text = String(req.body?.text || '').slice(0, kind === 'img' ? 1400000 : 500).trim();
   if (!req.user.pair_id || !text) return res.status(400).json({ error: 'invalid' });
   if (kind === 'img' && !text.startsWith('data:image/')) return res.status(400).json({ error: 'invalid' });
+  if (kind === 'stk' && !/^\/m-(cewe|cowo)-(wave|love|phone|cal)\.png$/.test(text)) return res.status(400).json({ error: 'invalid' });
   const now = Date.now();
   if (now - (lastMiss.get('m' + req.user.id) || 0) < 300) return res.json({ ok: true });
   lastMiss.set('m' + req.user.id, now);
   const mid = store.addCMsg(req.user.pair_id, req.user.id, text, kind);
   io.to(req.user.pair_id).emit('msg:new', { id: mid, from: req.user.name, text, kind, uid: req.user.id, ts: now });
-  pushPartner(req.user, { title: '💬 ' + req.user.name, body: kind === 'img' ? '📷 kirim foto' : text.slice(0, 120), tag: 'chat' });
+  pushPartner(req.user, { title: '💬 ' + req.user.name, body: kind === 'img' ? '📷 kirim foto' : kind === 'stk' ? '😽 kirim stiker' : text.slice(0, 120), tag: 'chat' });
   res.json({ ok: true });
 });
 app.delete('/api/msg/:id', auth, (req, res) => {

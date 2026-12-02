@@ -1180,3 +1180,15 @@ input[type=range]::-webkit-slider-thumb:active { transform:scale(1.25); }
 .screen input { border-radius:16px; padding:15px 18px; }
 .screen { position:relative; }
 .screen > * { position:relative; z-index:1; }
+
+/* --- 17. STIKER mascot di chat --- */
+.stkpanel { display:flex; gap:8px; padding:10px 12px; background:var(--card); border-top:1px solid var(--line); overflow-x:auto; scrollbar-width:none; }
+.stkpick { width:64px; height:64px; object-fit:contain; cursor:pointer; transition:transform .18s var(--spring); flex-shrink:0; filter:drop-shadow(0 3px 8px var(--shadow)); }
+.stkpick:active { transform:scale(1.25) rotate(-6deg); }
+.cmsg.stk { margin:2px 0; }
+.cstikwrap { display:flex; flex-direction:column; align-items:flex-end; position:relative; }
+.cmsg.stk:not(.me) .cstikwrap { align-items:flex-start; }
+.cstik { width:110px; height:110px; object-fit:contain; filter:drop-shadow(0 4px 12px rgba(244,114,182,.3)); animation:stikpop .4s var(--springbig) both; }
+@keyframes stikpop { 0% { transform:scale(.3) rotate(-14deg); opacity:0 } 100% { transform:scale(1) rotate(0deg); opacity:1 } }
+.cstikwrap i { font-size:10px; color:var(--dim); margin-top:2px; font-style:normal; }
+.cstikwrap .cmdel { position:absolute; top:-4px; right:-4px; background:var(--card); border:1px solid var(--line); border-radius:50%; width:18px; height:18px; font-size:11px; display:flex; align-items:center; justify-content:center; opacity:.7; cursor:pointer; }
