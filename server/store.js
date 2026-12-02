@@ -3,20 +3,14 @@ import { randomBytes, randomInt } from 'node:crypto';
 import { mkdirSync, existsSync, writeFileSync } from 'node:fs';
 
 mkdirSync('data', { recursive: true });
-// Embedded replica: SQLite lokal yang auto-sync ke Turso — data selamat walau server restart/redeploy.
-// Tanpa TURSO_URL → file lokal biasa (dev).
+// ARSITEKTUR: SQLite lokal (couple.db) = PRIMARY — instant, robust, nol konflik.
+// Turso dipakai sebagai BACKUP mirror saja (write-only, tiap 5 menit, chunked):
+// - embedded replica terbukti rapuh (WalConflict berulang = server mati)
+// - remote-direct terlalu lambat buat realtime app (tiap query block loop 60-300ms)
+// - backup mirror tidak pernah dibaca sebagai primary → tidak mungkin konflik
 const useTurso = !!process.env.TURSO_URL;
-const db = new Database(useTurso ? 'data/replica.db' : 'data/couple.db', useTurso ? {
-  syncUrl: process.env.TURSO_URL,
-  authToken: process.env.TURSO_TOKEN || '',
-  syncInterval: 60,
-} : {});
-if (useTurso) {
-  try { await db.sync(); console.log('[db] sync awal Turso OK'); } catch (e) { console.log('[db] sync awal gagal:', e.message); }
-  setInterval(async () => { try { await db.sync(); } catch (e) { console.log('[db] sync:', e.message); } }, 60000);
-  const flush = async () => { try { await db.sync(); } catch {} process.exit(0); };
-  process.on('SIGTERM', flush); process.on('SIGINT', flush);
-}
+const db = new Database('data/couple.db', {});
+if (useTurso) console.log('[db] primary lokal + backup mirror Turso');
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS users (
@@ -146,43 +140,44 @@ try { db.exec('ALTER TABLE couple_msgs ADD COLUMN kind TEXT DEFAULT "text"'); } 
 try { db.exec('ALTER TABLE expenses ADD COLUMN pot TEXT DEFAULT "daily"'); } catch {}
 db.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)');
 
-// Migrasi sekali: impor semua tabel dari couple.db lama (node:sqlite) ke replica Turso.
-// ATTACH tidak didukung di embedded replica → baca lewat koneksi libsql biasa.
-// Migrasi couple.db → replica: CUMA jalan sekali + cuma kalau replica masih kosong.
-// Insert replica per-baris itu lambat — jangan pernah block startup.
-if (useTurso && existsSync('data/couple.db') && !existsSync('data/.migrated')) {
-  try {
-    const hasData = db.prepare('SELECT COUNT(*) c FROM users').get().c > 0;
-    if (hasData) { writeFileSync('data/.migrated', new Date().toISOString()); console.log('[db] replica udah berisi — migrasi skip'); }
-  } catch { /* tabel users mungkin belum ada — lanjut migrasi */ }
-}
-if (useTurso && existsSync('data/couple.db') && !existsSync('data/.migrated')) {
-  (async () => {
-    console.log('[db] migrasi mulai (background)');
+// BACKUP MIRROR — push semua tabel lokal ke Turso tiap 5 menit.
+// INSERT OR REPLACE per-chunk (multi-row, ~100 baris/stmt) + yield biar loop nggak ke-block lama.
+// Backup ini write-only: tidak pernah dibaca sebagai primary → mustahil konflik.
+if (useTurso) {
+  const rem = new Database(process.env.TURSO_URL, { authToken: process.env.TURSO_TOKEN || '' });
+  let running = false;
+  const backup = async () => {
+    if (running) return;
+    running = true;
+    const t0 = Date.now();
+    let pushed = 0;
     try {
-      const old = new Database('data/couple.db');
-      const tables = old.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(t => t.name);
-      let moved = 0;
-      db.exec('BEGIN');
+      const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all().map(t => t.name);
+      // pastikan schema ada di remote
+      const schema = db.prepare("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%'").all();
+      for (const s of schema) { try { rem.exec(s.sql); } catch {} }
       for (const t of tables) {
         try {
-          if (t === 'sqlite_sequence') continue;
-          const cols = old.prepare(`PRAGMA table_info("${t}")`).all().map(c => c.name);
-          const rows = old.prepare(`SELECT * FROM "${t}"`).all();
-          if (!cols.length || !rows.length) continue;
-          const stmt = db.prepare(`INSERT OR IGNORE INTO "${t}" (${cols.map(c => `"${c}"`).join(',')}) VALUES (${cols.map(() => '?').join(',')})`);
-          for (const r of rows) stmt.run(...cols.map(c => r[c]));
-          moved += rows.length;
-          if (moved % 200 < rows.length) await new Promise(r => setImmediate(r)); // napas event loop
-        } catch (e) { console.log(`[db] tabel ${t} skip:`, e.message); }
+          const rows = db.prepare(`SELECT * FROM "${t}"`).all();
+          if (!rows.length) continue;
+          const cols = Object.keys(rows[0]);
+          const colList = cols.map(c => `"${c}"`).join(',');
+          for (let i = 0; i < rows.length; i += 80) {
+            const chunk = rows.slice(i, i + 80);
+            const ph = chunk.map(() => `(${cols.map(() => '?').join(',')})`).join(',');
+            const args = chunk.flatMap(r => cols.map(c => r[c]));
+            rem.prepare(`INSERT OR REPLACE INTO "${t}" (${colList}) VALUES ${ph}`).run(...args);
+            pushed += chunk.length;
+            await new Promise(r => setImmediate(r)); // napas — request lain tetap dilayani
+          }
+        } catch (e) { console.log(`[backup] tabel ${t}:`, e.message); }
       }
-      db.exec('COMMIT');
-      old.close();
-      writeFileSync('data/.migrated', new Date().toISOString());
-      console.log(`[db] migrasi OK — ${moved} baris dari ${tables.length} tabel`);
-      try { await db.sync(); } catch (e) { console.log('[db] sync migrasi:', e.message); }
-    } catch (e) { console.log('[db] migrasi gagal:', e.message); try { db.exec('ROLLBACK'); } catch {} }
-  })();
+      console.log(`[backup] mirror OK — ${pushed} baris, ${Date.now() - t0}ms`);
+    } catch (e) { console.log('[backup] gagal:', e.message); }
+    finally { running = false; }
+  };
+  setTimeout(backup, 45000); // boot dulu, backup nyusul
+  setInterval(backup, 5 * 60 * 1000);
 }
 
 const id = () => randomBytes(8).toString('hex');
