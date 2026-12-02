@@ -1156,3 +1156,10 @@ input[type=range]::-webkit-slider-thumb:active { transform:scale(1.25); }
 /* --- 14. splash & login makin playful --- */
 .logo,img.lgimg { animation:float 3s ease-in-out infinite; border-radius:28px; }
 .screen h1 { font-family:'Fredoka'; letter-spacing:1px; }
+
+/* --- 15. CHAT bubble gradient beneran (fix selector) --- */
+.cmsg .cbub { border-radius:20px 20px 20px 6px; }
+.cmsg.me .cbub { background:linear-gradient(135deg,#c78bfa,#f472b6); border-color:transparent; color:#fff; box-shadow:0 4px 14px rgba(244,114,182,.32); border-radius:20px 20px 6px 20px; }
+.cmsg.me .cbub i { color:rgba(255,255,255,.72); }
+.cmsg.me .cbub .cmdel { color:rgba(255,255,255,.85); }
+.cmsg.me .cbub a { color:#fff; }
