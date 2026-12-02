@@ -87,8 +87,8 @@ const mkIcon = (c, letter = '') => L.divIcon({ html: `<div style="width:20px;hei
 // ---------- AUTH ----------
 function authScreen() {
   const urlCode = new URLSearchParams(location.search).get('join');
-  app.innerHTML = `<div class="screen"><img class="logo lgimg lgart" src="/logo-badge.png" alt="LYNX LIFE"><h1>LYNX LIFE</h1><div class="byryo">by Ryora 💙</div>
-  <div class="card"><input id="name" placeholder="Nama kamu" maxlength="30"><button id="go">Masuk</button>
+  app.innerHTML = `<div class="screen"><div class="floathearts"><i>💜</i><i>🩷</i><i>💗</i><i>💜</i><i>🩷</i></div><img class="logo lgimg lgart loginmascot" src="/logo-mascot.png" alt="LYNX LIFE"><h1 class="loginh1">LYNX LIFE</h1><div class="byryo">ruang rahasia kalian berdua 💕</div>
+  <div class="card logincard"><input id="name" placeholder="nama kamu 🌸" maxlength="30"><button id="go">Masuk 💜</button>
   <button class="ghost" id="rstBtn" style="margin-top:10px">🔑 Masuk dengan kode cadangan</button>
   <div id="rstBox" style="display:none;margin-top:10px"><input id="rstIn" placeholder="Tempel kode cadanganmu"><button id="rstGo" class="mini">Pulihkan akun</button></div>
   ${urlCode ? `<p class="muted">Kode undangan <b>${esc(urlCode)}</b> akan dipakai otomatis</p>` : ''}</div></div>`;

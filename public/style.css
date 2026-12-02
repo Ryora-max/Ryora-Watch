@@ -1163,3 +1163,20 @@ input[type=range]::-webkit-slider-thumb:active { transform:scale(1.25); }
 .cmsg.me .cbub i { color:rgba(255,255,255,.72); }
 .cmsg.me .cbub .cmdel { color:rgba(255,255,255,.85); }
 .cmsg.me .cbub a { color:#fff; }
+
+/* --- 16. LOGIN playful hero + floating hearts --- */
+.floathearts { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+.floathearts i { position:absolute; bottom:-40px; font-size:22px; opacity:0; animation:heartrise 7s ease-in infinite; }
+.floathearts i:nth-child(1) { left:12%; animation-delay:0s; }
+.floathearts i:nth-child(2) { left:30%; animation-delay:1.6s; font-size:16px; }
+.floathearts i:nth-child(3) { left:52%; animation-delay:3.2s; font-size:26px; }
+.floathearts i:nth-child(4) { left:70%; animation-delay:.9s; font-size:14px; }
+.floathearts i:nth-child(5) { left:86%; animation-delay:2.4s; }
+@keyframes heartrise { 12% { opacity:.7 } 100% { transform:translateY(-108vh) rotate(24deg); opacity:0 } }
+.loginmascot { width:150px !important; height:150px !important; border-radius:50% !important; border:4px solid #fff; box-shadow:0 12px 40px rgba(244,114,182,.4); object-fit:cover; }
+.logincard { z-index:1; position:relative; }
+.loginh1 { background:linear-gradient(90deg,#a76fe0,#f472b6); -webkit-background-clip:text; background-clip:text; color:transparent; font-size:34px; }
+.screen .byryo { font-weight:600; font-size:14px; letter-spacing:.4px; margin-top:-8px; }
+.screen input { border-radius:16px; padding:15px 18px; }
+.screen { position:relative; }
+.screen > * { position:relative; z-index:1; }
