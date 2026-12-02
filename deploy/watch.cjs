@@ -8,6 +8,11 @@ const POLL = 60e3; // cek tiap 60 detik
 const sh = (cmd, opts = {}) => execSync(cmd, { cwd: ROOT, stdio: 'pipe', ...opts }).toString().trim();
 let server = null, stopping = false, spawnedAt = 0, fastDeaths = 0;
 
+// watcher TIDAK BOLEH mati — kalau dia mati, nggak ada yang jagain server.
+// error apapun cukup dicatat, jangan pernah exit.
+process.on('uncaughtException', e => console.log('[deploy] err-dicegah:', String(e.message || e).slice(0, 150)));
+process.on('unhandledRejection', e => console.log('[deploy] rej-dicegah:', String(e?.message || e).slice(0, 150)));
+
 // bebaskan :3000 dari proses orphan (server lama yang pegang port tapi bukan anak kita)
 const freePort = () => {
   try {
