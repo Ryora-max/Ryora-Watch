@@ -1411,3 +1411,39 @@ button:active { transform:scale(.94); }
 .stkdiv { width:2px; align-self:stretch; margin:4px 4px; border-radius:2px;
   background:linear-gradient(180deg, transparent, color-mix(in srgb,var(--acc) 40%,transparent), transparent); flex-shrink:0; }
 .stkpick.couple { width:70px; height:70px; }
+
+/* --- 28. SURAT airmail overhaul --- */
+.lettercard { background:linear-gradient(160deg,#fffaf1,#fff3e2) !important; color:#5b4a3a !important;
+  border:none !important; border-radius:14px !important; position:relative;
+  box-shadow:0 20px 50px rgba(120,70,30,.3), 0 4px 12px rgba(120,70,30,.15) !important; }
+/* strip airmail merah-biru di tepi atas */
+.lettercard::before { content:''; position:absolute; top:0; left:0; right:0; height:10px; border-radius:14px 14px 0 0;
+  background:repeating-linear-gradient(45deg,#e0566b 0 14px,#fffaf1 14px 22px,#5b8dd9 22px 36px,#fffaf1 36px 44px); }
+.lettercard::after { content:'💌'; position:absolute; top:18px; right:18px; font-size:26px; transform:rotate(8deg);
+  filter:drop-shadow(0 2px 4px rgba(120,70,30,.3)); }
+.lettercard .lhead { margin-top:10px; animation:icbob 3s ease-in-out infinite; display:inline-block; }
+.lettercard h3 { font-family:'Fredoka',sans-serif; color:#8a5a3b !important; }
+.lettercard .lmeta { color:#a88a70 !important; }
+.lettercard .lbody { color:#6b5340 !important; background:rgba(255,255,255,.5); border-radius:12px; padding:14px;
+  border:1px dashed rgba(180,130,90,.35); font-family:'Quicksand',sans-serif; font-weight:600; }
+.lettercard textarea { background:rgba(255,255,255,.7) !important; border:1.5px dashed rgba(180,130,90,.4) !important;
+  color:#5b4a3a !important; border-radius:12px !important; font-weight:600; }
+.lettercard input { background:rgba(255,255,255,.7) !important; border:1.5px dashed rgba(180,130,90,.4) !important;
+  color:#5b4a3a !important; border-radius:12px !important; }
+.lettercard input::placeholder, .lettercard textarea::placeholder { color:#b89a80; }
+/* lrow inbox — amplop mini */
+.lrow { border-radius:15px !important; border:1.5px solid color-mix(in srgb,var(--acc) 22%,var(--line)) !important;
+  transition:transform .2s var(--springbig) !important; }
+.lrow:active { transform:scale(.97) rotate(-.5deg); }
+.lrow .licon { font-size:24px !important; animation:icbob 4s ease-in-out infinite; display:inline-block; }
+
+/* --- 29. UANG playful --- */
+.savbal { font-family:'Fredoka',sans-serif; font-size:31px !important; letter-spacing:.5px;
+  background:linear-gradient(135deg,#e8a33d,#f472b6); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 2px 6px rgba(232,163,61,.3)); }
+.expchip, .statcell { transition:transform .2s var(--springbig) !important; }
+.expchip:active { transform:scale(.94); }
+.expchip { border-radius:14px !important; }
+.hlabel .ic { font-style:normal; }
+/* input rupiah rounded */
+input[type=number] { font-variant-numeric:tabular-nums; font-weight:700; }
