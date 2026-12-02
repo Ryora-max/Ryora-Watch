@@ -1353,3 +1353,21 @@ button { transition:transform .2s var(--springbig), box-shadow .2s, background .
 button:active { transform:scale(.94); }
 .mini { border-radius:12px !important; font-weight:700 !important; }
 .ghost { border-radius:13px !important; }
+
+/* --- 22. GENDER prompt — unlock mascot --- */
+.gpickcard { width:min(92vw,360px); text-align:center; padding:20px 16px 14px; }
+.gpickttl { font-family:'Fredoka',sans-serif; font-size:23px; font-weight:700;
+  background:linear-gradient(135deg,var(--acc),#f472b6); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.gpickrow { display:flex; gap:14px; justify-content:center; margin:14px 0 12px; }
+.gpickbig { flex:1; max-width:140px; background:color-mix(in srgb,var(--acc) 7%,var(--card2));
+  border:2.5px solid color-mix(in srgb,var(--acc) 30%,var(--line)); border-radius:22px; padding:12px 8px 10px;
+  display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer;
+  transition:transform .25s var(--springbig), border-color .2s, box-shadow .25s; }
+.gpickbig img { width:86px; height:86px; object-fit:contain; filter:drop-shadow(0 4px 10px rgba(244,114,182,.3));
+  transition:transform .3s var(--springbig); }
+.gpickbig b { font-family:'Fredoka',sans-serif; font-size:15px; color:var(--text); }
+.gpickbig:hover { transform:translateY(-4px) scale(1.04); border-color:var(--acc);
+  box-shadow:0 8px 22px color-mix(in srgb,var(--acc) 30%,transparent); }
+.gpickbig:hover img { transform:scale(1.12) rotate(-4deg); }
+.gpickbig:active { transform:scale(.93); }
+.gpickskip { width:100%; font-size:12px; opacity:.75; }

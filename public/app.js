@@ -315,6 +315,33 @@ async function mainUI() {
   const clockEl = $('#clock'), tickClock = () => { if (clockEl) clockEl.textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); };
   tickClock(); setInterval(tickClock, 5000);
   connectSocket(); show('home'); refreshMissStat(); shareBattery(); startGeo(); updateSeen(); updateTogether();
+  // gender prompt — one-time, unlock mascot di mana-mana. skip kalau udah pernah dijawab/di-skip
+  if (!me.user.gender && !localStorage.cw_gskip) setTimeout(() => {
+    if (document.querySelector('.wmodal,.chatmodal')) return; // jangan tumpuk modal lain
+    const el = document.createElement('div'); el.className = 'wmodal';
+    el.innerHTML = `<div class="card gpickcard">
+      <div class="gpickttl">kamu yang mana? 🐾</div>
+      <div class="hsub" style="text-align:center;margin-bottom:4px">biar lynx kamu bisa muncul di mana-mana!</div>
+      <div class="gpickrow">
+        <button class="gpickbig" data-g="cewe"><img src="/m-cewe-love.png" alt="cewe"><b>Cewe</b></button>
+        <button class="gpickbig" data-g="cowo"><img src="/m-cowo-love.png" alt="cowo"><b>Cowo</b></button>
+      </div>
+      <button class="gpickskip ghost">nanti aja</button></div>`;
+    document.body.appendChild(el);
+    el.onclick = e => { if (e.target === el) { localStorage.cw_gskip = 1; el.remove(); } };
+    el.querySelector('.gpickskip').onclick = () => { localStorage.cw_gskip = 1; el.remove(); };
+    el.querySelectorAll('.gpickbig').forEach(b => b.onclick = async () => {
+      const g = b.dataset.g;
+      el.remove();
+      navigator.vibrate?.(40);
+      const r = await api('/profile', { method: 'POST', body: { gender: g } });
+      if (!r.error) {
+        me.user.gender = g;
+        toast(g === 'cewe' ? 'Lynx pink kamu udah siap! 🎀' : 'Lynx ungu kamu udah siap! ⚡');
+        show(currentTab); // repaint — mascot langsung muncul
+      }
+    });
+  }, 2600);
   // bestie proaktif — check-in random tiap ~45-95 menit selama app kebuka
   const pingLoop = () => setTimeout(async () => {
     try {
