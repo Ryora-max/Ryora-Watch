@@ -1371,3 +1371,7 @@ button:active { transform:scale(.94); }
 .gpickbig:hover img { transform:scale(1.12) rotate(-4deg); }
 .gpickbig:active { transform:scale(.93); }
 .gpickskip { width:100%; font-size:12px; opacity:.75; }
+
+/* --- 23. FIX gradient text robustness — solid fallback --- */
+.khday { background:none; -webkit-background-clip:initial; background-clip:initial; color:var(--acc);
+  text-shadow:0 3px 10px color-mix(in srgb,var(--acc) 35%,transparent), 0 0 24px color-mix(in srgb,#f472b6 30%,transparent); }
