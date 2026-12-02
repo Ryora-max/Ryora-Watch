@@ -1247,3 +1247,109 @@ input[type=range]::-webkit-slider-thumb:active { transform:scale(1.25); }
 /* msect judul section — lebih playful */
 .msect > b { display:flex !important; align-items:center; gap:6px; font-size:14.5px; letter-spacing:.2px; }
 .msect > b .ic { font-style:normal; font-size:18px; }
+
+/* --- 19. KITA hero + polish --- */
+.kitahero { display:flex; align-items:flex-end; justify-content:center; gap:0; padding:14px 8px 4px; position:relative; }
+.khm { width:88px; height:88px; object-fit:contain; filter:drop-shadow(0 5px 14px rgba(244,114,182,.35)); z-index:1; animation:khfloating 3.4s ease-in-out infinite; }
+.khm.asc-left { transform:rotate(-7deg); margin-right:-14px; }
+.khm.asc-right { transform:rotate(7deg) scaleX(-1); margin-left:-14px; animation-delay:-1.7s; }
+@keyframes khfloating { 0%,100% { margin-bottom:0 } 50% { margin-bottom:9px } }
+.khmid { text-align:center; z-index:2; padding-bottom:6px; position:relative; }
+.khday { font-family:'Fredoka',sans-serif; font-size:52px; font-weight:700; line-height:1;
+  background:linear-gradient(135deg,var(--acc),#f472b6); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 3px 8px color-mix(in srgb,var(--acc) 35%,transparent)); }
+.khlbl { font-size:11.5px; font-weight:700; color:var(--dim); margin-top:3px; }
+.khheart { position:absolute; top:-11px; left:50%; transform:translateX(-50%); font-size:21px; animation:khbeat 1.5s ease-in-out infinite; }
+@keyframes khbeat { 0%,100% { transform:translateX(-50%) scale(1) } 12% { transform:translateX(-50%) scale(1.3) } 24% { transform:translateX(-50%) scale(1) } 36% { transform:translateX(-50%) scale(1.18) } }
+/* srow — info rows jadi pill stiker */
+.srow { display:flex; justify-content:space-between; align-items:center; padding:10px 13px; margin-top:7px;
+  background:color-mix(in srgb,var(--acc) 6%,var(--card2)); border-radius:13px; border:1.5px dashed color-mix(in srgb,var(--acc) 28%,transparent); }
+.srow span { font-size:12.5px; }
+.srow b { font-family:'Fredoka',sans-serif; font-size:13.5px; color:var(--acc); }
+/* statcell — angka pop */
+.statcell { border-radius:15px !important; border:1.5px solid color-mix(in srgb,var(--acc) 20%,var(--line)) !important;
+  transition:transform .2s var(--springbig); }
+.statcell:active { transform:scale(.93); }
+.statcell b { font-family:'Fredoka',sans-serif; font-size:17px !important;
+  background:linear-gradient(135deg,var(--acc),#f472b6); -webkit-background-clip:text; background-clip:text; color:transparent; }
+/* tswatch — squishy + active jelas */
+.tswatch { border-radius:15px !important; border:2px solid var(--line) !important; transition:transform .2s var(--springbig), border-color .2s !important; }
+.tswatch:active { transform:scale(.88) rotate(-2deg); }
+.tswatch.on { border-color:var(--acc) !important; box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent), 0 5px 14px color-mix(in srgb,var(--acc) 25%,transparent) !important; transform:scale(1.06); }
+.tswatch.on span { animation:icbob 2s ease-in-out infinite; display:inline-block; }
+/* gallery — foto sticker-tilt */
+.galcell { border-radius:14px !important; overflow:hidden; border:2.5px solid #fff; box-shadow:0 4px 12px var(--shadow); transition:transform .25s var(--springbig); }
+.galgrid .galcell:nth-child(3n+1) { transform:rotate(-1.4deg); }
+.galgrid .galcell:nth-child(3n+2) { transform:rotate(1.1deg); }
+.galgrid .galcell:nth-child(3n) { transform:rotate(-.6deg); }
+.galcell:active { transform:scale(.95) rotate(0) !important; }
+/* monit feed — row playful */
+.feedrow { border-left:3px solid color-mix(in srgb,var(--acc) 45%,transparent); border-radius:4px 10px 10px 4px;
+  padding:6px 10px !important; margin-top:5px; background:color-mix(in srgb,var(--acc) 5%,transparent); }
+
+/* --- 20. SCHED + MAP playful polish --- */
+/* item jadwal — accent bar kiri + springy */
+.item { border-radius:16px !important; border:1.5px solid color-mix(in srgb,var(--acc) 18%,var(--line)) !important;
+  border-left:4px solid var(--acc) !important; box-shadow:0 3px 10px var(--shadow) !important;
+  transition:transform .2s var(--springbig) !important; }
+.item:active { transform:scale(.98) rotate(-.4deg); }
+.item.now { border-left-color:#f472b6 !important; box-shadow:0 4px 16px color-mix(in srgb,#f472b6 30%,transparent) !important;
+  background:linear-gradient(90deg, color-mix(in srgb,#f472b6 9%,var(--card)), var(--card)) !important; }
+.itemtime b { font-family:'Fredoka',sans-serif; font-size:17px !important; }
+/* kalender — hari squishy, today pop */
+.calday { border-radius:11px; transition:transform .18s var(--springbig) !important; }
+.calday:active { transform:scale(.82); }
+.calday.today { font-family:'Fredoka',sans-serif; box-shadow:0 0 0 2.5px var(--acc), 0 4px 12px color-mix(in srgb,var(--acc) 35%,transparent) !important;
+  transform:scale(1.08); font-weight:700; }
+.calday.has { position:relative; }
+/* locpanel — floating card sticker */
+.locpanel { border:2px solid color-mix(in srgb,var(--acc) 30%,var(--line)) !important; border-radius:20px !important;
+  box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 22%,transparent), 0 14px 34px var(--shadow) !important; }
+.locpanel .locinfo b { font-family:'Fredoka',sans-serif; }
+/* geocard — pet card */
+.geocard { border-radius:18px !important; border:1.5px solid color-mix(in srgb,var(--acc) 20%,var(--line)) !important; }
+.geotgl { transition:transform .2s var(--springbig) !important; }
+.geotgl:active { transform:scale(.9); }
+/* pinchip — chip peta */
+.pinchip { border-radius:99px !important; border:1.5px solid color-mix(in srgb,var(--acc) 30%,var(--line)) !important;
+  box-shadow:0 3px 8px var(--shadow); font-weight:700; }
+/* habit chips — checkbox squishy */
+.hchip { border-radius:99px !important; transition:transform .2s var(--springbig) !important; }
+.hchip:active { transform:scale(.88); }
+.hchip.done { animation:habitpop .45s var(--springbig); }
+@keyframes habitpop { 0% { transform:scale(1) } 40% { transform:scale(1.18) rotate(-3deg) } 100% { transform:scale(1) } }
+/* bucket list item */
+.bitem { border-radius:13px; transition:transform .2s var(--springbig); }
+.bitem:active { transform:scale(.97); }
+.bitem.done { opacity:.65; }
+
+/* --- 21. NAV + header playful --- */
+nav { border-radius:26px !important; padding:8px !important; }
+nav button { transition:transform .25s var(--springbig), background .25s, color .2s !important; border-radius:17px !important; position:relative; }
+nav button:active { transform:scale(.85); }
+nav button.on { box-shadow:0 5px 18px color-mix(in srgb,var(--acc) 45%,transparent) !important; animation:navpop .4s var(--springbig); }
+@keyframes navpop { 0% { transform:scale(.82) translateY(3px) } 60% { transform:scale(1.07) translateY(-2px) } 100% { transform:scale(1) translateY(0) } }
+nav button.on { font-size:20px; }
+nav button span { font-family:'Quicksand',sans-serif; font-weight:700; }
+/* unread dot — pulse */
+nav button.unread::after, .dw-item.unread::after { animation:dotpulse 1.6s ease-in-out infinite; }
+@keyframes dotpulse { 0%,100% { transform:scale(1); opacity:1 } 50% { transform:scale(1.5); opacity:.65 } }
+/* FAB kangen — heartbeat idle */
+#missBtn { border-radius:50% !important; animation:missfloat 2.6s ease-in-out infinite;
+  box-shadow:0 6px 24px color-mix(in srgb,var(--acc) 55%,transparent), 0 0 0 0 color-mix(in srgb,#f472b6 45%,transparent) !important; }
+#missBtn:active { animation:none; transform:scale(.88) !important; }
+@keyframes missfloat { 0%,100% { transform:translateY(0) } 50% { transform:translateY(-5px) } }
+/* toast — springy masuk */
+.toast { animation:toastpop .38s var(--springbig) !important; border-radius:99px !important; font-weight:700 !important; }
+@keyframes toastpop { 0% { transform:translate(-50%,18px) scale(.85); opacity:0 } 100% { transform:translate(-50%,0) scale(1); opacity:1 } }
+/* modal — springy pop */
+.wmodal .card, .chatmodal .card { animation:modalpop .4s var(--springbig) !important; border-radius:24px !important; }
+@keyframes modalpop { 0% { transform:scale(.82) translateY(22px); opacity:0 } 100% { transform:scale(1) translateY(0); opacity:1 } }
+/* input focus — glow lembut */
+input:focus, textarea:focus, select:focus { box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent) !important; border-color:var(--acc) !important; outline:none; }
+input, textarea { border-radius:14px !important; transition:box-shadow .2s, border-color .2s; }
+/* button global squishy */
+button { transition:transform .2s var(--springbig), box-shadow .2s, background .2s, color .2s; }
+button:active { transform:scale(.94); }
+.mini { border-radius:12px !important; font-weight:700 !important; }
+.ghost { border-radius:13px !important; }

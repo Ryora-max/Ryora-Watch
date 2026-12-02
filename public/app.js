@@ -1300,6 +1300,15 @@ function _showTab(tab) {
 // ---------- TAB KITA — hubungan & utilitas ----------
 function renderKita(v) {
   v.innerHTML = `<div class="list">
+    <div class="kitahero">
+      <img class="khm asc-left" src="${mascotFor(me.user, 'love')}" alt="">
+      <div class="khmid">
+        <div class="khday">${daysTogether()}</div>
+        <div class="khlbl">hari bareng ${me.partner ? '💕 ' + esc(me.partner.name) : ''}</div>
+        <div class="khheart">💗</div>
+      </div>
+      <img class="khm asc-right" src="${mascotFor(me.partner || me.user, 'love')}" alt="">
+    </div>
     <div class="msect"><b><em class="ic">💕</em> Kalian</b>
       <div class="srow"><span>💕 Bareng</span><b>hari ke-${daysTogether()}</b></div>
       <div class="srow"><span>📅 Sejak</span><b>${new Date(sinceTs()).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</b></div>
