@@ -1760,4 +1760,4 @@ hr, .hlabel { border-color:var(--stitch) !important; }
 
 /* --- mascot jadi sticker die-cut --- */
 .miss-mascot { border:5px solid #fff; border-radius:22px; box-shadow:0 3px 0 rgba(67,50,46,.08), 0 14px 28px -10px var(--shadow); transform:rotate(-2deg); }
-.kitahero img, .kthero img, .heroart img { border:5px solid #fff; border-radius:20px; box-shadow:0 14px 28px -10px var(--shadow); }
+.khm-single, .khm img { border:6px solid #fff; border-radius:22px; box-shadow:0 3px 0 rgba(67,50,46,.07), 0 16px 30px -10px var(--shadow); transform:rotate(-1.6deg); }
