@@ -1212,7 +1212,10 @@ input[type=range]::-webkit-slider-thumb:active { transform:scale(1.25); }
 .screen > * { position:relative; z-index:1; }
 
 /* --- 17. STIKER mascot di chat --- */
-.stkpanel { display:flex; gap:8px; padding:10px 12px; background:var(--card); border-top:1px solid var(--line); overflow-x:auto; scrollbar-width:none; }
+.stkpanel { display:flex; gap:10px; padding:12px 14px; background:var(--paper2); border-top:1.5px dashed var(--stitch); overflow-x:auto; scrollbar-width:none; }
+.stkpick { border-radius:14px; padding:3px; transition:transform .15s var(--springbig, ease); cursor:pointer; }
+.stkpick:hover { transform:scale(1.12) rotate(-3deg); }
+.stkpick:active { transform:scale(.92); }
 .stkpick { width:64px; height:64px; object-fit:contain; cursor:pointer; transition:transform .18s var(--spring); flex-shrink:0; filter:drop-shadow(0 3px 8px var(--shadow)); }
 .stkpick:active { transform:scale(1.25) rotate(-6deg); }
 .cmsg.stk { margin:2px 0; }
