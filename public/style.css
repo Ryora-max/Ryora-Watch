@@ -1,7 +1,7 @@
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 :root {
   --card:#ffffff; --card2:rgba(120,95,190,.07); --soft:rgba(88,66,140,.055); --line:rgba(88,66,140,.12);
-  --accent:#8b6fd8; --accent2:#5aa7e0; --text:#37304f; --dim:#7b7294;
+  --accent:#8b6fd8; --accent2:#5aa7e0; --text:#37304f; --dim:#5f5578;
   --grad:linear-gradient(135deg,#a78bfa,#7c6fe0);
   --chip:linear-gradient(135deg,rgba(167,139,250,.16),rgba(124,111,224,.16));
   --shadow:rgba(105,82,175,.16); --navbg:var(--soft);
@@ -1037,7 +1037,7 @@ input,textarea,select { font-family:'Quicksand',system-ui,sans-serif; font-weigh
 
 /* --- 2. PALET WARM: violet→pink romantic, bukan violet→biru dingin --- */
 :root {
-  --accent:#a76fe0; --accent2:#ff8fab;
+  --accent:#7a3fc8; --accent2:#ff8fab;
   --grad:linear-gradient(135deg,#c78bfa,#f472b6);
   --chip:linear-gradient(135deg,rgba(199,139,250,.18),rgba(244,114,182,.16));
   --shadow:rgba(150,80,160,.16);
@@ -1175,7 +1175,7 @@ input[type=range]::-webkit-slider-thumb:active { transform:scale(1.25); }
 @keyframes heartrise { 12% { opacity:.7 } 100% { transform:translateY(-108vh) rotate(24deg); opacity:0 } }
 .loginmascot { width:150px !important; height:150px !important; border-radius:50% !important; border:4px solid #fff; box-shadow:0 12px 40px rgba(244,114,182,.4); object-fit:cover; }
 .logincard { z-index:1; position:relative; }
-.loginh1 { background:linear-gradient(90deg,#a76fe0,#f472b6); -webkit-background-clip:text; background-clip:text; color:transparent; font-size:34px; }
+.loginh1 { background:linear-gradient(90deg,#7a3fc8,#f472b6); -webkit-background-clip:text; background-clip:text; color:transparent; font-size:34px; }
 .screen .byryo { font-weight:600; font-size:14px; letter-spacing:.4px; margin-top:-8px; }
 .screen input { border-radius:16px; padding:15px 18px; }
 .screen { position:relative; }
