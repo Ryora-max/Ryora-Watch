@@ -10,6 +10,10 @@ mkdirSync('data', { recursive: true });
 // - backup mirror tidak pernah dibaca sebagai primary → tidak mungkin konflik
 const useTurso = !!process.env.TURSO_URL;
 const db = new Database('data/couple.db', {});
+// WAL + busy_timeout: reader/writer konkuren aman (script test, backup mirror,
+// overlap boot) — mode 'delete' sebelumnya bikin SQLITE_BUSY tiap ada 2 akses
+db.exec('PRAGMA journal_mode=WAL');
+db.exec('PRAGMA busy_timeout=5000');
 if (useTurso) console.log('[db] primary lokal + backup mirror Turso');
 
 db.exec(`

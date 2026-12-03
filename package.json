@@ -20,6 +20,7 @@
     "@capacitor/android": "^8.6.2",
     "@capacitor/cli": "^8.6.2",
     "@capacitor/core": "^8.6.2",
+    "playwright": "^1.65.2",
     "puppeteer": "^25.18.1"
   },
   "engines": {
