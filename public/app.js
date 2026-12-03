@@ -1009,15 +1009,19 @@ function goTab(t) {
   if (t === 'chat') document.querySelectorAll('[data-t="chat"]').forEach(x => x.classList.remove('unread'));
   show(t);
 }
-function show(tab) { _showTab(tab); requestAnimationFrame(() => fxCards($('#view'))); }
-function _showTab(tab) {
+function show(tab) {
+  const vt = document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (vt) document.startViewTransition(() => _showTab(tab, true));
+  else _showTab(tab);
+  requestAnimationFrame(() => fxCards($('#view')));
+}
+function _showTab(tab, skipFx) {
   currentTab = tab;
   try { vAudio?.pause(); vAudio = null; } catch {}
   try { map?.remove(); } catch {}
   map = null; delete markers.me; delete markers.p; trailLine = null; linkLine = null; midMark = null;
   const v = $('#view');
-  v.classList.remove('vfade'); void v.offsetWidth; v.classList.add('vfade');
-  clearTimeout(v._vt); v._vt = setTimeout(() => v.classList.remove('vfade'), 750);
+  if (!skipFx) { v.classList.remove('vfade'); void v.offsetWidth; v.classList.add('vfade'); clearTimeout(v._vt); v._vt = setTimeout(() => v.classList.remove('vfade'), 750); }
   if (tab === 'home') return renderHome(v);
   if (tab === 'chat') return renderChatTab(v);
   if (tab === 'map') {
