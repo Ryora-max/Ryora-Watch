@@ -857,9 +857,13 @@ async function loadMissTab() {
   const sc = $('#suitScore');
   if (sc && suit) sc.textContent = (suit.me || suit.them || suit.draw) ? `skor: kamu ${suit.me} · ${pname()} ${suit.them}${suit.draw ? ' · seri ' + suit.draw : ''}` : '';
   const st = $('#missStats');
-  if (st) st.innerHTML = `<div class="mstat"><b>${s.sent || 0}</b><span>kamu kirim</span></div>
-    <div class="mstat"><b>${s.received || 0}</b><span>dia kirim</span></div>
-    <div class="mstat"><b>${(s.sent || 0) + (s.received || 0)}</b><span>minggu ini</span></div>`;
+  if (st) {
+    const z = n => n ? '' : ' class="zero"';
+    const tot = (s.sent || 0) + (s.received || 0);
+    st.innerHTML = `<div class="mstat"><b${z(s.sent||0)}>${s.sent || 0}</b><span>kamu kirim</span></div>
+    <div class="mstat"><b${z(s.received||0)}>${s.received || 0}</b><span>dia kirim</span></div>
+    <div class="mstat"><b${z(tot)}>${tot}</b><span>minggu ini</span></div>`;
+  }
   const hh = $('#missHist');
   if (hh) hh.innerHTML = hist.length ? hist.slice(0, 30).map(e => {
     const isMe = e.from_user === me.user.id;
@@ -1367,9 +1371,9 @@ function renderKita(v) {
       </div>`}
     </div>
     <div class="msect"><b><em class="ic">💕</em> Kalian</b>
-      <div class="srow"><span>💕 Bareng</span><b>hari ke-${daysTogether()}</b></div>
-      <div class="srow"><span>📅 Sejak</span><b>${new Date(sinceTs()).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</b></div>
-      <div class="srow"><span>🎂 Monthsary</span><b>${nextMonthsary().months} bulan · ${nextMonthsary().days} hari lagi</b></div>
+      <div class="srow"><span><em class="ic">💕</em>Bareng</span><b>hari ke-${daysTogether()}</b></div>
+      <div class="srow"><span><em class="ic">📅</em>Sejak</span><b>${new Date(sinceTs()).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</b></div>
+      <div class="srow"><span><em class="ic">🎂</em>Monthsary</span><b>${nextMonthsary().months} bulan · ${nextMonthsary().days} hari lagi</b></div>
       <div class="hsub" style="margin-top:2px">panggilan sayang buat dia:</div>
       <div class="hqin"><input id="petIn" placeholder="Panggilan sayang buat dia" maxlength="30" value="${esc(me.user.pet_name || '')}"><button id="petBtn" class="mini">💗</button></div>
       <div class="hsub" style="margin-top:2px">tanggal ketemu berikutnya:</div>

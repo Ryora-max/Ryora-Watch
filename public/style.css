@@ -119,7 +119,7 @@ nav button.on span { color:#fff; }
 @keyframes beat { 25% { transform:scale(1.22) } 55% { transform:scale(1) } 75% { transform:scale(1.12) } }
 
 .heartfall { position:fixed; top:-40px; z-index:1001; color:var(--accent); animation:fall 3.5s ease-in forwards; pointer-events:none; }
-.toast { position:fixed; bottom:160px; left:50%; transform:translateX(-50%); z-index:1000; background:var(--soft); backdrop-filter:blur(12px); border:1px solid var(--line); color:var(--text); padding:10px 20px; border-radius:24px; font-size:14px; font-weight:600; animation:pop .2s ease; box-shadow:0 8px 30px var(--shadow); max-width:92vw; text-align:center; }
+.toast { pointer-events:none; position:fixed; bottom:160px; left:50%; transform:translateX(-50%); z-index:1000; background:var(--soft); backdrop-filter:blur(12px); border:1px solid var(--line); color:var(--text); padding:10px 20px; border-radius:24px; font-size:14px; font-weight:600; animation:pop .2s ease; box-shadow:0 8px 30px var(--shadow); max-width:92vw; text-align:center; }
 @keyframes fall { to { transform:translateY(110vh) rotate(30deg); opacity:0 } }
 
 /* ---------- MAP ---------- */
@@ -1077,6 +1077,7 @@ nav button.on { animation:navpop .38s var(--springbig); }
 
 /* toast mental masuk */
 .toast { animation:toastpop .38s var(--springbig); }
+.mstat b.zero { color:var(--dim); font-weight:600; }
 @keyframes toastpop { 0% { transform:translateX(-50%) scale(.6); opacity:0 } 100% { transform:translateX(-50%) scale(1); opacity:1 } }
 
 /* --- 4. STICKER STYLE — rounded gede + shadow tegas lucu --- */
