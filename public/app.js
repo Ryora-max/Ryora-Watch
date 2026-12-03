@@ -846,7 +846,21 @@ function missTap() {
   if (!socket?.connected) { toast('Belum terhubung ke server'); return; }
   tapCount = Math.min(tapCount + 1, 5);
   const tn = $('#tapN'); if (tn) tn.textContent = '×' + tapCount;
-  const mb = $('#missBig'); if (mb && G) G.fromTo(mb, { scale: .88 }, { scale: 1, duration: .55, ease: 'elastic.out(1.1,.38)', clearProps: 'transform' });
+  const mb = $('#missBig');
+  if (mb && G) G.fromTo(mb, { scale: .88 }, { scale: 1, duration: .55, ease: 'elastic.out(1.1,.38)', clearProps: 'transform' });
+  if (mb) {
+    const rp = document.createElement('span'); rp.className = 'ripple';
+    mb.appendChild(rp); setTimeout(() => rp.remove(), 750);
+    const hearts = ['💗','💕','💖','❤️'];
+    for (let i = 0; i < Math.min(tapCount + 1, 4); i++) {
+      const h = document.createElement('span'); h.className = 'miniheart';
+      h.textContent = hearts[i % 4];
+      h.style.setProperty('--x', (Math.random() * 76 - 38) + 'px');
+      h.style.setProperty('--r', (Math.random() * 50 - 25) + 'deg');
+      h.style.animationDelay = (i * 45) + 'ms';
+      mb.appendChild(h); setTimeout(() => h.remove(), 1200);
+    }
+  }
   navigator.vibrate?.(40);
   clearTimeout(tapTimer);
   tapTimer = setTimeout(() => { socket.emit('miss:send', { pattern: tapCount }); tapCount = 0; const t2 = $('#tapN'); if (t2) t2.textContent = ''; loadMissTab(); }, 1200);
@@ -1128,7 +1142,7 @@ function _showTab(tab, skipFx) {
   if (tab === 'miss') {
     v.innerHTML = `<div class="misspage">
       <img class="miss-mascot" src="${mascotFor(me.user, 'love')}" alt="">
-      <button id="missBig"><span class="hb">💓</span><span id="tapN"></span></button>
+      <button id="missBig"><span class="hb"><svg viewBox="0 0 32 30" fill="none"><path d="M16 28C16 28 2 19.5 2 9.8C2 4.9 5.8 1.5 10 1.5C12.8 1.5 15 3.2 16 5.4C17 3.2 19.2 1.5 22 1.5C26.2 1.5 30 4.9 30 9.8C30 19.5 16 28 16 28Z" fill="url(#hgrad)" stroke="#fff" stroke-width="2.8" stroke-dasharray="4.5 3.2" stroke-linejoin="round"/><defs><linearGradient id="hgrad" x1="2" y1="1.5" x2="30" y2="28"><stop stop-color="#ff8faa"/><stop offset=".55" stop-color="#f2355f"/><stop offset="1" stop-color="#d11748"/></linearGradient></defs></svg></span><span id="tapN"></span></button>
       <div class="muted">tap berkali-kali buat sinyal lebih kuat</div>
       <div class="missstats" id="missStats"></div>
       <div class="msect">
