@@ -1502,3 +1502,21 @@ button, input, textarea { font-weight:600; }
   box-shadow:0 0 0 2px var(--acc), 0 4px 12px color-mix(in srgb,var(--acc) 30%,transparent) !important;
   transform:scale(1.15); animation:moodpop .4s var(--springbig); }
 @keyframes moodpop { 0% { transform:scale(.7) rotate(-12deg) } 60% { transform:scale(1.25) rotate(4deg) } 100% { transform:scale(1.15) rotate(0) } }
+
+/* --- 36. NOTIF panel + chatprev playful --- */
+.npitem { transition:background .2s, transform .18s var(--springbig) !important; }
+.npitem:active { transform:scale(.98); background:color-mix(in srgb,var(--acc) 8%,transparent); }
+.npitem.new i { animation:icbob 2.4s ease-in-out infinite; }
+.npitem.new { background:color-mix(in srgb,var(--acc) 6%,transparent); }
+/* mini-chat preview home — bubble mini playful */
+.cpmsg { border-radius:13px 13px 13px 4px !important; transition:transform .2s var(--springbig) !important; }
+.cpmsg.me { border-radius:13px 13px 4px 13px !important; }
+.chatprev:active .cpmsg { transform:scale(.98); }
+.cpmsg b { font-family:'Fredoka',sans-serif; }
+
+/* --- 37. HEARTS BURST — selebrasi dia online --- */
+.hburst { position:fixed; inset:0; pointer-events:none; z-index:9999; overflow:hidden; }
+.hburst i { position:absolute; bottom:-40px; left:50%; font-size:22px; font-style:normal;
+  animation:hbfloat 2.2s ease-out forwards; animation-delay:var(--d); transform:scale(var(--s)); opacity:0; }
+@keyframes hbfloat { 0% { transform:translate(0,0) scale(var(--s)) rotate(0); opacity:0 }
+  12% { opacity:1 } 100% { transform:translate(var(--x),-82vh) scale(var(--s)) rotate(24deg); opacity:0 } }

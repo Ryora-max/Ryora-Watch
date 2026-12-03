@@ -461,7 +461,18 @@ function connectSocket() {
   });
   socket.on('disconnect', () => conn('off'));
   socket.on('connect_error', () => conn('off'));
-  socket.on('partner:status', ({ online, lastSeen }) => { partnerOnline = !!online; if (!online) partnerSeen = lastSeen || Date.now(); $('#dot').textContent = online ? '🟢' : '⚪'; updateSeen(); const cs = $('#cpStat'); if (cs) cs.textContent = online ? '🟢 online' : '⚪ aktif ' + agoText(partnerSeen); });
+  socket.on('partner:status', ({ online, lastSeen }) => {
+    const wasOffline = !partnerOnline;
+    partnerOnline = !!online; if (!online) partnerSeen = lastSeen || Date.now();
+    $('#dot').textContent = online ? '🟢' : '⚪'; updateSeen();
+    const cs = $('#cpStat'); if (cs) cs.textContent = online ? '🟢 online' : '⚪ aktif ' + agoText(partnerSeen);
+    // selebrasi — dia baru online! hearts burst + toast (momen LDR paling ditunggu)
+    if (online && wasOffline && !document.hidden) {
+      toast(`💕 ${pname()} online!`, 3500);
+      ding('miss');
+      heartsBurst();
+    }
+  });
   socket.on('partner:battery', ({ level }) => { $('#pbatt').textContent = ` ${level}%`; });
   socket.on('schedules:changed', async () => {
     const s = await api('/schedules'); if (Array.isArray(s)) schedCache = s;
@@ -985,6 +996,13 @@ async function openNotif() {
 }
 
 // ---------- TABS ----------
+// hearts burst — overlay hati beterbangan bentar (selebrasi online/dsb)
+function heartsBurst() {
+  const el = document.createElement('div'); el.className = 'hburst';
+  el.innerHTML = Array.from({ length: 14 }, (_, i) => `<i style="--x:${(Math.random() * 90 - 45).toFixed(0)}vw;--d:${(Math.random() * .7).toFixed(2)}s;--s:${(0.7 + Math.random() * 0.9).toFixed(2)}">${['💕','💗','🩷','💜','❤️'][i % 5]}</i>`).join('');
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
 function goTab(t) {
   document.querySelectorAll('nav button,.dw-item').forEach(x => x.classList.toggle('on', x.dataset.t === t));
   if (t === 'chat') document.querySelectorAll('[data-t="chat"]').forEach(x => x.classList.remove('unread'));
