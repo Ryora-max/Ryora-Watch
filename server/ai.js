@@ -158,7 +158,7 @@ function fallback(ctx, msg) {
 
 // sapaan proaktif — langsung ke Gemini biar nggak ke-intercept dataReply
 export async function aiGreet(ctx, waktu, hint) {
-  const msg = `Tulis sapaan selamat ${waktu} buat ${ctx.user.name} — 1-2 kalimat hangat kayak sahabat, boleh sebut: ${hint}. Jangan pakai asterisk atau tanda kurung.`;
+  const msg = `Tulis sapaan selamat ${waktu} buat ${ctx.user.name} — 1-2 kalimat hangat kayak sahabat, tema kali ini: ${hint}. PENTING: lihat riwayat chat — JANGAN ngulang tema, kata pembuka, atau pola kalimat yang udah pernah kamu pakai. Kalau sebelumnya udah bahas jadwal/ngapain/rebahan, sekarang GANTI TOTAL topiknya. Jangan pakai asterisk atau tanda kurung. Jangan mulai dengan Sore/Siang/Pagi Rio dua kali berturut-turut.`;
   return gemini(ctx, msg);
 }
 

@@ -699,7 +699,7 @@ app.post('/api/ai/greeting', auth, async (req, res) => {
     user: req.user, partner, schedules,
     loc: partner ? store.latestLoc(partner.id) : null,
     aiName: req.user.ai_name, aiGender: req.user.ai_gender,
-    history: [], facts: store.facts(req.user.id, 5),
+    history: store.chatHistory(req.user.id, 10), facts: store.facts(req.user.id, 5),
   };
   const today = schedules.filter(s => new Date(s.start_time).toDateString() === new Date().toDateString());
   const hint = today.length ? `jadwal kalian hari ini: ${today.map(s => s.title).join(', ')}` : 'jadwal kosong';
@@ -726,9 +726,20 @@ app.post('/api/ai/ping', auth, async (req, res) => {
     user: req.user, partner, schedules,
     loc: partner ? store.latestLoc(partner.id) : null,
     aiName: req.user.ai_name, aiGender: req.user.ai_gender,
-    history: [], facts: store.facts(req.user.id, 5),
+    history: store.chatHistory(req.user.id, 10), facts: store.facts(req.user.id, 5),
   };
-  const hints = ['ingetin dia minum air / makan', 'tanyain lagi ngapain', 'kirim semangat kecil', 'bikin joke receh', 'ingetin istirahat'];
+  const hints = [
+    'pertanyaan random receh (contoh: mie instan rasa apa paling enak, kucing vs anjing)',
+    'godaan soal pasangannya — hal kecil yang gemes',
+    'fakta random hari ini / fun fact absurd',
+    'ajak main game di app (suit, ular tangga, XOXO)',
+    'ide date spontan buat LDR (nonton bareng, masak menu sama)',
+    'tebak-tebakan atau pertanyaan would-you-rather',
+    'ingetin hal kecil: minum, stretching, beres-beres dikit',
+    'komentarin cuaca/waktu — santai banget',
+    'nanya hal random tentang hari ini — bukan jadwal',
+    'micro-story 1 kalimat soal hal absurd yang kebayang',
+  ];
   let greeting = null;
   try {
     const { aiGreet } = await import('./ai.js');
