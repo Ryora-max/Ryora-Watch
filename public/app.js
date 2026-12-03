@@ -525,6 +525,7 @@ function connectSocket() {
     const label = { makan: '🍚 "Udah makan belum?"', minum: '💧 "Minum air ya!"', peluk: '🤗 peluk virtual', tidur: '😴 "Istirahat dulu ya"' }[kind] || kind;
     try { if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification('LYNX LIFE', { body: `${from}: ${label}` }); } catch {}
     toast(`${from} — ${label}`, 4000);
+    if (kind === 'peluk' && !document.hidden) heartsBurst(); // peluk virtual = hati beterbangan
   });
   // "lagi apa?" — dia minta foto live darimu
   socket.on('photo:ask', ({ from }) => {
