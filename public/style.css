@@ -639,7 +639,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .sbtn.on { box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 40%,transparent); }
 .mfold { border:1px solid var(--line); border-radius:14px; padding:10px 14px; background:var(--card); }
 .mfold summary { cursor:pointer; font-size:13px; font-weight:600; color:var(--dim); list-style:none; display:flex; align-items:center; gap:8px; outline:none; padding:10px 12px; background:var(--card); border:1px solid var(--line); border-radius:12px; }
-.mfold summary:focus { outline:none; }
+.mfold summary:focus-visible { outline:none; box-shadow:0 0 0 3px #ec489955; border-color:var(--accent2,var(--accent)); }
 .mfold[open] summary { border-radius:12px 12px 0 0; border-bottom-color:transparent; }
 .mfold summary::before { content:'▸ '; }
 .mfold[open] summary::before { content:'▾ '; }
@@ -1520,3 +1520,7 @@ button, input, textarea { font-weight:600; }
   animation:hbfloat 2.2s ease-out forwards; animation-delay:var(--d); transform:scale(var(--s)); opacity:0; }
 @keyframes hbfloat { 0% { transform:translate(0,0) scale(var(--s)) rotate(0); opacity:0 }
   12% { opacity:1 } 100% { transform:translate(var(--x),-82vh) scale(var(--s)) rotate(24deg); opacity:0 } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important }
+}

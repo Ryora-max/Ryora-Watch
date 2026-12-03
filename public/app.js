@@ -23,7 +23,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferr
 
 function toast(t, ms = 2600) {
   document.querySelectorAll('.toast').forEach(x => x.remove()); // jangan numpuk — toast baru gantiin yang lama
-  const el = document.createElement('div'); el.className = 'toast'; el.textContent = t;
+  const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('aria-live', 'polite'); el.textContent = t;
   document.body.appendChild(el); setTimeout(() => el.remove(), ms);
 }
 
@@ -88,9 +88,9 @@ const mkIcon = (c, letter = '') => L.divIcon({ html: `<div style="width:20px;hei
 function authScreen() {
   const urlCode = new URLSearchParams(location.search).get('join');
   app.innerHTML = `<div class="screen"><div class="floathearts"><i>💜</i><i>🩷</i><i>💗</i><i>💜</i><i>🩷</i></div><img class="logo lgimg lgart loginmascot" src="/couple-love.png" alt="LYNX LIFE"><h1 class="loginh1">LYNX LIFE</h1><div class="byryo">ruang rahasia kalian berdua 💕</div>
-  <div class="card logincard"><input id="name" placeholder="nama kamu 🌸" maxlength="30"><button id="go">Masuk 💜</button>
+  <div class="card logincard"><input id="name" type="text" autocomplete="off" spellcheck="false" placeholder="nama kamu 🌸" maxlength="30"><button id="go">Masuk 💜</button>
   <button class="ghost" id="rstBtn" style="margin-top:10px">🔑 Masuk dengan kode cadangan</button>
-  <div id="rstBox" style="display:none;margin-top:10px"><input id="rstIn" placeholder="Tempel kode cadanganmu"><button id="rstGo" class="mini">Pulihkan akun</button></div>
+  <div id="rstBox" style="display:none;margin-top:10px"><input id="rstIn" type="text" autocomplete="off" spellcheck="false" placeholder="Tempel kode cadanganmu"><button id="rstGo" class="mini">Pulihkan akun</button></div>
   ${urlCode ? `<p class="muted">Kode undangan <b>${esc(urlCode)}</b> akan dipakai otomatis</p>` : ''}</div></div>`;
   $('#rstBtn').onclick = () => { $('#rstBox').style.display = ''; $('#rstIn').focus(); };
   $('#rstGo').onclick = async () => {
@@ -148,7 +148,7 @@ function pairScreen(inviteCode) {
   <p class="muted">Hubungkan dengan pasanganmu</p>
   <div class="card"><button id="create">✨ Buat kode undangan</button>
   <div class="muted">— atau punya kode? —</div>
-  <input id="code" placeholder="Kode pasangan (AAA-BBB)" style="text-transform:uppercase">
+  <input id="code" type="text" autocomplete="off" spellcheck="false" inputmode="text" placeholder="Kode pasangan (AAA-BBB)" style="text-transform:uppercase">
   <button class="ghost" id="join">Hubungkan</button></div></div>`;
   $('#create').onclick = async () => { const d = await api('/pair/create', { method: 'POST' }); if (d.code) pairScreen(d.code); else toast(d.error || 'gagal'); };
   const join = async () => {
@@ -1494,7 +1494,7 @@ function renderKita(v) {
     if (!grid.isConnected) return;
     const srcIco = { mem: '🖼️', chat: '💬', foto: '📸', pin: '📌' };
     const delUrl = { mem: '/memory/', chat: '/msg/', foto: '/photo/', pin: '/pin/' };
-    grid.innerHTML = (g?.list || []).length ? g.list.map(m => `<div class="galcell"><img src="${m.img}" loading="lazy" alt=""><span class="galsrc">${srcIco[m.src] || '🖼️'} ${esc(m.caption || m.by_name || '')}</span>${m.uid === me.user.id ? `<b class="galdel" data-src="${m.src}" data-id="${m.id}">×</b>` : ''}</div>`).join('')
+    grid.innerHTML = (g?.list || []).length ? g.list.map(m => `<div class="galcell"><img alt="foto chat" src="${m.img}" loading="lazy" alt=""><span class="galsrc">${srcIco[m.src] || '🖼️'} ${esc(m.caption || m.by_name || '')}</span>${m.uid === me.user.id ? `<b class="galdel" data-src="${m.src}" data-id="${m.id}">×</b>` : ''}</div>`).join('')
       : '<div class="hsub">belum ada foto — kirim foto di chat atau momen di Home 📸</div>';
     grid.querySelectorAll('.galcell img').forEach(im => im.onclick = () => photoViewer(im.src));
     grid.querySelectorAll('.galdel').forEach(b => b.onclick = async (e) => {
@@ -1762,7 +1762,7 @@ function renderHomeBody(v, d) {
     <div class="hcard">
       <div class="hlabel"><em class="ic">📸</em> Foto hari ini</div>
       <div class="hphotos" id="hphotos">` +
-        (d.photos?.length ? d.photos.map(ph => `<div class="hphoto ${ph.mine ? '' : 'theirs'}"><img src="${ph.img}"><span>${ph.mine ? 'Kamu' : esc(pname())}${ph.caption ? ' · ' + esc(ph.caption) : ''}</span>${ph.mine ? '' : reactRow('photo', ph.reacts, todayKey() + ':' + p.id)}</div>`).join('') : '<div class="hsub">belum ada foto — kirim momen harimu 📷</div>') +
+        (d.photos?.length ? d.photos.map(ph => `<div class="hphoto ${ph.mine ? '' : 'theirs'}"><img alt="foto kenangan" src="${ph.img}"><span>${ph.mine ? 'Kamu' : esc(pname())}${ph.caption ? ' · ' + esc(ph.caption) : ''}</span>${ph.mine ? '' : reactRow('photo', ph.reacts, todayKey() + ':' + p.id)}</div>`).join('') : '<div class="hsub">belum ada foto — kirim momen harimu 📷</div>') +
       `</div>
       <div class="hqin" style="gap:8px">
         <label class="hphotobtn" style="flex:1;margin:0">📷 Kamera<input type="file" id="hfile" accept="image/*" capture="environment" hidden></label>
@@ -1882,9 +1882,9 @@ function renderHomeBody(v, d) {
       const d = new Date(otd.ts);
       const mo = (tn.getFullYear() - d.getFullYear()) * 12 + (tn.getMonth() - d.getMonth());
       const label = mo >= 12 ? `${Math.floor(mo / 12)} tahun lalu hari ini` : `${mo} bulan lalu hari ini`;
-      return `<div class="hphoto otd"><img src="${otd.img}"><span>🕰️ ${label}${otd.caption ? ' · ' + esc(otd.caption) : ''}</span></div>`;
+      return `<div class="hphoto otd"><img alt="foto" src="${otd.img}"><span>🕰️ ${label}${otd.caption ? ' · ' + esc(otd.caption) : ''}</span></div>`;
     })() : '';
-    el.innerHTML = mems.length ? otdHtml + mems.filter(m => m !== otd).slice(0, otd ? 3 : 4).map(m => `<div class="hphoto"><img src="${m.img}"><span>${m.mine ? 'Kamu' : esc(m.from_name || '?')}${m.caption ? ' · ' + esc(m.caption) : ''}${m.mine ? `<b class="mdel" data-id="${m.id}">×</b>` : ''}</span></div>`).join('') + (mems.length > 4 ? `<div class="hphoto more"><span>+${mems.length - 4} lagi</span></div>` : '')
+    el.innerHTML = mems.length ? otdHtml + mems.filter(m => m !== otd).slice(0, otd ? 3 : 4).map(m => `<div class="hphoto"><img alt="foto chat" src="${m.img}"><span>${m.mine ? 'Kamu' : esc(m.from_name || '?')}${m.caption ? ' · ' + esc(m.caption) : ''}${m.mine ? `<b class="mdel" data-id="${m.id}">×</b>` : ''}</span></div>`).join('') + (mems.length > 4 ? `<div class="hphoto more"><span>+${mems.length - 4} lagi</span></div>` : '')
       : '<div class="hsub">belum ada kenangan — abadikan momen pertama 📷</div>';
     el.querySelectorAll('.mdel').forEach(x => x.onclick = async e => { e.stopPropagation(); await api('/memory/' + x.dataset.id, { method: 'DELETE' }); renderHome(v); });
     el.querySelectorAll('.hphoto img').forEach(img => { img.style.cursor = 'zoom-in'; img.onclick = () => photoViewer(img.src); });
