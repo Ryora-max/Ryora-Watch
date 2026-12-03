@@ -39,6 +39,23 @@ const io = new Server(http);
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: '3mb' }));
+// Security headers — app expose ke internet via funnel
+app.use((req, res, next) => {
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('X-Frame-Options', 'DENY');
+  res.set('Referrer-Policy', 'same-origin');
+  res.set('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(self)');
+  next();
+});
+// Rate limiter generik buat endpoint sensitif (brute-force / spam)
+const rlBuckets = new Map();
+const rateLimit = (key, max, windowMs) => (req, res, next) => {
+  const now = Date.now(), k = key + ':' + (req.ip || 'x'), b = rlBuckets.get(k);
+  if (b && now < b.reset && b.n >= max) return res.status(429).json({ error: 'terlalu banyak — coba lagi nanti' });
+  rlBuckets.set(k, { n: (b && now < b.reset ? b.n : 0) + 1, reset: b && now < b.reset ? b.reset : now + windowMs });
+  if (rlBuckets.size > 5000) rlBuckets.clear(); // anti memory leak
+  next();
+};
 // SW version = commit hash — dibaca ulang tiap 60s biar deploy baru ke-detect tanpa restart
 let depVer = 'x', depAt = 0;
 const deployVer = () => {
@@ -75,7 +92,7 @@ app.post('/api/pair/create', auth, (req, res) => {
   res.json({ code: store.createPair(req.user.id).code });
 });
 
-app.post('/api/pair/join', auth, (req, res) => {
+app.post('/api/pair/join', auth, rateLimit('pj',10,60000), (req, res) => {
   if (req.user.pair_id) {
     const p = store.pairOf(req.user.id);
     if (p?.status === 'sealed') return res.json({ sealed: true });
@@ -330,7 +347,7 @@ app.get('/api/msgs/search', auth, (req, res) => {
   if (q.length < 2) return res.json([]);
   res.json(store.searchCmsgs(req.user.pair_id, q).map(m => ({ ...m, mine: m.user_id === req.user.id })));
 });
-app.post('/api/msg', auth, (req, res) => {
+app.post('/api/msg', auth, rateLimit('msg',60,60000), (req, res) => {
   const kind = ['img', 'stk'].includes(req.body?.kind) ? req.body.kind : 'text';
   const text = String(req.body?.text || '').slice(0, kind === 'img' ? 1400000 : 500).trim();
   if (!req.user.pair_id || !text) return res.status(400).json({ error: 'invalid' });
@@ -769,7 +786,7 @@ app.get('/api/tts', auth, async (req, res) => {
 
 // --- Status text, countdown ketemu, kenangan ---
 // cadangan akun — login ulang pakai token (kode cadangan)
-app.post('/api/restore', (req, res) => {
+app.post('/api/restore', rateLimit('rs',10,3600000), (req, res) => {
   const u = store.userByToken(String(req.body?.code || '').trim());
   if (!u) return res.status(404).json({ error: 'kode salah' });
   res.json({ token: u.token, user: { id: u.id, name: u.name } });
