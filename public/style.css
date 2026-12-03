@@ -653,7 +653,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 @keyframes lovepulse { 50% { transform:scale(1.3) } }
 
 /* ---------- TOUR ---------- */
-.tour { position:fixed; inset:0; z-index:3000; background:rgba(3,12,26,.82); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+.tour { position:fixed; inset:0; z-index:3000; background:rgba(64,28,48,.8); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
   display:flex; align-items:center; justify-content:center; padding:26px; }
 .tourcard { background:var(--card); border:1px solid var(--line); border-radius:26px; padding:26px 24px; max-width:340px; width:100%;
   text-align:center; display:flex; flex-direction:column; gap:10px; animation:pop .25s ease; box-shadow:0 24px 80px var(--shadow); }
