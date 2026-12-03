@@ -1038,7 +1038,7 @@ input,textarea,select { font-family:'Quicksand',system-ui,sans-serif; font-weigh
 /* --- 2. PALET WARM: violet→pink romantic, bukan violet→biru dingin --- */
 :root {
   --accent:#7a3fc8; --accent2:#ff8fab;
-  --grad:linear-gradient(135deg,#c78bfa,#f472b6);
+  --grad:linear-gradient(135deg,#8b5cf6,#e0359b);
   --chip:linear-gradient(135deg,rgba(199,139,250,.18),rgba(244,114,182,.16));
   --shadow:rgba(150,80,160,.16);
   --bodybg:radial-gradient(1000px 480px at 50% -12%,#ffe3f1,transparent),linear-gradient(180deg,#fdf0f8 0%,#fff9fb 55%,#fdf2f8 100%);
@@ -1128,7 +1128,7 @@ nav button.unread::after,.dw-item.unread::after { animation:dotpulse 1.4s ease-i
 .cmsg { border-radius:20px; }
 .cmsg.mine { border-radius:20px 20px 6px 20px; }
 .cmsg.theirs { border-radius:20px 20px 20px 6px; }
-.cmsg.mine { background:linear-gradient(135deg,#c78bfa,#f472b6); box-shadow:0 4px 14px rgba(244,114,182,.3); }
+.cmsg.mine { background:linear-gradient(135deg,#8b5cf6,#e0359b); box-shadow:0 4px 14px rgba(244,114,182,.3); }
 .cmsg.theirs { box-shadow:0 3px 10px var(--shadow); }
 .cdate span { font-family:'Fredoka'; font-weight:500; letter-spacing:.4px; box-shadow:0 3px 10px var(--shadow); }
 
@@ -1150,7 +1150,7 @@ input:focus,textarea:focus { transform:scale(1.01); transition:transform .2s var
 
 /* --- 13. love slider thumb gede empuk --- */
 input[type=range] { -webkit-appearance:none; appearance:none; height:10px; border-radius:99px; padding:0; }
-input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:26px; height:26px; border-radius:50%; background:linear-gradient(135deg,#c78bfa,#f472b6); border:3px solid #fff; box-shadow:0 3px 10px rgba(244,114,182,.5); cursor:pointer; transition:transform .15s var(--spring); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:26px; height:26px; border-radius:50%; background:linear-gradient(135deg,#8b5cf6,#e0359b); border:3px solid #fff; box-shadow:0 3px 10px rgba(244,114,182,.5); cursor:pointer; transition:transform .15s var(--spring); }
 input[type=range]::-webkit-slider-thumb:active { transform:scale(1.25); }
 
 /* --- 14. splash & login makin playful --- */
@@ -1159,7 +1159,7 @@ input[type=range]::-webkit-slider-thumb:active { transform:scale(1.25); }
 
 /* --- 15. CHAT bubble gradient beneran (fix selector) --- */
 .cmsg .cbub { border-radius:20px 20px 20px 6px; }
-.cmsg.me .cbub { background:linear-gradient(135deg,#c78bfa,#f472b6); border-color:transparent; color:#fff; box-shadow:0 4px 14px rgba(244,114,182,.32); border-radius:20px 20px 6px 20px; }
+.cmsg.me .cbub { background:linear-gradient(135deg,#8b5cf6,#e0359b); border-color:transparent; color:#fff; box-shadow:0 4px 14px rgba(244,114,182,.32); border-radius:20px 20px 6px 20px; }
 .cmsg.me .cbub i { color:rgba(255,255,255,.72); }
 .cmsg.me .cbub .cmdel { color:rgba(255,255,255,.85); }
 .cmsg.me .cbub a { color:#fff; }
