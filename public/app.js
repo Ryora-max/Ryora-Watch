@@ -123,7 +123,7 @@ function pairScreen(inviteCode) {
   clearInterval(pairPoll); pairPoll = null;
   if (inviteCode) {
     // Mode menunggu — auto-masuk begitu pasangan pakai kodenya
-    app.innerHTML = `<div class="screen"><img class="logo lgimg lgart" src="/logo-badge.png" alt="LYNX LIFE"><h1>LYNX LIFE</h1><div class="byryo">by Ryora 💙</div>
+    app.innerHTML = `<div class="screen"><img class="logo lgimg lgart" src="/logo-badge.png" alt="LYNX LIFE"><h1>LYNX LIFE</h1><div class="byryo">by Ryora 🩷</div>
     <div class="card"><p class="muted">Kode undanganmu — kirim ke pasanganmu:</p>
       <div class="code" id="codeText">${inviteCode}</div>
       <button class="ghost" id="share">📤 Bagikan link undangan</button>
@@ -144,7 +144,7 @@ function pairScreen(inviteCode) {
     }, 3000);
     return;
   }
-  app.innerHTML = `<div class="screen"><img class="logo lgimg lgart" src="/logo-badge.png" alt="LYNX LIFE"><h1>LYNX LIFE</h1><div class="byryo">by Ryora 💙</div>
+  app.innerHTML = `<div class="screen"><img class="logo lgimg lgart" src="/logo-badge.png" alt="LYNX LIFE"><h1>LYNX LIFE</h1><div class="byryo">by Ryora 🩷</div>
   <p class="muted">Hubungkan dengan pasanganmu</p>
   <div class="card"><button id="create">✨ Buat kode undangan</button>
   <div class="muted">— atau punya kode? —</div>
@@ -264,7 +264,7 @@ async function mainUI() {
   <div id="view"></div>
   </div>
   <div id="drawer" style="display:none"><div class="dw-bg"></div><div class="dw-in">
-    <div class="dw-hd"><img class="dw-logo" src="/logo-badge.png" alt=""><div><b>LYNX LIFE</b><span>kamu &amp; ${esc(pname())} 💙</span></div></div>
+    <div class="dw-hd"><img class="dw-logo" src="/logo-badge.png" alt=""><div><b>LYNX LIFE</b><span>kamu &amp; ${esc(pname())} 🩷</span></div></div>
     <button class="dw-item on" data-t="home"><i>🏠</i>Home</button>
     <button class="dw-item" data-t="chat"><i>💬</i>Chat</button>
     <button class="dw-item" data-t="map"><i>📡</i>Live</button>
@@ -1096,13 +1096,13 @@ function _showTab(tab, skipFx) {
       if (!sumEl || !sumEl.isConnected) return;
       const s = d.daily || {}, sv = d.saving || {};
       savEl.innerHTML = `<div class="savbal" id="savBalN">Rp 0</div>
-        <div class="savsplit"><span>💙 kamu nabung <b>${rp(sv.me || 0)}</b></span><span>💗 dia nabung <b>${rp(sv.them || 0)}</b></span></div>`;
+        <div class="savsplit"><span>🩷 kamu nabung <b>${rp(sv.me || 0)}</b></span><span>💗 dia nabung <b>${rp(sv.them || 0)}</b></span></div>`;
       fxNum($('#savBalN'), sv.balance || 0, v => rp(Math.round(v)));
       const rpK = n => 'Rp ' + (n >= 1e6 ? (+(n / 1e6).toFixed(1)) + 'jt' : n >= 1e3 ? Math.round(n / 1e3) + 'rb' : Math.round(n));
       sumEl.innerHTML = `<div class="expchip in"><em class="ic sm">↑</em><div><b>${rpK(s.in || 0)}</b><i>masuk</i></div></div>
         <div class="expchip out"><em class="ic sm">↓</em><div><b>${rpK(s.out || 0)}</b><i>keluar</i></div></div>
         <div class="expchip bal"><em class="ic sm">💰</em><div><b>${rpK(s.balance || 0)}</b><i>sisa</i></div></div>`;
-      perEl.innerHTML = `<div class="persplit"><span>💙 kamu <b>↑${rp(s.meIn || 0)}</b> <b>↓${rp(s.meOut || 0)}</b></span><span>💗 ${esc(pname())} <b>↑${rp(s.themIn || 0)}</b> <b>↓${rp(s.themOut || 0)}</b></span></div>`;
+      perEl.innerHTML = `<div class="persplit"><span>🩷 kamu <b>↑${rp(s.meIn || 0)}</b> <b>↓${rp(s.meOut || 0)}</b></span><span>💗 ${esc(pname())} <b>↑${rp(s.themIn || 0)}</b> <b>↓${rp(s.themOut || 0)}</b></span></div>`;
       // target nabung → progress dari saldo tabungan bersama
       if (goalEl && d.goal?.amount) {
         const pct = Math.min(100, Math.round((sv.balance || 0) / d.goal.amount * 100));
@@ -1455,7 +1455,7 @@ function renderKita(v) {
       ${!deferredInstall && /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone ? '<button id="iosInstall" class="ghost">📲 Cara install di iPhone</button>' : ''}
       <button id="brk" class="ghost" style="border-color:var(--accent);color:var(--accent)">💔 Putus pair</button>
     </details>
-    <div class="appcredit">LYNX LIFE <b>by Ryora</b> 🐾<span>dibuat dengan 💙 buat kalian berdua</span></div>
+    <div class="appcredit">LYNX LIFE <b>by Ryora</b> 🐾<span>dibuat dengan 🩷 buat kalian berdua</span></div>
   </div>`;
   const q = (s) => v.querySelector(s);
   q('#petBtn').onclick = async () => {
@@ -2852,7 +2852,7 @@ async function wrappedModal(period) {
   el.innerHTML = `<div class="wcard">
     <div class="wlogo">🐾 LYNX LIFE</div>
     <div class="wmonth">${w.month}</div>
-    <div class="wnames">${esc(w.me)} 💙 ${esc(w.partner || '?')}</div>
+    <div class="wnames">${esc(w.me)} 🩷 ${esc(w.partner || '?')}</div>
     <div class="wgrid">
       <div><b>${w.miss}</b><span>💓 kangen</span></div>
       <div><b>${w.memories}</b><span>🖼️ kenangan</span></div>
@@ -2881,7 +2881,7 @@ async function wrappedModal(period) {
     x.fillStyle = '#fff'; x.font = '700 48px sans-serif';
     x.fillText(w.month, 270, 165);
     x.font = '400 25px sans-serif'; x.fillStyle = 'rgba(255,255,255,.85)';
-    x.fillText(`${w.me} 💙 ${w.partner || '?'}`, 270, 212);
+    x.fillText(`${w.me} 🩷 ${w.partner || '?'}`, 270, 212);
     const stats = [[w.miss, 'kangen'], [w.memories, 'kenangan'], [w.photos, 'foto'], [w.voices, 'suara'], [w.schedules, 'jadwal'], [w.answers, 'jawaban']];
     stats.forEach((s, i) => {
       const col = i % 3, row = Math.floor(i / 3), sx = 110 + col * 160, sy = 330 + row * 145;
@@ -2895,7 +2895,7 @@ async function wrappedModal(period) {
     x.fillStyle = 'rgba(255,255,255,.65)'; x.font = '400 21px sans-serif';
     x.fillText(`hari ke-${w.days} bareng · ${w.miss_me}x ${w.me} kangen · ${w.miss_them}x ${w.partner || '?'} kangen`, 270, 830);
     x.fillStyle = 'rgba(92,200,255,.5)'; x.font = '400 16px sans-serif';
-    x.fillText('dibuat dengan 💙 di LYNX LIFE', 270, 890);
+    x.fillText('dibuat dengan 🩷 di LYNX LIFE', 270, 890);
     const a = document.createElement('a');
     a.download = `ryora-${w.month.replace(/\s/g, '-').toLowerCase()}.png`;
     a.href = c.toDataURL('image/png'); a.click();
