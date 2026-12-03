@@ -41,7 +41,7 @@
 }
 html,body { height:100%; }
 body { background:var(--bodybg); background-attachment:fixed; transition:background .3s,color .3s; }
-body { color:var(--text); font-family:'Plus Jakarta Sans',system-ui,sans-serif; overflow:hidden; }
+body { color:var(--text); font-family:'Quicksand',system-ui,sans-serif; overflow:hidden; }
 #app { height:var(--vh, 100dvh); display:flex; flex-direction:column; }
 .hidden { display:none !important; }
 [hidden] { display:none !important; }
@@ -695,7 +695,7 @@ input, select, textarea { font-size:16px; }
 textarea#capIn { width:100%; resize:none; font-family:inherit; }
 
 /* ===== PASTEL SYSTEM — Sumone x iOS ===== */
-h1,h2,h3,.screen h1,.pname,.pbt,.missttl,.nobx b,.savbal,.mascot-hi,.gstage-t { font-family:'Fredoka','Plus Jakarta Sans',sans-serif; font-weight:600; }
+h1,h2,h3,.screen h1,.pname,.pbt,.missttl,.nobx b,.savbal,.mascot-hi,.gstage-t { font-family:'Fredoka','Quicksand',sans-serif; font-weight:600; }
 input,textarea,select { background:var(--soft); border:1px solid var(--line); }
 .code { background:var(--soft); color:var(--accent); border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent); }
 .card,.hcard,.playbox,.item,.hchip,.statcell,.expchip,.randbtn,.league,.settings,.geocard,.locpanel,.chatmodal .card { box-shadow:0 10px 30px var(--shadow); }
@@ -796,7 +796,7 @@ button.mini.ghost { background:var(--soft); }
 .cpback { font-size:20px; padding:4px 10px; border-radius:12px; color:var(--muted); }
 .cpback:active { transform:scale(.9); }
 .cpinfo { flex:1; min-width:0; }
-.cpinfo b { font-family:'Fredoka','Plus Jakarta Sans',sans-serif; font-size:16px; font-weight:600; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cpinfo b { font-family:'Fredoka','Quicksand',sans-serif; font-size:16px; font-weight:600; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .cpinfo span { font-size:11px; color:var(--muted); }
 .chatpg .cmlist { flex:1; padding:16px 14px; min-height:0; }
 .cpempty { margin:auto; text-align:center; color:var(--muted); font-size:14px; line-height:1.6; }
@@ -838,7 +838,7 @@ button.mini.ghost { background:var(--soft); }
 .dw-in { position:absolute; left:0; top:0; bottom:0; width:min(78vw,300px); background:var(--card); border-right:1px solid var(--line); box-shadow:24px 0 60px var(--shadow); padding:20px 14px calc(14px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:6px; overflow-y:auto; }
 .dw-in > * { flex-shrink:0; }
 .dw-hd { display:flex; gap:10px; align-items:center; padding:4px 6px 14px; border-bottom:1px solid var(--line); margin-bottom:8px; }
-.dw-hd b { font-family:'Fredoka','Plus Jakarta Sans',sans-serif; font-size:15px; display:block; letter-spacing:.5px; }
+.dw-hd b { font-family:'Fredoka','Quicksand',sans-serif; font-size:15px; display:block; letter-spacing:.5px; }
 .dw-hd span { font-size:11px; color:var(--muted); }
 .dw-item { display:flex; align-items:center; gap:12px; padding:12px; border-radius:14px; background:transparent; color:var(--text); font-weight:700; font-size:14.5px; box-shadow:none; text-align:left; }
 .dw-item i { font-style:normal; font-size:18px; width:34px; height:34px; display:flex; align-items:center; justify-content:center; background:var(--tint); border-radius:11px; flex-shrink:0; }
@@ -878,7 +878,7 @@ header .who { flex:1; min-width:0; }
 .notifpanel { position:fixed; top:calc(56px + env(safe-area-inset-top)); right:10px; width:min(340px, calc(100vw - 20px)); max-height:70vh; background:var(--card); border:1px solid var(--line); border-radius:20px; box-shadow:0 20px 60px var(--shadow); z-index:2500; display:flex; flex-direction:column; overflow:hidden; animation:npop .25s cubic-bezier(.2,.9,.3,1.2); }
 @keyframes npop { from { transform:translateY(-8px) scale(.96); opacity:0; } }
 .nphd { display:flex; justify-content:space-between; align-items:center; padding:13px 16px 10px; border-bottom:1px solid var(--line); }
-.nphd b { font-family:'Fredoka','Plus Jakarta Sans',sans-serif; font-size:15px; }
+.nphd b { font-family:'Fredoka','Quicksand',sans-serif; font-size:15px; }
 .nphd span { font-size:10.5px; color:var(--muted); }
 .nplist { overflow-y:auto; }
 .npitem { display:flex; gap:11px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); }
@@ -1028,7 +1028,7 @@ header .who { flex:1; min-width:0; }
    ================================================================ */
 
 /* --- 1. TYPOGRAPHY: Quicksand body (rounded friendly), Fredoka display --- */
-body { font-family:'Quicksand','Plus Jakarta Sans',system-ui,sans-serif; font-weight:500; }
+body { font-family:'Quicksand','Quicksand',system-ui,sans-serif; font-weight:500; }
 h1,h2,h3,b,strong,.pname,.hlabel,.dayh,.sp-name,button,.code,.itemtime b,
 .savbal,.dnumtg,.expamt,.qq,.tourcard b,.statnum,.lovenum {
   font-family:'Fredoka','Quicksand',system-ui,sans-serif;
