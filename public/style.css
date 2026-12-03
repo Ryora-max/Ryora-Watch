@@ -1494,3 +1494,11 @@ input[type=number] { font-variant-numeric:tabular-nums; font-weight:700; }
 /* --- 34. FIX body font — Plus Jakarta tidak pernah di-load, fallback system! --- */
 body, button, input, textarea, select { font-family:'Quicksand',system-ui,sans-serif; }
 button, input, textarea { font-weight:600; }
+
+/* --- 35. MOOD selector playful --- */
+.mood { border-radius:13px !important; transition:transform .22s var(--springbig) !important; padding:7px !important; }
+.mood:active { transform:scale(.8) rotate(-8deg); }
+.mood.on { background:color-mix(in srgb,var(--acc) 18%,var(--card)) !important;
+  box-shadow:0 0 0 2px var(--acc), 0 4px 12px color-mix(in srgb,var(--acc) 30%,transparent) !important;
+  transform:scale(1.15); animation:moodpop .4s var(--springbig); }
+@keyframes moodpop { 0% { transform:scale(.7) rotate(-12deg) } 60% { transform:scale(1.25) rotate(4deg) } 100% { transform:scale(1.15) rotate(0) } }
