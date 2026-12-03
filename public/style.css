@@ -1482,3 +1482,15 @@ input[type=number] { font-variant-numeric:tabular-nums; font-weight:700; }
   box-shadow:0 4px 12px rgba(0,0,0,.18) !important; transform:rotate(-.8deg); transition:transform .22s var(--springbig); }
 .cmsg.me .cimg { transform:rotate(.8deg); }
 .cimg:active { transform:scale(.96) rotate(0) !important; }
+
+/* --- 33. DRAWER playful --- */
+.dw-in { border-radius:0 26px 26px 0 !important; border-right:2px solid color-mix(in srgb,var(--acc) 20%,transparent) !important; }
+.dw-item { border-radius:14px !important; transition:transform .2s var(--springbig), background .2s !important; font-weight:700; }
+.dw-item:active { transform:scale(.95) translateX(4px); }
+.dw-item.on { background:color-mix(in srgb,var(--acc) 13%,transparent) !important; box-shadow:inset 3px 0 0 var(--acc); }
+.dw-logo { border-radius:50%; box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 35%,transparent); animation:khfloating 4s ease-in-out infinite; }
+.dw-hd b { font-family:'Fredoka',sans-serif; }
+
+/* --- 34. FIX body font — Plus Jakarta tidak pernah di-load, fallback system! --- */
+body, button, input, textarea, select { font-family:'Quicksand',system-ui,sans-serif; }
+button, input, textarea { font-weight:600; }
