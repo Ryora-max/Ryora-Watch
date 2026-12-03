@@ -1,0 +1,50 @@
+# LYNX LIFE by Ryora — Agent Context
+
+## App
+Couple-only PWA untuk Rio & Ara. Express + Socket.IO + SQLite lokal (`data/couple.db` via npm `libsql` — JANGAN better-sqlite3/@libsql/client). Server entry `server/boot.js` (port probe dulu, anti double-instance). Deploy: push ke `main` di github.com/Ryora-max/Ryora-Watch → `deploy/watch.cjs` poll 60s → restart. Live: https://ryora.lyrebird-butterfly.ts.net (Tailscale Funnel). SW cache `ryora-<commit>`. Auth header `x-token` (tabel `users`).
+
+## DB facts
+- `chat_msgs` = chat AI bestie; `couple_msgs` = chat pasangan. JANGAN tertukar.
+- Arsitektur: SQLite lokal primary + mirror backup ke Turso tiap 5 menit (write-only). Embedded replica DIMATIKAN permanen (WalConflict bricking).
+- Gender user sengaja NULL → one-time prompt "kamu yang mana?" → aktivasi mascot gendered.
+
+## Verifikasi visual — playwright-cli (JANGAN puppeteer, flaky!)
+```
+playwright-cli open --browser chromium --mobile "http://localhost:3000"
+playwright-cli snapshot   # cari ref e8/e9 dll
+playwright-cli fill e8 "Rio"; playwright-cli click e9
+playwright-cli screenshot --filename="C:\Invest\test\x.png"
+playwright-cli close
+```
+Chrome sistem tidak ada — WAJIB `--browser chromium`. Nav pakai `data-t` bukan `data-tab`. Test script lama di `test/*.cjs` (puppeteer, unreliable). Chrome headless zombie: bersihkan berkala.
+
+## Desain state (17 commit rombak per 2025)
+Palet pink hangat, Fredoka display + Quicksand body (SUDAH fix: body sempat reference Plus Jakarta yg tak ter-load). Spring easing `--spring`/`--springbig`. CSS strategy: override additive di akhir `public/style.css` (cek duplikat!). Landmark `public/app.js`: `renderChatTab` (input+sticker), `cmsgRow` (.cmsg.me .cbub), `renderKita` (.kitahero/.khday), `ding()` motif suara, `partner:status` hearts, `care:receive` hearts.
+Stiker: 8 pose (4 mascot gendered `/m-(cewe|cowo)-(wave|love|phone|cal).png` + 4 `/couple-*.png`), whitelist server `/api/msg` kind=stk, mirror double-tap, panel di ATAS input.
+
+## Skill repos terinstall di ~/.agents/skills/ (Des 2025)
+impeccable, ui-ux-pro-max, unslop, humanizer, ponytail, frontend-design, web-design-guidelines, scroll-craft, security-audit, archify, design-taste + playwright-cli (npm global, chromium installed).
+
+## RENCANA ROMBAK TOTAL (user minta pakai semua repo) — eksekusi berurutan:
+1. impeccable critique SEMUA tab — manual playbook (JANGAN binary .exe — user pilih jalur aman). Baca ~/.agents/skills/impeccable/reference/critique.md + craft-floor.md sebelum edit UI. Ranking P0-P3.
+2. web-design-guidelines — audit a11y: focus-visible, aria-label icon-buttons, semantic HTML, form labels.
+3. unslop — deteksi AI-slop per screenshot tab.
+4. ui-ux-pro-max — validasi palet/font pairing.
+5. humanizer — rewrite copy AI bestie (server/ai.js) biar natural.
+6. frontend-design + design-taste — validasi estetika + finish-gate.
+7. security-audit — full pass (app exposed internet via funnel!). Baca SKILL.md-nya, mode focused review.
+8. ponytail — disiplin saat refactor.
+9. archify — diagram arsitektur app sbg dokumentasi.
+10. scroll-craft — OPSIONAL: landing page sinematik LYNX LIFE (terpisah dari app).
+11. daftar-api-lokal-indonesia (farizdotid) — referensi API: cuaca/sholat utk tab Map.
+12. graphify (safi-shamsi) — pending: butuh Python+uv, tanya user.
+
+## 6 repo BELUM ketemu — user harus paste link:
+dsh free model, Hallmark, openmausbot, modern web guidance, design.md, 9 routerz
+
+## Infra warnings
+- `ryora.vbs` startup jahat SUDAH di-disable (double server tanpa boot probe). Jangan re-enable.
+- Watcher hardened + `deploy/loop.bat` watchdog. Kalau app mati: jalankan `start-ryora.bat`.
+- Transient 502 saat deploy restart itu normal (~5-10 detik).
+- Jangan pernah jalankan 2 node server bersamaan — DB corruption risk.
+- Bersihkan pesan test dari couple_msgs setelah testing!
