@@ -1788,7 +1788,7 @@ function renderHomeBody(v, d) {
     </div>
     <div class="hcard">
       <div class="hlabel"><em class="ic">💬</em> Chat kalian</div>
-      <div class="chatprev" id="chatPrev"><div class="hsub">belum ada chat — mulai ngobrol 💬</div></div>
+      <div class="chatprev" id="chatPrev"><div class="hsub">belum ada chat — mulai ngobrol 💬<br><span style="font-size:11px;color:var(--rose)">✦ panggil bestie di sini: awali pesan dengan /ai</span></div></div>
       <button id="chatAll" class="mini" style="width:100%;margin-top:6px">💬 Buka chat</button>
     </div>
     <div class="hcard">
@@ -1952,7 +1952,7 @@ const renderChatPrev = () => {
   el.innerHTML = chatCache.slice(-3).map(m => {
     const mine = m.mine ?? (m.uid === me?.user?.id);
     return `<div class="cpmsg ${mine ? 'me' : ''}"><b>${mine ? 'Kamu' : m.uid === 'ai' ? '✦ ' + esc(m.from || 'Bestie') : esc(m.from_name || pname())}</b>${m.kind === 'img' ? '<i>📷 foto</i>' : m.kind === 'stk' ? '<i>😽 stiker</i>' : esc(m.text)}</div>`;
-  }).join('') || '<div class="hsub">belum ada chat — mulai ngobrol 💬</div>';
+  }).join('') || '<div class="hsub">belum ada chat — mulai ngobrol 💬<br><span style="font-size:11px;color:var(--rose)">✦ panggil bestie di sini: awali pesan dengan /ai</span></div>';
   el.onclick = e => { if (e.target.classList.contains('cimg')) { e.stopPropagation(); photoViewer(e.target.src); } else goTab('chat'); };
 };
 const cmsgRow = (m) => {
@@ -2009,7 +2009,7 @@ function renderChatTab(v) {
     <div class="cphd">${avHtml(me.partner)}<div class="cpinfo"><b>${esc(pname())}</b><span id="cpStat">${partnerOnline ? '🟢 online' : partnerSeen ? '⚪ aktif ' + agoText(partnerSeen) : '⚪ offline'}</span></div>
       <div class="cphd-btns"><button id="cmSrch" class="cpbtn" title="Cari pesan">🔍</button><button id="cmBak" class="cpbtn" title="Backup chat">⬇️</button></div></div>
     <div id="csbar" class="csbar" style="display:none"><input id="csIn" placeholder="🔍 cari pesan…" maxlength="60" autocomplete="off"><div id="csres" class="csres"></div></div>
-    <div id="cmlist" class="cmlist">${withDates(chatCache) || `<div class="cpempty"><img class="emptyasc" src="/couple-phone.png" alt="">belum ada chat<br><i>sapa ${esc(pname())} duluan 👋</i></div>`}</div>
+    <div id="cmlist" class="cmlist">${withDates(chatCache) || `<div class="cpempty"><img class="emptyasc" src="/couple-phone.png" alt="">belum ada chat<br><i>sapa ${esc(pname())} duluan 👋</i><br><em style="font-size:11px;color:var(--rose);font-style:normal">✦ bestie bisa nimbrung di sini — awali pesan dengan /ai</em></div>`}</div>
     <div class="stkpanel" id="stkPanel" style="display:none">${me.user.gender ? ['wave','love','phone','cal'].map(p => `<img class="stkpick" src="${mascotFor(me.user, p)}" data-p="${p}">`).join('') + '<span class="stkdiv"></span>' : ''}${['love','wave','phone','cal'].map(p => `<img class="stkpick couple" src="/couple-${p}.png" data-p="${p}">`).join('')}</div>
     <div class="cpin"><button id="cmStk" class="cpbtn" title="Kirim stiker">😽</button><button id="cmImg" class="cpbtn" title="Kirim foto">📷</button><input id="cmIn" placeholder="Ketik pesan…" maxlength="500" autocomplete="off"><button id="cmSend" class="cpsend">➤</button><input type="file" id="cmFile" accept="image/*" capture="environment" hidden></div>
   </div>`;
