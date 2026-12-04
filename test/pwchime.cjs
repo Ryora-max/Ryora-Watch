@@ -9,7 +9,7 @@ const Database = require('libsql');
   const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
   await pg.addInitScript(t => { localStorage.setItem('cw_token',t); localStorage.setItem('cw_toured','1'); localStorage.setItem('cw_gskip','1'); localStorage.setItem('cw_setup_done','1'); }, tk);
   await pg.goto('http://127.0.0.1:3000', { waitUntil: 'domcontentloaded', timeout: 25000 });
-  await pg.waitForTimeout(5200);
+  await pg.waitForFunction(() => typeof show === 'function', { timeout: 20000 });
   await pg.evaluate(() => show('chat')); await pg.waitForTimeout(2500);
   await pg.waitForSelector('#cmIn', { timeout: 10000 });
   await pg.fill('#cmIn', 'hei sayang, udah makan?');
