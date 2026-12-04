@@ -1644,8 +1644,11 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
-    online.delete(u.id);
     touching.delete(u.id);
+    // race reconnect: socket BARU udah connect duluan sebelum socket LAMA selesai disconnect —
+    // jangan hapus presence milik koneksi yang masih hidup (dulu: user keliatan offline padahal online)
+    if (online.get(u.id) !== socket.id) return;
+    online.delete(u.id);
     store.setLastSeen(u.id);
     if (u.pair_id) socket.to(u.pair_id).emit('partner:status', { online: false, lastSeen: Date.now() });
   });
