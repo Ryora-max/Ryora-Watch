@@ -141,6 +141,22 @@ try { db.exec('ALTER TABLE schedules ADD COLUMN repeat TEXT'); } catch {}
 try { db.exec('ALTER TABLE users ADD COLUMN gender TEXT'); } catch {}
 try { db.exec('ALTER TABLE pins ADD COLUMN img TEXT'); } catch {}
 try { db.exec('ALTER TABLE couple_msgs ADD COLUMN kind TEXT DEFAULT "text"'); } catch {}
+
+// index — sebelumnya NOL: tiap query full scan. token di-scan per API call,
+// couple_msgs/chat_msgs tumbuh tiap hari selamanya. CREATE INDEX IF NOT EXISTS = idempotent.
+db.exec(`
+CREATE INDEX IF NOT EXISTS idx_users_pair ON users(pair_id);
+CREATE INDEX IF NOT EXISTS idx_cmsgs_pair ON couple_msgs(pair_id, ts);
+CREATE INDEX IF NOT EXISTS idx_chat_user ON chat_msgs(user_id, ts);
+CREATE INDEX IF NOT EXISTS idx_miss_pair ON miss_events(pair_id, ts);
+CREATE INDEX IF NOT EXISTS idx_locpings_user ON loc_pings(user_id, ts);
+CREATE INDEX IF NOT EXISTS idx_expenses_pair ON expenses(pair_id, ts);
+CREATE INDEX IF NOT EXISTS idx_letters_pair ON letters(pair_id, ts);
+CREATE INDEX IF NOT EXISTS idx_voices_pair ON voices(pair_id, ts);
+CREATE INDEX IF NOT EXISTS idx_notes_pair ON notes(pair_id, ts);
+CREATE INDEX IF NOT EXISTS idx_memories_pair ON memories(pair_id, ts);
+CREATE INDEX IF NOT EXISTS idx_capsules_pair ON capsules(pair_id, unlock_ts);
+`);
 try { db.exec('ALTER TABLE expenses ADD COLUMN pot TEXT DEFAULT "daily"'); } catch {}
 db.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)');
 
