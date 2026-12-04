@@ -42,6 +42,11 @@ impeccable, ui-ux-pro-max, unslop, humanizer, ponytail, frontend-design, web-des
 ## 6 repo BELUM ketemu — user harus paste link:
 dsh free model, Hallmark, openmausbot, modern web guidance, design.md, 9 routerz
 
+## Pelajaran insiden cleanup (Des 2026)
+- Pair AKTIF Rio/Ara = 88fb6de7 (akun dibuat 30 Nov). Pernah hampir terhapus dalam cleanup karena nol couple_msgs — padahal last_seen 1.8 jam! ATURAN: nol aktivitas BUKAN bukti junk kalau last_seen user-nya baru. Cek last_seen SEBELUM hapus apapun.
+- Snapshot pre-cleanup: data/couple.db.pre-cleanup-* (jangan dihapus sebelum yakin seminggu).
+- Mirror Turso tidak pernah propagate DELETE — prune manual kalau cleanup lokal.
+
 ## Infra warnings
 - `ryora.vbs` startup jahat SUDAH di-disable (double server tanpa boot probe). Jangan re-enable.
 - Watcher hardened + `deploy/loop.bat` watchdog. Kalau app mati: jalankan `start-ryora.bat`.
