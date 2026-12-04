@@ -1,5 +1,6 @@
 import Database from 'libsql';
 import { randomBytes, randomInt } from 'node:crypto';
+import { fork } from 'node:child_process';
 import { mkdirSync, existsSync, writeFileSync } from 'node:fs';
 
 mkdirSync('data', { recursive: true });
@@ -162,39 +163,20 @@ db.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)');
 
 // BACKUP MIRROR — push semua tabel lokal ke Turso tiap 5 menit.
 // INSERT OR REPLACE per-chunk (multi-row, ~100 baris/stmt) + yield biar loop nggak ke-block lama.
-// Backup ini write-only: tidak pernah dibaca sebagai primary → mustahil konflik.
+// Backup mirror jalan di CHILD PROCESS terpisah (server/backup.cjs) —
+// libsql sync call ke Turso remote = ~400ms freeze per roundtrip. Di proses utama
+// itu membekukan semua request+socket 10-15 detik tiap 5 menit (terukur 7.5s untuk 926 baris).
 if (useTurso) {
-  const rem = new Database(process.env.TURSO_URL, { authToken: process.env.TURSO_TOKEN || '' });
   let running = false;
-  const backup = async () => {
+  const backup = () => {
     if (running) return;
     running = true;
-    const t0 = Date.now();
-    let pushed = 0;
-    try {
-      const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all().map(t => t.name);
-      // pastikan schema ada di remote
-      const schema = db.prepare("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%'").all();
-      for (const s of schema) { try { rem.exec(s.sql); } catch {} }
-      for (const t of tables) {
-        try {
-          const rows = db.prepare(`SELECT * FROM "${t}"`).all();
-          if (!rows.length) continue;
-          const cols = Object.keys(rows[0]);
-          const colList = cols.map(c => `"${c}"`).join(',');
-          for (let i = 0; i < rows.length; i += 80) {
-            const chunk = rows.slice(i, i + 80);
-            const ph = chunk.map(() => `(${cols.map(() => '?').join(',')})`).join(',');
-            const args = chunk.flatMap(r => cols.map(c => r[c]));
-            rem.prepare(`INSERT OR REPLACE INTO "${t}" (${colList}) VALUES ${ph}`).run(...args);
-            pushed += chunk.length;
-            await new Promise(r => setImmediate(r)); // napas — request lain tetap dilayani
-          }
-        } catch (e) { console.log(`[backup] tabel ${t}:`, e.message); }
-      }
-      console.log(`[backup] mirror OK — ${pushed} baris, ${Date.now() - t0}ms`);
-    } catch (e) { console.log('[backup] gagal:', e.message); }
-    finally { running = false; }
+    const child = fork('server/backup.cjs', [], {
+      env: { ...process.env },
+      stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
+    });
+    child.on('exit', () => { running = false; });
+    child.on('error', () => { running = false; });
   };
   setTimeout(backup, 45000); // boot dulu, backup nyusul
   setInterval(backup, 5 * 60 * 1000);
