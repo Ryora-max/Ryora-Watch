@@ -21,7 +21,8 @@
     "@capacitor/cli": "^8.6.2",
     "@capacitor/core": "^8.6.2",
     "playwright": "^1.65.2",
-    "puppeteer": "^25.18.1"
+    "puppeteer": "^25.18.1",
+    "socket.io-client": "^4.8.4"
   },
   "engines": {
     "node": ">=22"
