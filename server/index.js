@@ -393,13 +393,24 @@ app.post('/api/msg', auth, rateLimit('msg',60,60000), (req, res) => {
           };
           // kasih tahu berdua: bestie lagi ngetik
           io.to(req.user.pair_id).emit('ai:typing', { who: req.user.ai_name || 'AI' });
-          const { aiChat } = await import('./ai.js');
-          const r = await aiChat(req.user, partner, ctx.schedules, ctx, '[mode group — ' + (partner?.name || 'pasangan') + ' juga baca chat ini] ' + clean);
-          if (r?.reply) {
-            const aid = store.addCMsg(req.user.pair_id, 'ai', r.reply, 'ai');
-            io.to(req.user.pair_id).emit('msg:new', { id: aid, from: req.user.ai_name || 'Bestie', text: r.reply, kind: 'ai', uid: 'ai', ts: Date.now() });
+          const { aiChat, geminiStream: gs } = await import('./ai.js');
+          const gmsg = '[mode group — ' + (partner?.name || 'pasangan') + ' juga baca chat ini] ' + clean;
+          let acc = '', ok = false;
+          try {
+            for await (const chunk of gs(ctx, gmsg)) {
+              acc += chunk; ok = true;
+              io.to(req.user.pair_id).emit('ai:gchunk', { text: acc });
+            }
+          } catch {}
+          if (!ok) {
+            const r = await aiChat(req.user, partner, ctx.schedules, ctx, gmsg);
+            acc = r?.reply || '';
+          }
+          if (acc) {
+            const aid = store.addCMsg(req.user.pair_id, 'ai', acc, 'ai');
+            io.to(req.user.pair_id).emit('msg:new', { id: aid, from: req.user.ai_name || 'Bestie', text: acc, kind: 'ai', uid: 'ai', ts: Date.now() });
             store.addChatMsg(req.user.id, 'user', clean);
-            store.addChatMsg(req.user.id, 'model', r.reply);
+            store.addChatMsg(req.user.id, 'model', acc);
           }
         } catch {}
       })();
@@ -1074,12 +1085,33 @@ app.post('/api/ai/chat', auth, async (req, res) => {
     store.addChatMsg(req.user.id, 'model', r.reply);
     return res.json(r);
   }
-  const r = await aiChat(req.user, partner, ctx.schedules, ctx, msg);
-  if (msg.trim() && r.reply) {
+  // streaming live — teks muncul kata per kata di client lewat socket
+  const { dataReply, geminiStream } = await import('./ai.js');
+  const local = await dataReply(ctx, msg);
+  if (local) {
     store.addChatMsg(req.user.id, 'user', msg);
-    store.addChatMsg(req.user.id, 'model', r.reply);
+    store.addChatMsg(req.user.id, 'model', local);
+    return res.json({ reply: local, source: 'local' });
   }
-  res.json(r);
+  res.json({ stream: true });
+  (async () => {
+    let acc = '', ok = false;
+    try {
+      for await (const chunk of geminiStream(ctx, msg)) {
+        acc += chunk; ok = true;
+        io.to('u' + req.user.id).emit('ai:chunk', { text: acc });
+      }
+    } catch {}
+    if (!ok) { // stream gagal — fallback jalur lama
+      const r = await aiChat(req.user, partner, ctx.schedules, ctx, msg);
+      acc = r.reply || '…';
+    }
+    io.to('u' + req.user.id).emit('ai:done', { text: acc });
+    if (msg.trim() && acc) {
+      store.addChatMsg(req.user.id, 'user', msg);
+      store.addChatMsg(req.user.id, 'model', acc);
+    }
+  })();
 });
 
 app.get('/api/ai/history', auth, (req, res) => {
@@ -1182,6 +1214,7 @@ const tttState = (g) => ({ board: g.board, turn: g.turn, x: g.x, o: g.o, winner:
 io.on('connection', (socket) => {
   const u = socket.user;
   online.set(u.id, socket.id);
+  socket.join('u' + u.id);
   if (u.pair_id) {
     socket.join(u.pair_id);
     socket.to(u.pair_id).emit('partner:status', { online: true });

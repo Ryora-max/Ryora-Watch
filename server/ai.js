@@ -42,7 +42,7 @@ export async function weatherFor(lat, lng) {
 }
 
 // ========== DATA FAKTUAL — jawaban instan dari DB/GPS ==========
-async function dataReply(ctx, msg) {
+export async function dataReply(ctx, msg) {
   const { user, partner, schedules, loc, myLoc, pairCreatedAt, missSent, missRecv } = ctx;
   const p = partner?.name || 'dia';
   const days = pairCreatedAt ? Math.floor((Date.now() - pairCreatedAt) / 86400000) + 1 : 0;
@@ -111,6 +111,46 @@ async function geminiCall(key, ctx, contents, model) {
   const data = await res.json();
   return data.candidates?.[0]?.content?.parts?.map(p => p.text).join('').trim() || null;
 }
+// streaming versi live — yield potongan teks begitu datang dari Gemini SSE
+export async function* geminiStream(ctx, msg) {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return;
+  const contents = [
+    ...(ctx.history || []).map(h => ({ role: h.role === 'model' ? 'model' : 'user', parts: [{ text: h.text }] })),
+    { role: 'user', parts: [{ text: msg }] },
+  ];
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':streamGenerateContent?alt=sse&key=' + key, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt(ctx) }] },
+      contents,
+      generationConfig: { maxOutputTokens: 800, temperature: 1.0 },
+    }),
+    signal: AbortSignal.timeout(25000),
+  });
+  if (!res.ok || !res.body) return;
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const lines = buf.split('\n');
+    buf = lines.pop();
+    for (const line of lines) {
+      if (!line.startsWith('data:')) continue;
+      const payload = line.slice(5).trim();
+      if (!payload || payload === '[DONE]') continue;
+      try {
+        const j = JSON.parse(payload);
+        const t = j.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
+        if (t) yield t;
+      } catch {}
+    }
+  }
+}
+
 async function gemini(ctx, msg) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
@@ -130,7 +170,7 @@ async function gemini(ctx, msg) {
 // ========== FALLBACK LOKAL — kalau Gemini mati/lambat ==========
 const NEG = /sedih|capek|cape|bosen|bosan|bete|bt\b|marah|kesel|nangis|kecewa|takut|cemas|khawatir|pusing|sakit|stress|stres|galau|down|mewek|hancur|patah/;
 const POS = /senang|bahagia|seru|asyik|keren|mantap|alhamdulillah|akhirnya|yeay|hepi|happy|lega|semangat/;
-function fallback(ctx, msg) {
+export function fallback(ctx, msg) {
   const { user, partner } = ctx, low = msg.toLowerCase().trim();
   const p = partner?.name || 'dia';
   const h = new Date().getHours(), salam = h < 11 ? 'pagi' : h < 15 ? 'siang' : h < 19 ? 'sore' : 'malam';

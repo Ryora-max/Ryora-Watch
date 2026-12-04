@@ -609,6 +609,25 @@ function connectSocket() {
     clearTimeout(typingT);
     typingT = setTimeout(() => { cs.classList.remove('typing'); cs.textContent = partnerOnline ? '🟢 online' : '⚪ aktif ' + agoText(partnerSeen); }, 4500);
   });
+  socket.on('ai:chunk', (d) => {
+    const i = chatMsgs.findIndex(m => m.typing);
+    if (i >= 0) { chatMsgs[i].text = d.text; renderMsgs(); }
+  });
+  socket.on('ai:done', (d) => {
+    const i = chatMsgs.findIndex(m => m.typing);
+    if (i >= 0) chatMsgs.splice(i, 1, { role: 'ai', text: d.text, ts: Date.now() });
+    else chatMsgs.push({ role: 'ai', text: d.text, ts: Date.now() });
+    renderMsgs();
+    if (me.user?.ai_enabled) speak(d.text, () => {
+      if (voiceMode && currentTab === 'ai') {
+        try { aiRec?.start(); $('#micBtn')?.classList.add('rec'); } catch {}
+      }
+    });
+  });
+  socket.on('ai:gchunk', (d) => {
+    const bub = document.querySelector('.aitpx .aibub');
+    if (bub) bub.innerHTML = esc(d.text) + '<span class="ai-cursor">▍</span>';
+  });
   socket.on('ai:typing', (d) => {
     const list = $('#cmlist'); if (!list) return;
     if (!list.querySelector('.aitpx')) {
@@ -2570,7 +2589,7 @@ const msgRow = (m) => `
   <div class="mrow ${m.role}">
     ${m.role === 'ai' ? '<div class="mavatar">✦</div>' : ''}
     <div class="mgroup">
-      <div class="msg ${m.role}">${m.typing ? '<span class="dots"><i></i><i></i><i></i></span>' : esc(m.text)}</div>
+      <div class="msg ${m.role}">${m.typing ? (m.text ? esc(m.text) + '<span class="ai-cursor">▍</span>' : '<span class="dots"><i></i><i></i><i></i></span>') : esc(m.text)}</div>
       <div class="mtime">${m.typing ? esc(aiName()) + ' mengetik…' : msgTime(m.ts)}</div>
     </div>
   </div>`;
@@ -2586,7 +2605,11 @@ async function sendChat() {
   chatMsgs.push({ role: 'me', text, ts: Date.now() }, { role: 'ai', text: '', ts: Date.now(), typing: true });
   renderMsgs();
   let reply;
-  try { const d = await api('/ai/chat', { method: 'POST', body: { message: text } }); reply = d.reply || '…'; }
+  try {
+    const d = await api('/ai/chat', { method: 'POST', body: { message: text } });
+    if (d.stream) return; // mode live — socket ai:chunk/ai:done yang lanjutin
+    reply = d.reply || '…';
+  }
   catch { reply = 'Hmm, aku lagi susah dihubungin nih 😅 coba lagi ya.'; }
   const i = chatMsgs.findIndex(m => m.typing);
   if (i >= 0) chatMsgs.splice(i, 1, { role: 'ai', text: reply, ts: Date.now() });

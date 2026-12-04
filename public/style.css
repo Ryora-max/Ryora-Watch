@@ -1804,3 +1804,6 @@ hr, .hlabel { border-color:var(--stitch) !important; }
 .cmsg.aimsg .dots { display:inline-flex; gap:4px; padding:4px 2px; }
 .cmsg.aimsg .dots i { width:6px; height:6px; border-radius:50%; background:var(--rose); animation:wdot 1.2s ease-in-out infinite; }
 .cmsg.aimsg .dots i:nth-child(2) { animation-delay:.15s } .cmsg.aimsg .dots i:nth-child(3) { animation-delay:.3s }
+
+.ai-cursor { display:inline-block; color:var(--rose); animation:blinkc 1s steps(2) infinite; font-weight:400; }
+@keyframes blinkc { 50% { opacity:0 } }
