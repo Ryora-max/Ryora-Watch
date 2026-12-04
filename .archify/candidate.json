@@ -1,0 +1,416 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "LYNX LIFE — Arsitektur Sistem",
+    "output": "docs/architecture.html",
+    "quality_profile": "showcase",
+    "visual_preset": "blueprint",
+    "animation": "trace",
+    "repository": {
+      "url": "https://github.com/Ryora-max/Ryora-Watch.git",
+      "provider": "github",
+      "revision": "752c227cfd93b944e972173bcb8b1098db759120"
+    },
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "di luar mesin server"
+        },
+        "backend": {
+          "label": "proses di laptop server"
+        },
+        "database": {
+          "label": "penyimpanan data"
+        },
+        "security": {
+          "label": "TLS edge"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "rio",
+      "type": "external",
+      "label": "HP Rio",
+      "sublabel": "PWA + service worker",
+      "pos": [
+        40,
+        120
+      ],
+      "size": [
+        130,
+        62
+      ],
+      "sources": [
+        {
+          "path": "public/sw.js",
+          "line": 1,
+          "label": "sw precache+push"
+        }
+      ]
+    },
+    {
+      "id": "ara",
+      "type": "external",
+      "label": "HP Ara",
+      "sublabel": "PWA + service worker",
+      "pos": [
+        40,
+        320
+      ],
+      "size": [
+        130,
+        62
+      ],
+      "sources": [
+        {
+          "path": "public/app.js",
+          "line": 451,
+          "label": "socket+catchUp"
+        }
+      ]
+    },
+    {
+      "id": "funnel",
+      "type": "security",
+      "label": "Tailscale Funnel",
+      "sublabel": "TLS edge · ts.net",
+      "pos": [
+        215,
+        215
+      ],
+      "size": [
+        180,
+        70
+      ],
+      "sources": [
+        {
+          "path": "docs/DEPLOY.md",
+          "line": 1,
+          "label": "topologi funnel"
+        }
+      ]
+    },
+    {
+      "id": "watcher",
+      "type": "backend",
+      "label": "deploy/watch.cjs",
+      "sublabel": "poll GitHub 60d · restart · anti fast-death",
+      "pos": [
+        470,
+        60
+      ],
+      "size": [
+        200,
+        64
+      ],
+      "sources": [
+        {
+          "path": "deploy/watch.cjs",
+          "line": 1,
+          "end_line": 45,
+          "label": "poll+restart loop"
+        }
+      ]
+    },
+    {
+      "id": "boot",
+      "type": "backend",
+      "label": "server/boot.js",
+      "sublabel": "port probe · zombie killer · safety net",
+      "pos": [
+        470,
+        165
+      ],
+      "size": [
+        200,
+        64
+      ],
+      "sources": [
+        {
+          "path": "server/boot.js",
+          "line": 1,
+          "end_line": 30,
+          "label": "disiplin proses"
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "type": "backend",
+      "label": "server/index.js",
+      "sublabel": "Express REST + Socket.IO rooms per pair/user",
+      "pos": [
+        470,
+        270
+      ],
+      "size": [
+        210,
+        70
+      ],
+      "sources": [
+        {
+          "path": "server/index.js",
+          "line": 1275,
+          "end_line": 1290,
+          "label": "join room+resync"
+        }
+      ]
+    },
+    {
+      "id": "aieng",
+      "type": "backend",
+      "label": "server/ai.js",
+      "sublabel": "persona bestie · Gemini SSE streaming · anti-repetisi",
+      "pos": [
+        720,
+        270
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "server/ai.js",
+          "line": 1,
+          "label": "persona+stream"
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "type": "backend",
+      "label": "server/store.js",
+      "sublabel": "data layer · 12 index · WAL+busy_timeout",
+      "pos": [
+        470,
+        390
+      ],
+      "size": [
+        200,
+        64
+      ],
+      "sources": [
+        {
+          "path": "server/store.js",
+          "line": 144,
+          "end_line": 162,
+          "label": "index+WAL"
+        }
+      ]
+    },
+    {
+      "id": "sqlite",
+      "type": "database",
+      "label": "data/couple.db",
+      "sublabel": "SQLite lokal PRIMARY · WAL mode",
+      "pos": [
+        470,
+        500
+      ],
+      "size": [
+        180,
+        62
+      ],
+      "sources": [
+        {
+          "path": "server/store.js",
+          "line": 15,
+          "end_line": 16,
+          "label": "WAL pragma"
+        }
+      ]
+    },
+    {
+      "id": "backup",
+      "type": "backend",
+      "label": "server/backup.cjs",
+      "sublabel": "child process fork · mirror write-only",
+      "pos": [
+        750,
+        500
+      ],
+      "size": [
+        190,
+        62
+      ],
+      "sources": [
+        {
+          "path": "server/backup.cjs",
+          "line": 1,
+          "end_line": 20,
+          "label": "isolasi event loop"
+        }
+      ]
+    },
+    {
+      "id": "github",
+      "type": "external",
+      "label": "GitHub main",
+      "sublabel": "auto-deploy source of truth",
+      "pos": [
+        1030,
+        60
+      ],
+      "size": [
+        160,
+        62
+      ],
+      "sources": [
+        {
+          "path": "deploy/watch.cjs",
+          "line": 55,
+          "end_line": 70,
+          "label": "fetch+ff-only"
+        }
+      ]
+    },
+    {
+      "id": "turso",
+      "type": "external",
+      "label": "Turso cloud",
+      "sublabel": "backup mirror — tidak pernah dibaca",
+      "pos": [
+        1030,
+        500
+      ],
+      "size": [
+        170,
+        62
+      ],
+      "sources": [
+        {
+          "path": "server/store.js",
+          "line": 165,
+          "end_line": 186,
+          "label": "write-only mirror"
+        }
+      ]
+    },
+    {
+      "id": "gemini",
+      "type": "external",
+      "label": "Gemini API",
+      "sublabel": "flash-lite · SSE stream",
+      "pos": [
+        1030,
+        270
+      ],
+      "size": [
+        160,
+        62
+      ],
+      "sources": [
+        {
+          "path": "server/ai.js",
+          "line": 1,
+          "label": "streaming client"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "laptop server Windows (proses tunggal per peran)",
+      "wraps": [
+        "watcher",
+        "boot",
+        "server",
+        "aieng",
+        "store",
+        "sqlite",
+        "backup"
+      ],
+      "pad": 18
+    }
+  ],
+  "connections": [
+    {
+      "from": "rio",
+      "to": "funnel",
+      "label": "HTTPS + wss",
+      "variant": "emphasis"
+    },
+    {
+      "from": "ara",
+      "to": "funnel",
+      "label": "HTTPS + wss",
+      "variant": "emphasis"
+    },
+    {
+      "from": "funnel",
+      "to": "server",
+      "label": "proxy → :3000"
+    },
+    {
+      "from": "watcher",
+      "to": "boot",
+      "label": "spawn + restart on exit"
+    },
+    {
+      "from": "github",
+      "to": "watcher",
+      "label": "poll ff-only 60d",
+      "variant": "dashed"
+    },
+    {
+      "from": "boot",
+      "to": "server",
+      "label": "probe :3000 lalu import"
+    },
+    {
+      "from": "server",
+      "to": "aieng",
+      "label": "ctx + SSE chunks"
+    },
+    {
+      "from": "aieng",
+      "to": "gemini",
+      "label": "streamGenerateContent",
+      "variant": "dashed"
+    },
+    {
+      "from": "server",
+      "to": "store",
+      "label": "query sync cepat"
+    },
+    {
+      "from": "store",
+      "to": "sqlite",
+      "label": "baca/tulis WAL",
+      "variant": "emphasis"
+    },
+    {
+      "from": "store",
+      "to": "backup",
+      "label": "fork tiap 5 mnt"
+    },
+    {
+      "from": "backup",
+      "to": "sqlite",
+      "label": "read",
+      "variant": "dashed"
+    },
+    {
+      "from": "backup",
+      "to": "turso",
+      "label": "INSERT OR REPLACE chunked",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Prinsip arsitektur",
+      "items": [
+        "SQLite lokal = satu-satunya primary; Turso write-only mirror, mustahil konflik",
+        "Backup di child process: sync-call remote ~400ms tak pernah membekukan event loop",
+        "Watcher tak pernah exit; server exit bersih kalau port bentrok"
+      ]
+    }
+  ]
+}
