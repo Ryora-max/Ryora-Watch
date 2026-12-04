@@ -360,6 +360,51 @@ app.post('/api/msg', auth, rateLimit('msg',60,60000), (req, res) => {
   io.to(req.user.pair_id).emit('msg:new', { id: mid, from: req.user.name, text, kind, uid: req.user.id, ts: now });
   pushPartner(req.user, { title: '💬 ' + req.user.name, body: kind === 'img' ? '📷 kirim foto' : kind === 'stk' ? '😽 kirim stiker' : text.slice(0, 120), tag: 'chat' });
   res.json({ ok: true });
+
+  // --- GROUP AI: bestie ikut nimbrung di chat couple kalau dipanggil ---
+  // trigger: awali /ai, atau sebut nama bestie di mana aja dalam pesan
+  if (kind === 'text') {
+    const aiNm = (req.user.ai_name || '').toLowerCase();
+    const low = text.toLowerCase();
+    const slash = low.startsWith('/ai');
+    const named = aiNm.length > 2 && low.includes(aiNm);
+    if ((slash || named) && now - (lastMiss.get('gai' + req.user.pair_id) || 0) > 4000) {
+      lastMiss.set('gai' + req.user.pair_id, now);
+      const clean = slash ? text.replace(/^\/ai[,:\s]*/i, '').trim() : text;
+      if (clean) (async () => {
+        try {
+          const partner = store.partnerOf(req.user);
+          const week = now - 7 * 86400000;
+          const ctx = {
+            user: req.user, partner,
+            schedules: store.schedules(req.user.pair_id),
+            loc: partner ? store.latestLoc(partner.id) : null,
+            myLoc: store.latestLoc(req.user.id),
+            pairCreatedAt: store.pairOf(req.user.id)?.created_at,
+            missSent: store.missCount(req.user.pair_id, req.user.id, week),
+            missRecv: partner ? store.missCount(req.user.pair_id, partner.id, week) : 0,
+            aiName: req.user.ai_name, aiGender: req.user.ai_gender,
+            facts: store.facts(req.user.id),
+            history: store.chatHistory(req.user.id, 8),
+            mood: req.user.mood, partnerMood: partner?.mood,
+            partnerSeen: partner?.last_seen, partnerStatus: partner?.status,
+            feed: store.feed(req.user.pair_id, 4).map(f => ({ mine: f.uid === req.user.id, who: f.uid === req.user.id ? req.user.name : partner?.name, text: f.text })),
+            group: true,
+          };
+          // kasih tahu berdua: bestie lagi ngetik
+          io.to(req.user.pair_id).emit('ai:typing', { who: req.user.ai_name || 'AI' });
+          const { aiChat } = await import('./ai.js');
+          const r = await aiChat(req.user, partner, ctx.schedules, ctx, '[mode group — ' + (partner?.name || 'pasangan') + ' juga baca chat ini] ' + clean);
+          if (r?.reply) {
+            const aid = store.addCMsg(req.user.pair_id, 'ai', r.reply, 'ai');
+            io.to(req.user.pair_id).emit('msg:new', { id: aid, from: req.user.ai_name || 'Bestie', text: r.reply, kind: 'ai', uid: 'ai', ts: Date.now() });
+            store.addChatMsg(req.user.id, 'user', clean);
+            store.addChatMsg(req.user.id, 'model', r.reply);
+          }
+        } catch {}
+      })();
+    }
+  }
 });
 app.delete('/api/msg/:id', auth, (req, res) => {
   if (!req.user.pair_id) return res.status(400).json({ error: 'invalid' });

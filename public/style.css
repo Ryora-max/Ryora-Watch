@@ -1795,3 +1795,12 @@ hr, .hlabel { border-color:var(--stitch) !important; }
   outline-offset:5px;
 }
 .byryo { color:var(--inkdim) !important; }
+
+/* --- group ai di chat couple: notes washi bestie --- */
+.cmsg.aimsg { display:flex; gap:7px; align-items:flex-start; padding:0 4px; }
+.cmsg.aimsg .aiava { width:28px; height:28px; border-radius:50%; background:var(--grad); color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; border:2px solid #fff; box-shadow:0 2px 6px rgba(194,55,87,.3); margin-top:2px; }
+.cmsg.aimsg .aibub { background:linear-gradient(135deg,#fdf3d9,#fce8ef) !important; border:1.5px dashed var(--stitch) !important; transform:rotate(-.4deg); }
+.cmsg.aimsg .ainm { display:block; font-size:11px; color:var(--rose-deep); margin-bottom:2px; font-family:'Fredoka',sans-serif; }
+.cmsg.aimsg .dots { display:inline-flex; gap:4px; padding:4px 2px; }
+.cmsg.aimsg .dots i { width:6px; height:6px; border-radius:50%; background:var(--rose); animation:wdot 1.2s ease-in-out infinite; }
+.cmsg.aimsg .dots i:nth-child(2) { animation-delay:.15s } .cmsg.aimsg .dots i:nth-child(3) { animation-delay:.3s }

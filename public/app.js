@@ -609,7 +609,17 @@ function connectSocket() {
     clearTimeout(typingT);
     typingT = setTimeout(() => { cs.classList.remove('typing'); cs.textContent = partnerOnline ? '🟢 online' : '⚪ aktif ' + agoText(partnerSeen); }, 4500);
   });
+  socket.on('ai:typing', (d) => {
+    const list = $('#cmlist'); if (!list) return;
+    if (!list.querySelector('.aitpx')) {
+      list.insertAdjacentHTML('beforeend', `<div class="cmsg aimsg aitpx"><div class="aiava">✦</div><div class="cbub aibub"><span class="dots"><i></i><i></i><i></i></span></div></div>`);
+      list.scrollTop = list.scrollHeight;
+    }
+    clearTimeout(window._aitpxT);
+    window._aitpxT = setTimeout(() => document.querySelector('.aitpx')?.remove(), 12000);
+  });
   socket.on('msg:new', (m) => {
+    if (m.uid === 'ai') document.querySelector('.aitpx')?.remove();
     chatCache.push(m);
     if (chatCache.length > 400) chatCache.splice(0, chatCache.length - 400); // ikut batas server
     const cs = $('#cpStat'); if (cs && m.uid !== me?.user?.id) { cs.classList.remove('typing'); clearTimeout(typingT); cs.textContent = partnerOnline ? '🟢 online' : '⚪ aktif ' + agoText(partnerSeen); }
@@ -1941,12 +1951,13 @@ const renderChatPrev = () => {
   const el = $('#chatPrev'); if (!el) return;
   el.innerHTML = chatCache.slice(-3).map(m => {
     const mine = m.mine ?? (m.uid === me?.user?.id);
-    return `<div class="cpmsg ${mine ? 'me' : ''}"><b>${mine ? 'Kamu' : esc(m.from_name || pname())}</b>${m.kind === 'img' ? '<i>📷 foto</i>' : m.kind === 'stk' ? '<i>😽 stiker</i>' : esc(m.text)}</div>`;
+    return `<div class="cpmsg ${mine ? 'me' : ''}"><b>${mine ? 'Kamu' : m.uid === 'ai' ? '✦ ' + esc(m.from || 'Bestie') : esc(m.from_name || pname())}</b>${m.kind === 'img' ? '<i>📷 foto</i>' : m.kind === 'stk' ? '<i>😽 stiker</i>' : esc(m.text)}</div>`;
   }).join('') || '<div class="hsub">belum ada chat — mulai ngobrol 💬</div>';
   el.onclick = e => { if (e.target.classList.contains('cimg')) { e.stopPropagation(); photoViewer(e.target.src); } else goTab('chat'); };
 };
 const cmsgRow = (m) => {
   const mine = m.mine ?? (m.uid === me?.user?.id);
+  if (m.uid === 'ai' || m.kind === 'ai') return `<div class="cmsg aimsg" ${m.id ? `data-mid="${m.id}"` : ''}><div class="aiava">✦</div><div class="cbub aibub"><b class="ainm">${esc(m.from || me?.user?.ai_name || 'Bestie')}</b>${esc(m.text)}<i>${msgTime(m.ts)}</i></div></div>`;
   if (m.kind === 'stk') return `<div class="cmsg stk ${mine ? 'me' : ''}" ${m.id ? `data-mid="${m.id}"` : ''}><div class="cstikwrap"><img class="cstik" src="${m.text}"><i>${msgTime(m.ts)}</i>${mine && m.id ? `<b class="cmdel" data-id="${m.id}">×</b>` : ''}</div></div>`;
   const body = m.kind === 'img' ? `<img class="cimg" src="${m.text}">` : esc(m.text);
   return `<div class="cmsg ${mine ? 'me' : ''}" ${m.id ? `data-mid="${m.id}"` : ''}><div class="cbub">${body}<i>${msgTime(m.ts)}</i>${mine && m.id ? `<b class="cmdel" data-id="${m.id}">×</b>` : ''}</div></div>`;
