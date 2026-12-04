@@ -16,7 +16,7 @@ playwright-cli fill e8 "Rio"; playwright-cli click e9
 playwright-cli screenshot --filename="C:\Invest\test\x.png"
 playwright-cli close
 ```
-Chrome sistem tidak ada — WAJIB `--browser chromium`. Nav pakai `data-t` bukan `data-tab`. Test script lama di `test/*.cjs` (puppeteer, unreliable). Chrome headless zombie: bersihkan berkala.
+Chrome sistem tidak ada — WAJIB `--browser chromium`. Nav pakai `data-t` bukan `data-tab`. Test script lama di `test/*.cjs` (puppeteer, unreliable). Chrome headless zombie: bersihkan berkala. Playwright ke localhost kadang timeout intermiten (Windows TCP flake, BUKAN bug app — curl+produksi normal): retry 2-3x, test harness sudah pakai pola retry.
 
 ## Desain state (17 commit rombak per 2025)
 Palet pink hangat, Fredoka display + Quicksand body (SUDAH fix: body sempat reference Plus Jakarta yg tak ter-load). Spring easing `--spring`/`--springbig`. CSS strategy: override additive di akhir `public/style.css` (cek duplikat!). Landmark `public/app.js`: `renderChatTab` (input+sticker), `cmsgRow` (.cmsg.me .cbub), `renderKita` (.kitahero/.khday), `ding()` motif suara, `partner:status` hearts, `care:receive` hearts.
