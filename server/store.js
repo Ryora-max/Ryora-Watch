@@ -391,7 +391,8 @@ export const store = {
     db.prepare('DELETE FROM couple_msgs WHERE pair_id=? AND id NOT IN (SELECT id FROM couple_msgs WHERE pair_id=? ORDER BY ts DESC LIMIT 400)').run(pairId, pairId);
     return mid;
   },
-  cmsgs: (pairId, n = 80) => db.prepare('SELECT m.*, u.name from_name FROM couple_msgs m JOIN users u ON u.id=m.user_id WHERE m.pair_id=? ORDER BY m.ts DESC LIMIT ?').all(pairId, n).reverse(),
+  cmsgs: (pairId, n = 80) => db.prepare('SELECT m.*, u.name from_name FROM couple_msgs m LEFT JOIN users u ON u.id=m.user_id WHERE m.pair_id=? ORDER BY m.ts DESC LIMIT ?').all(pairId, n).reverse(),
+  lastCmsgTs: (pairId) => db.prepare('SELECT ts FROM couple_msgs WHERE pair_id=? ORDER BY ts DESC LIMIT 1').get(pairId)?.ts || 0,
   delCMsg: (pairId, msgId, uid) => db.prepare('DELETE FROM couple_msgs WHERE pair_id=? AND id=? AND user_id=?').run(pairId, msgId, uid),
   delPhoto: (pairId, day, uid) => db.prepare('DELETE FROM photos WHERE pair_id=? AND day=? AND user_id=?').run(pairId, day, uid),
 

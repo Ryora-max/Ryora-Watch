@@ -347,6 +347,51 @@ app.get('/api/msgs/search', auth, (req, res) => {
   if (q.length < 2) return res.json([]);
   res.json(store.searchCmsgs(req.user.pair_id, q).map(m => ({ ...m, mine: m.user_id === req.user.id })));
 });
+// --- bestie proaktif nimbrung group di momen spesial (bukan dipanggil) ---
+// cap keras: max 1x per 5 jam per pair biar nggak spam — milestone langka boleh nembus sekali
+const lastChime = new Map();
+function groupChime(pairId, u, moment, breakthrough) {
+  const nowC = Date.now();
+  if (nowC - (lastChime.get(pairId) || 0) < 5 * 3600e3) return;
+  lastChime.set(pairId, nowC);
+  (async () => {
+    try {
+      const partner = store.partnerOf(u);
+      const week = nowC - 7 * 86400000;
+      const ctx = {
+        user: u, partner,
+        schedules: store.schedules(pairId),
+        loc: partner ? store.latestLoc(partner.id) : null,
+        myLoc: store.latestLoc(u.id),
+        pairCreatedAt: store.pairOf(u.id)?.created_at,
+        missSent: store.missCount(pairId, u.id, week),
+        missRecv: partner ? store.missCount(pairId, partner.id, week) : 0,
+        aiName: u.ai_name, aiGender: u.ai_gender,
+        facts: store.facts(u.id),
+        history: store.chatHistory(u.id, 8),
+        mood: u.mood, partnerMood: partner?.mood,
+        partnerSeen: partner?.last_seen, partnerStatus: partner?.status,
+        feed: store.feed(pairId, 4).map(f => ({ mine: f.uid === u.id, who: f.uid === u.id ? u.name : partner?.name, text: f.text })),
+        group: true,
+      };
+      io.to(pairId).emit('ai:typing', { who: u.ai_name || 'AI' });
+      const { geminiStream: gs } = await import('./ai.js');
+      const gmsg = '[mode group — kamu TIDAK dipanggil, ini momen spesial: ' + moment + '. Komen spontan 1 kalimat aja sebagai bestie mereka berdua — reaksi natural kayak temen yang kebetulan lihat, jangan nasihat, jangan panjang]';
+      let acc = '', ok = false;
+      try {
+        for await (const chunk of gs(ctx, gmsg)) {
+          acc += chunk; ok = true;
+          io.to(pairId).emit('ai:gchunk', { text: acc });
+        }
+      } catch {}
+      if (ok && acc) {
+        const aid = store.addCMsg(pairId, 'ai', acc, 'ai');
+        io.to(pairId).emit('msg:new', { id: aid, from: u.ai_name || 'Bestie', text: acc, kind: 'ai', uid: 'ai', ts: Date.now() });
+      }
+    } catch {}
+  })();
+}
+
 app.post('/api/msg', auth, rateLimit('msg',60,60000), (req, res) => {
   const kind = ['img', 'stk'].includes(req.body?.kind) ? req.body.kind : 'text';
   const text = String(req.body?.text || '').slice(0, kind === 'img' ? 1400000 : 500).trim();
@@ -356,6 +401,7 @@ app.post('/api/msg', auth, rateLimit('msg',60,60000), (req, res) => {
   const now = Date.now();
   if (now - (lastMiss.get('m' + req.user.id) || 0) < 300) return res.json({ ok: true });
   lastMiss.set('m' + req.user.id, now);
+  const prevTs = store.lastCmsgTs(req.user.pair_id);
   const mid = store.addCMsg(req.user.pair_id, req.user.id, text, kind);
   io.to(req.user.pair_id).emit('msg:new', { id: mid, from: req.user.name, text, kind, uid: req.user.id, ts: now });
   pushPartner(req.user, { title: '💬 ' + req.user.name, body: kind === 'img' ? '📷 kirim foto' : kind === 'stk' ? '😽 kirim stiker' : text.slice(0, 120), tag: 'chat' });
@@ -414,6 +460,21 @@ app.post('/api/msg', auth, rateLimit('msg',60,60000), (req, res) => {
           }
         } catch {}
       })();
+    }
+  }
+
+  // --- momen proaktif: bestie nimbrung sendiri tanpa dipanggil ---
+  if (kind === 'text' || kind === 'stk') {
+    const silH = prevTs ? (now - prevTs) / 3600e3 : 999;
+    const pca = store.pairOf(req.user.id)?.created_at;
+    const daysT = pca ? Math.floor((now - pca) / 86400000) + 1 : 0;
+    const sameDay = prevTs && new Date(prevTs).toDateString() === new Date(now).toDateString();
+    if (daysT > 0 && daysT % 30 === 0 && !sameDay) {
+      groupChime(req.user.pair_id, req.user, 'hari ini hari ke-' + daysT + ' kalian berdua! milestone banget', true);
+    } else if (silH > 16 && silH < 999) {
+      groupChime(req.user.pair_id, req.user, 'kalian abis ' + Math.round(silH) + ' jam nggak ngobrol sama sekali dan akhirnya ada yang muncul', false);
+    } else if (!sameDay && Math.random() < 0.15) {
+      groupChime(req.user.pair_id, req.user, 'ini chat pertama kalian hari ini — random sapaan pagi/hari buat berdua', false);
     }
   }
 });
