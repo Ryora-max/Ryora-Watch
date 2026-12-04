@@ -23,3 +23,8 @@ tunnel.log
 test/tmp/
 server*.log
 deploy/*.log
+
+# artifact test visual
+test/*.png
+test/dbg*.cjs
+.playwright-cli/
