@@ -2084,3 +2084,4 @@ input[type=range]::-webkit-slider-thumb { box-shadow:0 1px 4px rgba(194,55,87,.3
 .ultok.a .ultokin { background:linear-gradient(135deg,#8fb8ff,#b48fff); color:#1a1050; display:flex; align-items:center; justify-content:center; }
 .ultok.b .ultokin { background:linear-gradient(135deg,#ff8fb1,#ffd166); color:#3a0a1e; display:flex; align-items:center; justify-content:center; }
 .ultokin:has(img) { background:none !important; border-radius:0 !important; }
+.nbfinal.nbig { font-size:40px; } .nbfinal.nhuge { font-size:44px; } .nbfinal.nmed { font-size:30px; }

@@ -759,7 +759,7 @@ function randShow(tool, result, from, label) {
       // flip cepat 5x lalu mendarat di sisi hasil — ease out bikin melambat natural
       G.fromTo(coin, { rotationY: 0, y: -40 }, { rotationY: angka ? 1800 : 1980, y: 0, duration: 1.6, ease: 'power3.out' });
     }
-    settle(`<span class="nbn nbfinal" style="font-size:40px">${esc(result)}</span>`, 1750);
+    settle(`<span class="nbn nbfinal nbig">${esc(result)}</span>`, 1750);
   } else if (tool === 'dice') {
     el.innerHTML = `<div class="nobx">${head}
       <div class="rdice" id="rdice">🎲</div>
@@ -773,7 +773,7 @@ function randShow(tool, result, from, label) {
     }, 75);
     if (G) G.fromTo(d, { rotation: -25, scale: .7 }, { rotation: 25, scale: 1.1, duration: .18, yoyo: true, repeat: 7, ease: 'sine.inOut' });
     setTimeout(() => clearInterval(cyc), 1000);
-    settle(`<span class="nbn nbfinal" style="font-size:44px">${esc(result)}</span>`, 1150);
+    settle(`<span class="nbn nbfinal nhuge">${esc(result)}</span>`, 1150);
   } else if (tool === 'dspin') {
     const IDEAS = ['🍜 makan malam bareng','🎬 nonton film bareng','🛵 jalan sore','☕ ngopi cantik','🧋 hunting boba','🍳 masak bareng','🎮 main game bareng','🌅 liat sunset','🛍️ jalan mall','🎤 karaokean','📸 photobox date','🍦 es krim date','🎡 pasar malam','🧺 piknik','🌃 night ride','🍢 angkringan','🍕 pizza night'];
     el.innerHTML = `<div class="nobx">${head}
@@ -786,7 +786,7 @@ function randShow(tool, result, from, label) {
       txt.textContent = IDEAS[si++ % IDEAS.length];
     }, 65);
     setTimeout(() => clearInterval(cyc), 1300);
-    settle(`<span class="nbn nbfinal" style="font-size:30px">${esc(result)}</span>`, 1450);
+    settle(`<span class="nbn nbfinal nmed">${esc(result)}</span>`, 1450);
   } else {
     el.innerHTML = `<div class="nobx">${head}<span class="nbn" style="font-size:44px">${esc(result)}</span>${tail}</div>`;
     el.dataset.done = '1';
