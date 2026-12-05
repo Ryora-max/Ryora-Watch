@@ -82,3 +82,13 @@ Kandidat repo: design-taste/hallmark/ui-ux-pro-max untuk push visual ke 8-9/10. 
 - mascot-cewe/cowo.png = wave bersih body+robot, saat ini BELUM dipakai UI manapun — cadangan.
 - Aset lama yang kotor disimpan di test/backup_orig/ (boleh dihapus kalau sudah yakin).
 - Pin peta sekarang maskot die-cut (mkPin) — fallback dot huruf kalau gender null.
+
+## Pelajaran sesi lanjutan (commit 0fed708) — night theme + robustness
+- **Night theme scrapbook dulunya rusak tiap malam** (auto-switch 19:00-05:00!): hardcoded light !important di section scrapbook. Pola fix yang benar: `color-mix(in srgb, var(--ink) X%, transparent)` untuk border/tint — AUTO-FLIP karena --ink gelap↔terang. HATI-HATI: custom property yang isinya var() lain di-resolve di elemen tempat dia DIDEFINISIKAN — jadi --rose-soft dkk tetap butuh override eksplisit di `[data-theme=night] body`, sedangkan color-mix langsung di property (bukan di custom prop) aman.
+- **Test regresi wajib dua tema** tiap edit CSS scrapbook — light harus identik, night koheren.
+- `api()` return `{error:'offline'}` saat fetch gagal — SEMUA arraycache wajib lewat `syncSched()` pola Array.isArray (jangan assign langsung!). TypeError berulang di HP user tiap deploy restart kalau tidak.
+- `catchUp` bisa kebutulan boot (me masih null) — sudah ada guard; pola yang sama mungkin perlu di handler socket lain kalau error serupa muncul.
+- `.ailive` overlay sekarang `var(--paper)` — jangan pakai `--bg` (tak pernah ada).
+- Verifikasi visual pin peta di headless: suntik L.marker manual via eval — geolocation mock telat kalau app sudah boot (watchPosition jalan saat load).
+- Scroller miss tab = `.misspage` (bukan #view). Games = tab `miss` (label "🎮 Main"), tidak ada tab terpisah.
+- Console error `ERR_CONNECTION_REFUSED` socket.io di log lama = jendela server mati, BUKAN bug — cek dulu server 200 apa tidak. TypeError yang beneran bug.
