@@ -171,7 +171,16 @@ function pairScreen(inviteCode) {
 async function boot() {
   clearInterval(pairPoll);
   me = await api('/me');
-  if (!me || me.error) return authScreen();
+  if (!me || me.error) {
+    // server restart/mati sinyal BUKAN berarti token salah — jangan pura-pura logout.
+    // tiap deploy ada window ~10 detik; user jangan sampai lihat layar login.
+    if (me?.error === 'offline' && token) {
+      app.innerHTML = `<div class="screen"><img src="/robot.png" alt="" style="width:84px;height:84px;object-fit:contain"><h1 style="margin:10px 0 4px">nyambungin…</h1><p class="muted">server lagi bangun, sebentar ya ✦</p></div>`;
+      setTimeout(boot, 4000);
+      return;
+    }
+    return authScreen();
+  }
   if (!me.pair || me.pair.status !== 'sealed' || !me.partner) return pairScreen(me.pair?.code);
   if (!me.user.ai_name && !localStorage.cw_setup_done) return setupScreen();
   mainUI();
