@@ -49,7 +49,7 @@ dsh free model, Hallmark, openmausbot, modern web guidance, design.md, 9 routerz
 
 ## Infra warnings
 - `ryora.vbs` startup jahat SUDAH di-disable (double server tanpa boot probe). Jangan re-enable.
-- Watcher hardened + `deploy/loop.bat` watchdog. Kalau app mati: jalankan `start-ryora.bat`.
+- Watcher hardened + `deploy/loop.bat` watchdog. watch.cjs async anti-freeze (ffc7b2f) — execSync git fetch hang tak bisa lagi membekukan event loop. Heartbeat `[deploy] ♥` tiap 10 menit = bukti hidup. Kalau app mati: jalankan `start-ryora.bat`.
 - Transient 502 saat deploy restart itu normal (~5-10 detik).
 - Jangan pernah jalankan 2 node server bersamaan — DB corruption risk.
 - Bersihkan pesan test dari couple_msgs setelah testing!
