@@ -1963,3 +1963,84 @@ body { --acc:var(--accent); }
   --paper:#f9ead9; --paper2:#fffaf1; --ink:#4a3524; --inkdim:#9c8570;
   --stitch:#d0ac8a; --inputbg:#fff8ec;
 }
+
+/* ================================================================
+   SHADOW PURGE — user feedback: hard shadow jelek, titik.
+   Semua hard offset shadow & drop-shadow sticker dihapus.
+   Elevation cukup dari border halus + satu soft shadow tipis.
+   ================================================================ */
+button:not(.iconbtn):not(.dw-item):not(nav button):not(.nx):not(.expdel),
+button:not(.iconbtn):not(.dw-item):not(.nx):not(.expdel):active {
+  box-shadow:none !important;
+}
+button:not(.iconbtn):not(.dw-item):not(.nx):not(.expdel):active {
+  transform:scale(.97) !important;
+}
+.mini.ghost, .care, .suit, .tod {
+  box-shadow:none !important;
+}
+.hcard, .pcard, .mstat, .playbox, .card, .item, .geocard, .hchip,
+.mfold, .settings>*, .npitem, .srow, .care, .todcard {
+  box-shadow:0 4px 16px -8px var(--shadow) !important;
+}
+nav button.on {
+  box-shadow:none !important;
+}
+input[type=range]::-webkit-slider-thumb { box-shadow:0 1px 4px rgba(194,55,87,.3); }
+/* drop-shadow di semua sticker/maskot/art — stroke putih die-cut sudah cukup */
+.aihero img, .uempty img, .empty-art, .khheart, .khfloat img, .floathearts i img,
+.mapmasc, .gprev img, .dw-masc, .locmasc, .ultatok img.ultamasc, .msvg, .upeek,
+.miss-mascot, .khm img, .khm-single, .loginmascot, .mascot img, .ailogo, .mavatar img {
+  filter:none !important;
+}
+.almasc { filter:none !important; }
+.miss-mascot { box-shadow:none; }
+.khm-single, .khm img { box-shadow:none; }
+#missBig {
+  box-shadow:0 8px 24px -12px rgba(194,55,87,.35) !important;
+}
+
+/* ================================================================
+   FRAME DISCIPLINE — tidak ada lagi elemen kepotong/keluar frame.
+   Semua maskot masuk rapi ke dalam kontainernya.
+   ================================================================ */
+/* greeter: maskot berdiri di samping bubble, bukan numpuk terpotong */
+.mascot .msvg { margin-right:0 !important; }
+.mascot { gap:12px; }
+/* uang: maskot masuk ke dalam kartu, tidak nongol keluar atas */
+.uangart { top:10px !important; right:10px; width:56px; height:56px; transform:none; }
+/* locpanel: maskot jadi bagian row, bukan peek absolute */
+.locmasc { position:static !important; height:44px; order:5; margin-left:auto; transform:none; animation:none; }
+/* ular tangga: bidak tetap maskot tapi rapi di dalam sel */
+.ultatok img.ultamasc { height:100% !important; bottom:auto !important; position:static !important; transform:none !important; }
+/* drawer: tidak ada negatif margin */
+.dw-masc { margin:0 !important; transform:none; height:64px; }
+/* kartu tidak miring-miring lagi — rotation noise bikin kesan keluar frame */
+.mfold:nth-of-type(odd), .hcard:nth-of-type(odd), .mfold:nth-of-type(even), .hcard:nth-of-type(even) { transform:none !important; }
+
+/* ---------- AI VOICE-FIRST — orb besar di tengah tab, bukan tombol kecil ---------- */
+.aistage { display:flex; flex-direction:column; align-items:center; padding:18px 16px 10px; flex-shrink:0; position:relative; }
+.aistage .alorb { position:relative; width:168px; height:168px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.aistage .almasc { width:116px; height:116px; object-fit:contain; position:relative; z-index:2; transition:transform .3s var(--springbig,cubic-bezier(.34,1.56,.64,1)); }
+.aistage .alring { position:absolute; inset:0; border-radius:50%; border:2.5px dashed transparent; opacity:0; transition:opacity .4s; }
+.aistage .alring.r1 { border-color:color-mix(in srgb,var(--rose,#d95f7e) 60%,transparent); }
+.aistage .alring.r2 { inset:14px; border-color:color-mix(in srgb,var(--amber,#e8a33d) 50%,transparent); }
+.aistage .alring.r3 { inset:28px; border-color:color-mix(in srgb,var(--teal,#4fb3a9) 45%,transparent); }
+/* idle — undangan ngobrol: napas pelan + satu ring tipis berdenyut halus */
+.alorb.idle .almasc { animation:albreathe 3.4s ease-in-out infinite; }
+.alorb.idle .r1 { opacity:.4; animation:alpulse 2.8s ease-in-out infinite; }
+.alorb.idle .alwave { opacity:0; }
+.alorb.listening .r1 { opacity:1; animation:alspin 7s linear infinite; }
+.alorb.listening .r2 { opacity:1; animation:alspin 9s linear infinite reverse; }
+.alorb.listening .almasc { animation:albreathe 2.2s ease-in-out infinite; }
+.alorb.thinking .r2 { opacity:1; animation:alspin 1.6s linear infinite; }
+.alorb.thinking .r1 { opacity:.55; animation:alspin 3s linear infinite reverse; }
+.alorb.thinking .almasc { animation:altilt 1.2s ease-in-out infinite; }
+.alorb.speaking .r1, .alorb.speaking .r2, .alorb.speaking .r3 { opacity:1; animation:alpulse 1.1s ease-in-out infinite; }
+.alorb.speaking .r2 { animation-delay:.18s; } .alorb.speaking .r3 { animation-delay:.36s; }
+.aistage .alstate { font-family:'Fredoka',sans-serif; font-size:14px; font-weight:600; color:var(--ink,#4a3540); margin-top:10px; text-align:center; }
+.aistage .altrans { font-size:12.5px; color:var(--dim); font-style:italic; min-height:16px; margin-top:3px; text-align:center; padding:0 12px; }
+.aistage .alreply { display:none; }
+/* chat mengisi sisa ruang di bawah stage */
+#chat { display:flex; flex-direction:column; height:100%; }
+#msgs { flex:1; min-height:0; }

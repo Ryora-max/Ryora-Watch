@@ -1063,6 +1063,7 @@ function show(tab) {
 }
 function _showTab(tab, skipFx) {
   currentTab = tab;
+  if (tab !== 'ai' && liveMode !== 'off') exitLive();
   try { vAudio?.pause(); vAudio = null; } catch {}
   try { map?.remove(); } catch {}
   map = null; delete markers.me; delete markers.p; trailLine = null; linkLine = null; midMark = null;
@@ -1358,14 +1359,22 @@ function _showTab(tab, skipFx) {
   if (tab === 'ai') {
     v.innerHTML = `<div id="chat">
       <div class="aihead"><div class="aiavatar aiart" id="aiprof" style="cursor:pointer"><img src="/robot.png" alt=""></div><div style="cursor:pointer" id="aiprof2"><b>${esc(me.user.ai_name || 'AI')}</b><span>${me.user.ai_name ? 'bestie AI-mu · tap = profil' : 'tap = kasih nama'}</span></div>
-      <button id="vmode" class="mini" title="Mode suara: ngobrol hands-free">🎙️</button>
       <button id="aiToggle" class="mini">${me.user.ai_enabled ? '🔊 ON' : '🔇 OFF'}</button></div>
+      <div class="aistage">
+        <div class="alorb idle" id="alorb" role="button" title="Ngobrol">
+          <div class="alring r1"></div><div class="alring r2"></div><div class="alring r3"></div>
+          <img src="/robot.png" alt="" class="almasc">
+          <div class="alwave" id="alwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="alstate" id="alstate">ketuk robot buat ngobrol 🎤</div>
+        <div class="altrans" id="altrans"></div>
+        <div class="alreply" id="alreply"></div>
+      </div>
       <div id="msgs"></div>
       <div id="chips"><button class="chip">Jadwal hari ini apa?</button><button class="chip">Dia di mana?</button><button class="chip">Cuaca sekarang gimana?</button><button class="chip">Lagi kangen nih</button><button class="chip">💌 Puisi buat dia</button><button class="chip">💡 Ide date weekend</button><button class="chip">💪 Semangatin aku dong</button><button class="chip">🌙 Ucapan malem buat dia</button></div>
-      <div id="chatform"><button id="micBtn">🎤</button><input id="cin" placeholder="Tulis pesan…" maxlength="500"><button id="csend">➤</button></div></div>`;
-    if (!chatMsgs.length) chatMsgs.push({ role: 'ai', text: `Hai ${me.user.name}! Aku ${aiName()} ✦ mau ngobrol apa? Tanya jadwal atau lokasi ${pname()} juga bisa.`, ts: Date.now() });
+      <div id="chatform"><input id="cin" placeholder="atau ketik di sini…" maxlength="500"><button id="csend">➤</button></div></div>`;
+    if (!chatMsgs.length) chatMsgs.push({ role: 'ai', text: `Hai ${me.user.name}! Aku ${aiName()} ✦ ketuk robot di atas buat ngobrol langsung, atau ketik aja.`, ts: Date.now() });
     renderMsgs();
-    if (chatMsgs.length <= 1) $('#msgs').insertAdjacentHTML('afterbegin', `<div class="aihero"><img src="/robot.png" alt=""><b>${esc(aiName())}</b><span>bestie AI kalian — robot kecil yang nemenin di semua stiker ✦</span></div>`);
     document.querySelectorAll('#chips .chip').forEach(c => c.onclick = () => { $('#cin').value = c.textContent; sendChat(); });
     $('#csend').onclick = sendChat; $('#cin').onkeydown = e => { if (e.key === 'Enter') sendChat(); };
     $('#aiToggle').onclick = async (e) => {
@@ -1376,9 +1385,20 @@ function _showTab(tab, skipFx) {
       toast(me.user.ai_enabled ? 'Suara AI aktif' : 'Suara AI dimatikan');
     };
     $('#aiprof').onclick = aiProfile; $('#aiprof2').onclick = aiProfile;
-    $('#vmode').onclick = () => enterLive();
-    setupMic('#micBtn', '#cin');
-    // mic = mode ngobrol kontinyu — bukan mic sekali terus berhenti
+    // orb = mic utama — ketuk buat mulai/ngobrol/interupsi, mesin live yang sama
+    $('#alorb').onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return toast('Browser kamu belum support mic — pakai Chrome ya 🎤');
+      if (!me.user.ai_enabled) { me.user.ai_enabled = true; api('/ai/toggle', { method: 'POST', body: { on: true } }); if ($('#aiToggle')) $('#aiToggle').textContent = '🔊 ON'; }
+      if (liveMode === 'off') { voiceMode = true; liveListen(); }
+      else if (liveMode === 'listening') exitLive();
+      else { // thinking/speaking → interupsi, langsung ganti dengerin
+        liveTtsQ = []; liveTtsBusy = false;
+        try { speechSynthesis?.cancel(); } catch {}
+        try { ttsAudio?.pause(); } catch {}
+        liveListen();
+      }
+    };
     return;
   }
   if (tab === 'kita') return renderKita(v);
@@ -2759,7 +2779,9 @@ function exitLive() {
   try { speechSynthesis?.cancel(); } catch {}
   try { ttsAudio?.pause(); } catch {}
   $('#aiLive')?.remove();
-  $('#vmode')?.classList.remove('on');
+  const orb = $('#alorb'); if (orb) orb.className = 'alorb idle';
+  const st = $('#alstate'); if (st) st.textContent = 'ketuk robot buat ngobrol 🎤';
+  const tr = $('#altrans'); if (tr) tr.textContent = '';
 }
 function setLiveState(s, label) {
   liveMode = s;
@@ -2769,7 +2791,7 @@ function setLiveState(s, label) {
   if (st && label) st.textContent = label;
 }
 function liveListen() {
-  if (!$('#aiLive')) return;
+  if (!$('#alorb')) return;
   setLiveState('listening', 'dengerin… ngomong aja 🎤');
   const rp = $('#alreply'); if (rp) rp.textContent = '';
   const tr = $('#altrans'); if (tr) tr.textContent = '';
@@ -2789,7 +2811,7 @@ function liveUserSaid(txt) {
 // TTS streaming per-kalimat: begitu satu kalimat lengkap → langsung dibacakan,
 // nggak nunggu jawaban panjang selesai. Ini kunci rasa "live".
 function liveFeed(fullText) {
-  if (!$('#aiLive')) return;
+  if (!$('#alorb')) return;
   if (liveMode === 'thinking') setLiveState('speaking', aiName() + ' ngomong…');
   const rp = $('#alreply'); if (rp) rp.textContent = fullText;
   const rest = fullText.slice(liveSpoken);
@@ -2811,7 +2833,7 @@ function liveFlush(fullText) {
   liveTtsPump();
 }
 function liveTtsPump() {
-  if (!$('#aiLive')) { liveTtsQ = []; return; }
+  if (!$('#alorb')) { liveTtsQ = []; return; }
   if (liveTtsBusy || !liveTtsQ.length) {
     if (!liveTtsBusy && !liveTtsQ.length && liveMode === 'speaking' && !document.querySelector('.aitpx')) liveListen();
     return;
@@ -2820,7 +2842,7 @@ function liveTtsPump() {
   const s = liveTtsQ.shift();
   speak(s, () => {
     liveTtsBusy = false;
-    if (!$('#aiLive')) return;
+    if (!$('#alorb')) return;
     if (liveTtsQ.length) liveTtsPump();
     else if (!document.querySelector('.aitpx')) liveListen();
     else setTimeout(() => liveTtsPump(), 300);
