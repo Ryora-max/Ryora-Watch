@@ -47,6 +47,15 @@ dsh free model, Hallmark, openmausbot, modern web guidance, design.md, 9 routerz
 - Snapshot pre-cleanup: data/couple.db.pre-cleanup-* (jangan dihapus sebelum yakin seminggu).
 - Mirror Turso tidak pernah propagate DELETE — prune manual kalau cleanup lokal.
 
+## Fitur besar terpasang (Des 2025)
+- **AI Live mode** (8c3766c): `enterLive/exitLive/liveFeed/liveTtsPump` di app.js — overlay Gemini-Live style, TTS streaming per-kalimat, STT continuous+interim. PENTING: regex liveFeed pakai `
+` escape — saat edit via python heredoc backslash sering termakan, cek syntax dengan `new Function` sesudahnya!
+- Streaming AI (f6ca195): `ai:gchunk` akumulatif → `ai:done` final, privat+group.
+- Group chat AI: awali `/ai` atau sebut nama bestie di chat couple.
+- Strip cuaca map (105ea8f): `renderWxStrip` — butuh lokasi di-share, auto-hide kalau null.
+- Push contextual card (3c663bf): JANGAN auto-requestPermission saat load — harus gestur user.
+- created_at pair JANGAN dimanipulasi tanpa restore terverifikasi — test milestone lalu gagal restore diam-diam (counter hari salah berminggu).
+
 ## Infra warnings
 - `ryora.vbs` startup jahat SUDAH di-disable (double server tanpa boot probe). Jangan re-enable.
 - Watcher hardened + `deploy/loop.bat` watchdog. watch.cjs async anti-freeze (ffc7b2f) — execSync git fetch hang tak bisa lagi membekukan event loop. Heartbeat `[deploy] ♥` tiap 10 menit = bukti hidup. Kalau app mati: jalankan `start-ryora.bat`.
