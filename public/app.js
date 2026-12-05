@@ -2692,6 +2692,8 @@ function renderMsgs() {
   const box = $('#msgs'); if (!box) return;
   box.innerHTML = chatMsgs.map(msgRow).join('');
   box.scrollTop = 1e9;
+  // orb menyusut begitu percakapan berjalan — chat butuh ruang napas
+  document.querySelector('.aistage')?.classList.toggle('compact', chatMsgs.length > 2);
 }
 async function sendChat() {
   const inp = $('#cin'), text = inp.value.trim();
