@@ -30,22 +30,39 @@ const freePort = () => {
 };
 
 const start = () => {
+  if (server && server.exitCode === null && !server.killed) return; // masih hidup — JANGAN dobel spawn
   freePort();
   spawnedAt = Date.now();
-  server = spawn('node', ['--env-file-if-exists=.env', 'server/boot.js'], { cwd: ROOT, stdio: 'inherit' });
-  server.on('exit', () => {
-    if (stopping) return;
+  const child = spawn('node', ['--env-file-if-exists=.env', 'server/boot.js'], { cwd: ROOT, stdio: 'inherit' });
+  server = child;
+  child.on('exit', () => {
+    // PENTING: cuma proses AKTIF yang boleh memicu respawn.
+    // Dulu handler proses lama (yang sudah digantikan) ikut spawn pengganti —
+    // dua instance hidup bersamaan → saling bunuh di :3000 → crash-loop abadi.
+    if (stopping || server !== child) return;
     fastDeaths = Date.now() - spawnedAt > 60e3 ? 1 : fastDeaths + 1;
     const wait = fastDeaths >= 4 ? 30e3 : 3e3;
     console.log(`[deploy] server mati — restart ${wait / 1000}d`);
     setTimeout(start, wait);
   });
-  console.log('[deploy] server jalan (pid', server.pid + ')');
+  console.log('[deploy] server jalan (pid', child.pid + ')');
 };
 const restart = () => {
+  const child = server;
+  if (!child || child.exitCode !== null) { start(); return; }
   stopping = true;
-  try { server?.kill(); } catch {}
-  setTimeout(() => { stopping = false; start(); }, 800);
+  // tunggu kematian BETULAN — dulu cuma nebak 800ms, dan kalau proses mati
+  // lebih lambat (zombie-kill instance baru / flush SQLite), exit handler-nya
+  // mengira crash lalu spawn instance ekstra → double-instance loop.
+  child.once('exit', () => setTimeout(() => { stopping = false; start(); }, 400));
+  try { child.kill(); } catch {}
+  // fallback: kalau 6 detik tak mati juga, paksa lewat taskkill
+  setTimeout(() => {
+    if (stopping && server === child) {
+      try { execSync(`taskkill /F /PID ${child.pid}`, { stdio: 'pipe', timeout: 8000 }); } catch {}
+      setTimeout(() => { stopping = false; start(); }, 400);
+    }
+  }, 6000);
 };
 
 let bootHash = null;
