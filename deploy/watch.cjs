@@ -1,25 +1,29 @@
 // AUTO-DEPLOY watcher — poll GitHub, pull, restart server.
-// Jalanin: node deploy/watch.cjs   (start-ryora.bat udah pakai ini)
-const { execSync, spawn } = require('node:child_process');
+// RESILIENT: semua operasi git/network async + timeout — event loop tak pernah beku,
+// jadi handler exit server selalu keproses instan (dulu execSync hang = watcher mati rasa).
+const { execSync, spawn, exec } = require('node:child_process');
+const { promisify } = require('node:util');
 const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const POLL = 60e3; // cek tiap 60 detik
+const execP = promisify(exec);
 
-const sh = (cmd, opts = {}) => execSync(cmd, { cwd: ROOT, stdio: 'pipe', ...opts }).toString().trim();
+const sh = async (cmd, timeout = 20000) => (await execP(cmd, { cwd: ROOT, timeout, maxBuffer: 1024 * 1024 })).stdout.trim();
+// sync cuma buat operasi lokal cepat di startup (netstat/taskkill — bukan network)
+const shSync = (cmd, opts = {}) => execSync(cmd, { cwd: ROOT, stdio: 'pipe', timeout: 10000, ...opts }).toString().trim();
 let server = null, stopping = false, spawnedAt = 0, fastDeaths = 0;
 
 // watcher TIDAK BOLEH mati — kalau dia mati, nggak ada yang jagain server.
-// error apapun cukup dicatat, jangan pernah exit.
 process.on('uncaughtException', e => console.log('[deploy] err-dicegah:', String(e.message || e).slice(0, 150)));
 process.on('unhandledRejection', e => console.log('[deploy] rej-dicegah:', String(e?.message || e).slice(0, 150)));
 
 // bebaskan :3000 dari proses orphan (server lama yang pegang port tapi bukan anak kita)
 const freePort = () => {
   try {
-    sh('netstat -ano').split('\n').forEach(l => {
+    shSync('netstat -ano').split('\n').forEach(l => {
       const m = l.match(/^\s*TCP\s+\S+:3000\s+\S+\s+LISTENING\s+(\d+)/);
       if (m && m[1] !== String(server?.pid)) {
-        try { execSync(`taskkill /PID ${m[1]} /F`, { stdio: 'pipe' }); console.log('[deploy] :3000 direbut dari pid', m[1]); } catch {}
+        try { execSync(`taskkill /PID ${m[1]} /F`, { stdio: 'pipe', timeout: 8000 }); console.log('[deploy] :3000 direbut dari pid', m[1]); } catch {}
       }
     });
   } catch {}
@@ -45,17 +49,24 @@ const restart = () => {
 };
 
 let bootHash = null;
-const check = () => {
+let checking = false;
+const check = async () => {
+  if (checking) return; // poll sebelumnya belum kelar — jangan numpuk
+  checking = true;
   try {
-    sh('git fetch origin main');
-    let local = sh('git rev-parse HEAD');
-    const remote = sh('git rev-parse origin/main');
+    await sh('git fetch origin main', 25000);
+    let local = await sh('git rev-parse HEAD');
+    const remote = await sh('git rev-parse origin/main');
     if (local !== remote) {
-      const ahead = sh(`git rev-list --count ${local}..${remote}`);
+      const ahead = await sh(`git rev-list --count ${local}..${remote}`);
       console.log(`[deploy] ${ahead} commit baru → pull ${remote.slice(0, 7)}`);
-      sh('git pull --ff-only origin main');
-      const changed = sh(`git diff --name-only ${local} ${remote}`);
-      if (/package(-lock)?\.json/.test(changed)) { console.log('[deploy] npm install…'); execSync('npm install', { cwd: ROOT, stdio: 'inherit' }); }
+      await sh('git pull --ff-only origin main', 30000);
+      const changed = await sh(`git diff --name-only ${local} ${remote}`);
+      if (/package(-lock)?\.json/.test(changed)) {
+        console.log('[deploy] npm install…');
+        try { await execP('npm install', { cwd: ROOT, timeout: 240000, maxBuffer: 1024 * 1024 }); }
+        catch (e) { console.log('[deploy] npm install gagal/timeout — lanjut aja, server tetap di-restart'); }
+      }
       local = remote;
     }
     if (bootHash === null) { bootHash = local; return; } // baru nyala — jangan restart
@@ -67,9 +78,12 @@ const check = () => {
     }
   } catch (e) {
     const msg = String(e.stderr || e.message || '').slice(0, 160);
-    if (!/Could not resolve|network|timed out|ff-only/i.test(msg)) console.log('[deploy] skip:', msg.split('\n')[0]);
-  }
+    if (!/Could not resolve|network|timed out|ff-only|TIMEOUT/i.test(msg)) console.log('[deploy] skip:', msg.split('\n')[0]);
+  } finally { checking = false; }
 };
+
+// heartbeat — bukti watcher hidup, juga deteksi event-loop-freeze pas debugging
+setInterval(() => console.log('[deploy] ♥', new Date().toLocaleTimeString('id-ID')), 10 * 60e3);
 
 console.log('[deploy] watcher aktif — poll tiap', POLL / 1000 + 'd');
 start();
