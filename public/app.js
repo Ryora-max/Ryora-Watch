@@ -992,7 +992,7 @@ function updatePartnerMarkers(l) {
   }
   fitBoth();
   const lb = $('#locpanel');
-  if (lb) lb.innerHTML = `${avHtml(me.partner)}
+  if (lb) lb.innerHTML = `<img class="locmasc" src="${mascotFor(me.partner, 'wave')}" alt="">${avHtml(me.partner)}
     <div class="locinfo"><b>${esc(pname())}</b><span id="plocname" class="locname">…</span><span>${distText() ? distText() + ' · ' : ''}${agoText(l.ts)}</span></div>
     <button id="locCenter" class="iconbtn">◎</button>`;
   placeName(l.lat, l.lng).then(n => { const e = $('#plocname'); if (e && n) e.textContent = '📍 ' + n; else if (e) e.textContent = ''; });
@@ -1071,7 +1071,7 @@ function _showTab(tab, skipFx) {
   if (tab === 'home') return renderHome(v);
   if (tab === 'chat') return renderChatTab(v);
   if (tab === 'map') {
-    v.innerHTML = `<div id="map"></div><div class="geocard" id="geoCard" style="display:none"></div><button id="geoTgl" class="geotgl ${geoOff ? 'off' : ''}" title="Share lokasi">${geoOff ? '📍⊘' : '📍'}</button><button id="pinBtn" class="geotgl" style="right:62px" title="Pin tempat favorit di sini">📌</button><div class="locpanel" id="locpanel">${avHtml(me.partner)}<div class="locinfo"><b>${esc(pname())}</b><span>menunggu lokasi…</span></div></div><div class="wxstrip" id="wxstrip"></div><div class="pinchips" id="pinChips"></div>`;
+    v.innerHTML = `<div id="map"></div><div class="geocard" id="geoCard" style="display:none"></div><button id="geoTgl" class="geotgl ${geoOff ? 'off' : ''}" title="Share lokasi">${geoOff ? '📍⊘' : '📍'}</button><button id="pinBtn" class="geotgl" style="right:62px" title="Pin tempat favorit di sini">📌</button><div class="locpanel" id="locpanel"><img class="locmasc" src="${mascotFor(me.partner, 'phone')}" alt="">${avHtml(me.partner)}<div class="locinfo"><b>${esc(pname())}</b><span>menunggu lokasi…</span></div></div><div class="wxstrip" id="wxstrip"></div><div class="pinchips" id="pinChips"></div>`;
     $('#geoTgl').onclick = () => { toggleGeo(); show('map'); };
     $('#pinBtn').onclick = async () => {
       if (!myLoc) return toast('Lokasimu belum ada — nyalakan GPS dulu');
@@ -2211,7 +2211,9 @@ function ultaOpen() {
 }
 const avTok = (uid) => {
   const u = uid === me.user.id ? me.user : me.partner;
-  return u?.avatar?.startsWith('data:') ? `<img src="${u.avatar}">` : esc(u?.avatar || (u?.name || '?')[0].toUpperCase());
+  if (u?.avatar?.startsWith('data:')) return `<img src="${u.avatar}">`;
+  if (u?.gender) return `<img class="ultamasc" src="/m-${u.gender}-wave.png" alt="">`;
+  return esc(u?.avatar || (u?.name || '?')[0].toUpperCase());
 };
 // maskot lynx — wajah kecil ekspresif (idle/happy/sleep/letter)
 function photoViewer(src) {
@@ -2595,7 +2597,7 @@ async function loadBucket() {
   el.innerHTML = items.length ? items.map(b => `<div class="bitem ${b.done ? 'done' : ''}">
     <button class="bcheck" data-id="${b.id}">${b.done ? '✅' : '⬜'}</button><span>${esc(b.text)}</span>
     <button class="bdel" data-id="${b.id}">×</button></div>`).join('')
-    : '<div class="hsub" style="padding:6px 2px">Belum ada impian — tulis yang pertama 🪣</div>';
+    : '<div class="empty"><img class="empty-art" src="/couple-love.png" alt=""><b>Belum ada impian</b><p>tulis yang pertama berdua 🪣</p></div>';
   el.querySelectorAll('.bcheck').forEach(b => b.onclick = async () => { await api(`/bucket/${b.dataset.id}/toggle`, { method: 'POST' }); loadBucket(); });
   el.querySelectorAll('.bdel').forEach(b => b.onclick = async () => { await api('/bucket/' + b.dataset.id, { method: 'DELETE' }); loadBucket(); });
 }
@@ -3380,7 +3382,7 @@ if (localStorage.cw_theme in _tmap) localStorage.cw_theme = _tmap[localStorage.c
 const isSleepy = () => { const h = new Date().getHours(); return h >= 23 || h < 6; };
 const hexRgb = h => { const n = parseInt(String(h).replace('#', ''), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 const mixW = (h, k) => { const [r, g, b] = hexRgb(h || '#e6dbfb'); return `rgb(${Math.round(r + (255 - r) * k)},${Math.round(g + (255 - g) * k)},${Math.round(b + (255 - b) * k)})`; };
-const CSTYLES = ['--accent', '--accent2', '--grad', '--chip', '--card2', '--soft', '--line', '--shadow', '--bodybg'];
+const CSTYLES = ['--accent', '--accent2', '--grad', '--chip', '--card2', '--soft', '--line', '--shadow', '--bodybg', '--paper', '--paper2', '--inputbg', '--rose', '--rose-deep', '--rose-soft'];
 const applyTheme = () => {
   const h = new Date().getHours(), night = h >= 19 || h < 5;
   const de = document.documentElement;
@@ -3390,15 +3392,22 @@ const applyTheme = () => {
     const c = JSON.parse(localStorage.cw_custom || '{}');
     if (c.acc) {
       const [r, g, b] = hexRgb(c.acc), [r2, g2, b2] = hexRgb(c.acc2 || c.acc);
-      const s = de.style;
+      // inline di BODY, bukan html — scrapbook ngeset var di body, inline body satu-satunya yang bisa menang
+      const s = document.body.style;
       s.setProperty('--accent', c.acc); s.setProperty('--accent2', c.acc2 || c.acc);
       s.setProperty('--grad', `linear-gradient(135deg,${c.acc2 || c.acc},${c.acc})`);
       s.setProperty('--chip', `linear-gradient(135deg,rgba(${r2},${g2},${b2},.18),rgba(${r},${g},${b},.16))`);
       s.setProperty('--card2', `rgba(${r},${g},${b},.07)`); s.setProperty('--soft', `rgba(${r},${g},${b},.055)`);
       s.setProperty('--line', `rgba(${r},${g},${b},.13)`); s.setProperty('--shadow', `rgba(${r},${g},${b},.17)`);
-      s.setProperty('--bodybg', `radial-gradient(1000px 480px at 50% -12%,${c.bg || '#e6dbfb'},transparent),linear-gradient(180deg,${mixW(c.bg, .3)} 0%,${mixW(c.bg, .78)} 55%,${mixW(c.bg, .5)} 100%)`);
+      // warna dasar jadi kertasnya — scrapbook tetap kertas, cuma beda warna kertas
+      s.setProperty('--paper', mixW(c.bg, .8)); s.setProperty('--paper2', mixW(c.bg, .93));
+      s.setProperty('--inputbg', mixW(c.bg, .95));
+      // warna utama jadi "tinta rose"-nya — stempel/washi/button ngikut
+      const mixK = (hex, k) => { const [rr, gg, bb] = hexRgb(hex); return `rgb(${Math.round(rr * (1 - k))},${Math.round(gg * (1 - k))},${Math.round(bb * (1 - k))})`; };
+      s.setProperty('--rose', c.acc); s.setProperty('--rose-deep', mixK(c.acc, .22));
+      s.setProperty('--rose-soft', mixW(c.acc, .8));
     }
-  } else CSTYLES.forEach(p => de.style.removeProperty(p));
+  } else CSTYLES.forEach(p => { de.style.removeProperty(p); document.body.style.removeProperty(p); });
   document.body.classList.toggle('sleepy', isSleepy());
 };
 applyTheme();

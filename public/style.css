@@ -1941,3 +1941,25 @@ body { --acc:var(--accent); }
 @keyframes gpop { 0% { transform:scale(.6) rotate(-6deg); opacity:.4; } 100% { transform:scale(1) rotate(0); opacity:1; } }
 .dw-ft { display:flex; align-items:flex-end; gap:8px; }
 .dw-masc { height:72px; width:auto; margin:-18px 0 -6px -6px; transform:rotate(-2deg); filter:drop-shadow(0 4px 10px var(--shadow)); pointer-events:none; }
+
+/* --- locpanel: maskot partner peek dari atas panel (bahasa scrapbook yang sama dgn uang) --- */
+.locpanel { overflow:visible; }
+.locmasc { position:absolute; top:-34px; right:10px; height:52px; width:auto; transform:rotate(2deg); filter:drop-shadow(0 3px 8px var(--shadow)); pointer-events:none; z-index:501; animation:locpeek .5s var(--springbig,cubic-bezier(.34,1.56,.64,1)); }
+@keyframes locpeek { 0% { transform:translateY(14px) rotate(6deg); opacity:0; } 100% { transform:translateY(0) rotate(2deg); opacity:1; } }
+.ultatok:has(img.ultamasc) { background:none !important; box-shadow:none; overflow:visible; }
+.ultatok img.ultamasc { border-radius:0; object-fit:contain; width:auto; height:170%; position:absolute; bottom:55%; left:50%; transform:translateX(-50%); filter:drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+
+/* --- tema kertas dihidupkan lagi: scrapbook tetap rose, KERTASNYA yang ganti warna --- */
+/* (dulu sakura/mint/peach mati — scrapbook override body menelan semua var tema) */
+[data-theme=sakura] body {
+  --paper:#f9e3ea; --paper2:#fff8f6; --ink:#4b2d36; --inkdim:#a07b85;
+  --stitch:#d3a0ac; --inputbg:#fff5f2;
+}
+[data-theme=mint] body {
+  --paper:#e2f0e4; --paper2:#f7fff8; --ink:#2c4032; --inkdim:#748a7b;
+  --stitch:#9abfa4; --inputbg:#f4fff5;
+}
+[data-theme=peach] body {
+  --paper:#f9ead9; --paper2:#fffaf1; --ink:#4a3524; --inkdim:#9c8570;
+  --stitch:#d0ac8a; --inputbg:#fff8ec;
+}
