@@ -47,6 +47,14 @@ dsh free model, Hallmark, openmausbot, modern web guidance, design.md, 9 routerz
 - Snapshot pre-cleanup: data/couple.db.pre-cleanup-* (jangan dihapus sebelum yakin seminggu).
 - Mirror Turso tidak pernah propagate DELETE — prune manual kalau cleanup lokal.
 
+## 🔥 PRIORITAS USER (feedback langsung — kerjakan duluan sesi depan!)
+User nilai visual **5/10**. Keluhan nyata:
+1. **Maskot banyak yang crop-nya KOTOR** — pinggiran tak clean/rapi, kemungkinan sisa background putih atau potongan kasar. Audit SEMUA PNG maskot (/m-*.png, /couple-*.png) — re-crop/remove background, pertimbangkan regenerate aset.
+2. **"maksimalin 2D"** — user mau dunia 2D-nya dimaksimalkan: lebih banyak maskot/ilustrasi/doodle di lebih banyak tempat, bukan cuma tempelan.
+3. **"belum ter-update semua"** — masih ada layar/komponen yang ketinggalan rombakan.
+4. User terbuka banyak ide — kasih saran proaktif.
+Kandidat repo: design-taste/hallmark/ui-ux-pro-max untuk push visual ke 8-9/10. scroll-craft untuk landing page kalau diminta.
+
 ## Fitur besar terpasang (Des 2025)
 - **AI Live mode** (8c3766c): `enterLive/exitLive/liveFeed/liveTtsPump` di app.js — overlay Gemini-Live style, TTS streaming per-kalimat, STT continuous+interim. PENTING: regex liveFeed pakai `
 ` escape — saat edit via python heredoc backslash sering termakan, cek syntax dengan `new Function` sesudahnya!
