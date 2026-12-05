@@ -47,6 +47,9 @@ dsh free model, Hallmark, openmausbot, modern web guidance, design.md, 9 routerz
 - Snapshot pre-cleanup: data/couple.db.pre-cleanup-* (jangan dihapus sebelum yakin seminggu).
 - Mirror Turso tidak pernah propagate DELETE — prune manual kalau cleanup lokal.
 
+## ⚠️ PELAJARAN META DARI USER (paling penting!)
+**"Banyak melenceng gak sesuai permintaan"** — user kritik sesi-sesi lalu terlalu banyak kerja di luar yang diminta (infra/audit/index/archify berlebihan) sementara yang USER MAU — visual 2D, maskot, tampilan — cuma 5/10. ATURAN BARU: kerjakan PERSIS yang diminta user, prioritas visual/konten yang mereka lihat tiap hari. Infra/audit cuma kalau diminta atau benar-benar blocking. Tanya dulu sebelum ekspansi scope.
+
 ## 🔥 PRIORITAS USER (feedback langsung — kerjakan duluan sesi depan!)
 User nilai visual **5/10**. Keluhan nyata:
 1. **Maskot banyak yang crop-nya KOTOR** — pinggiran tak clean/rapi, kemungkinan sisa background putih atau potongan kasar. Audit SEMUA PNG maskot (/m-*.png, /couple-*.png) — re-crop/remove background, pertimbangkan regenerate aset.
