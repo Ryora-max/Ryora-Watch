@@ -73,3 +73,12 @@ Kandidat repo: design-taste/hallmark/ui-ux-pro-max untuk push visual ke 8-9/10. 
 - Transient 502 saat deploy restart itu normal (~5-10 detik).
 - Jangan pernah jalankan 2 node server bersamaan — DB corruption risk.
 - Bersihkan pesan test dari couple_msgs setelah testing!
+
+## Sesi maskot+2D (5 Des 2026) — DONE
+- **Pipeline aset TERDOKUMENTASI**: test/build_assets.py (ekstrak 8 stiker m-* dari sheet), build_couples.py (komposit couple + mascot), build_extras.py (robot.png + doodle-heart.png). Teknik: flood-fill near-white dari border → connected components → distance-transform clustering ke 4 body terbesar. Robot cowo sempat salah-cluster — fixed pakai EDT bukan bbox distance. Stroke putih die-cut di-bake (bukan CSS).
+- **couple-wave/love dikomposit** dari piece sheet (bukan art asli — sumber aslinya kepotong tak terselamatkan). Kalau user masih punya sprite sheet couple asli, bisa re-ekstrak lebih otentik — TANYA user.
+- **bestie AI = robot** — kanon baru: avatar, bubble, orb live, empty state semua robot.png. Jangan balik ke mascot user.
+- **FIX --acc zombie**: dipakai 56x tak pernah didefinisikan sisa refactor. Sekarang `--acc:var(--accent)` di body (bukan :root — accent di-override di body, bukan html!). Kalau tema custom berubah, cek rantai ini lagi.
+- mascot-cewe/cowo.png = wave bersih body+robot, saat ini BELUM dipakai UI manapun — cadangan.
+- Aset lama yang kotor disimpan di test/backup_orig/ (boleh dihapus kalau sudah yakin).
+- Pin peta sekarang maskot die-cut (mkPin) — fallback dot huruf kalau gender null.
