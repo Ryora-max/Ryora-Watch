@@ -724,20 +724,76 @@ function connectSocket() {
   });
   socket.on('pins:changed', () => { if (map) loadPins(); });
   socket.on('ulta:state', (s) => {
-    if (s.end) { ultaState = null; $('.ultamodal')?.remove(); toast('🐍 Ular tangga ditutup'); return; }
+    if (s.end) { ultaState = null; ultaShown = {}; ultaLastSeen = null; ultaWinDone = false; $('.ultamodal')?.remove(); toast('🐍 Ular tangga ditutup'); return; }
     const fresh = !ultaState && s.turn !== me.user.id;
     ultaState = s;
     if (fresh) { ding('game'); navigator.vibrate?.(150); toast('🐍 Dia ngajak main Ular Tangga!'); }
     ultaOpen();
   });
-  socket.on('rand:result', ({ result, from, label }) => {
-    const el = document.createElement('div'); el.className = 'nobarOv';
-    el.innerHTML = `<div class="nobx"><b>🎲 ${esc(from)} ${esc(label || 'ngacak')}</b><span class="nbn" style="font-size:44px">${esc(result)}</span><i>hasil sama di dua HP — fair!</i></div>`;
-    document.body.appendChild(el);
-    ding(); navigator.vibrate?.([150, 80, 150]);
-    setTimeout(() => el.remove(), 5000);
-    el.onclick = () => el.remove();
+  socket.on('rand:result', ({ result, from, label, tool }) => {
+    randShow(tool, result, from, label);
   });
+function randShow(tool, result, from, label) {
+  const el = document.createElement('div'); el.className = 'nobarOv';
+  const head = `<b>🎲 ${esc(from)} ${esc(label || 'ngacak')}</b>`;
+  const tail = `<i>hasil sama di dua HP — fair!</i>`;
+  document.body.appendChild(el);
+  const kill = () => { el.dataset.dead = '1'; el.remove(); };
+  el.onclick = () => { if (el.dataset.done) kill(); };
+  const settle = (html, ms) => setTimeout(() => {
+    if (el.dataset.dead) return;
+    el.querySelector('.nobx').innerHTML = head + html + tail;
+    el.dataset.done = '1';
+    fxPop(el.querySelector('.nbfinal'));
+    ding(); navigator.vibrate?.([150, 80, 150]);
+    setTimeout(kill, 3600);
+  }, ms);
+
+  if (tool === 'coin') {
+    const angka = /ANGKA/.test(result);
+    el.innerHTML = `<div class="nobx">${head}
+      <div class="coinstage"><div class="coin3d" id="rcoin"><div class="rcface front">🔢</div><div class="rcface back">🦅</div></div></div>
+      <span class="nbn nbsub">muter…</span></div>`;
+    const coin = el.querySelector('#rcoin');
+    if (G) {
+      // flip cepat 5x lalu mendarat di sisi hasil — ease out bikin melambat natural
+      G.fromTo(coin, { rotationY: 0, y: -40 }, { rotationY: angka ? 1800 : 1980, y: 0, duration: 1.6, ease: 'power3.out' });
+    }
+    settle(`<span class="nbn nbfinal" style="font-size:40px">${esc(result)}</span>`, 1750);
+  } else if (tool === 'dice') {
+    el.innerHTML = `<div class="nobx">${head}
+      <div class="rdice" id="rdice">🎲</div>
+      <span class="nbn nbsub">guling-guling…</span></div>`;
+    const d = el.querySelector('#rdice');
+    const FACES = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+    let fi = 0;
+    const cyc = setInterval(() => {
+      if (el.dataset.dead) return clearInterval(cyc);
+      d.textContent = FACES[fi++ % 6];
+    }, 75);
+    if (G) G.fromTo(d, { rotation: -25, scale: .7 }, { rotation: 25, scale: 1.1, duration: .18, yoyo: true, repeat: 7, ease: 'sine.inOut' });
+    setTimeout(() => clearInterval(cyc), 1000);
+    settle(`<span class="nbn nbfinal" style="font-size:44px">${esc(result)}</span>`, 1150);
+  } else if (tool === 'dspin') {
+    const IDEAS = ['🍜 makan malam bareng','🎬 nonton film bareng','🛵 jalan sore','☕ ngopi cantik','🧋 hunting boba','🍳 masak bareng','🎮 main game bareng','🌅 liat sunset','🛍️ jalan mall','🎤 karaokean','📸 photobox date','🍦 es krim date','🎡 pasar malam','🧺 piknik','🌃 night ride','🍢 angkringan','🍕 pizza night'];
+    el.innerHTML = `<div class="nobx">${head}
+      <div class="rslot"><span id="rslotxt">❓</span></div>
+      <span class="nbn nbsub">roda muter…</span></div>`;
+    const txt = el.querySelector('#rslotxt');
+    let si = 0;
+    const cyc = setInterval(() => {
+      if (el.dataset.dead) return clearInterval(cyc);
+      txt.textContent = IDEAS[si++ % IDEAS.length];
+    }, 65);
+    setTimeout(() => clearInterval(cyc), 1300);
+    settle(`<span class="nbn nbfinal" style="font-size:30px">${esc(result)}</span>`, 1450);
+  } else {
+    el.innerHTML = `<div class="nobx">${head}<span class="nbn" style="font-size:44px">${esc(result)}</span>${tail}</div>`;
+    el.dataset.done = '1';
+    ding(); navigator.vibrate?.([150, 80, 150]);
+    setTimeout(kill, 4000);
+  }
+}
   socket.on('tod:card', ({ mode, text, from }) => {
     ding(); navigator.vibrate?.(200);
     const el = $('#todState');
@@ -2208,9 +2264,7 @@ function ultaOpen() {
     for (let c = 0; c < 10; c++) {
       const n = r * 10 + (r % 2 === 0 ? c + 1 : 10 - c);
       const cls = (n === 100 ? 'fin ' : '') + (ULTA_LAD[n] ? 'lad ' : '') + (ULTA_SNK[n] ? 'snk ' : '') + ((i + c) % 2 ? 'alt' : '');
-      const tokA = s.pos?.[a] === n, tokB = s.pos?.[b] === n;
-      const two = tokA && tokB;
-      cells += `<div class="ultacell ${cls}"><i>${n === 1 ? '🚩' : n === 100 ? '🏁' : n}</i>${tokA ? `<span class="ultatok a ${two ? 'two' : ''}">${avTok(a)}</span>` : ''}${tokB ? `<span class="ultatok b ${two ? 'two' : ''}">${avTok(b)}</span>` : ''}</div>`;
+      cells += `<div class="ultacell ${cls}"><i>${n === 1 ? '🚩' : n === 100 ? '🏁' : n}</i></div>`;
     }
   }
   // gambar koneksi — tangga = rel + anak tangga, ular = liuk + kepala
@@ -2234,14 +2288,106 @@ function ultaOpen() {
     svg += `<path d="M${x1} ${y1} C ${ax + px} ${ay + py}, ${bx - px} ${by - py}, ${x2} ${y2}" class="usnk"/>`;
     svg += `<circle cx="${x1}" cy="${y1}" r=".12" class="usnkh"/>`;
   }
-  bd.innerHTML = cells + svg + '</svg>';
+  if (!bd.dataset.built) {
+    bd.innerHTML = cells + svg + '</svg><div class="ultoklayer" id="ulToks"></div>';
+    bd.dataset.built = '1';
+  }
   const my = s.turn === me.user.id;
   el.querySelector('#ulRoll').disabled = !my || !!s.win;
   el.querySelector('#ulRoll').textContent = s.win ? '🏁 selesai' : my ? '🎲 Kocok! (giliran kamu)' : `⏳ giliran ${nm(s.turn)}…`;
-  el.querySelector('#ulDice').innerHTML = s.last ? `<span class="uldie">${s.last.dice}</span>` : '🎲';
   el.querySelector('#ulMsg').innerHTML = s.win
     ? `🎉 <b>${nm(s.win)}</b> nyampe 100 — menang!${s.win === me.user.id ? ' 😼' : ''}`
     : s.last ? `${esc(s.last.name)} kocok <b>${s.last.dice}</b>${s.last.msg ? ' · ' + esc(s.last.msg) : ''}` : 'yang mulai game kocok duluan 🎲';
+  ultaSync(s, el);
+}
+// ---------- animasi bidak + dadu ular tangga ----------
+const ULDFACE = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+let ultaShown = {};   // uid -> sel yang sedang TERLIHAT di board
+let ultaTL = {};      // uid -> timeline gsap aktif
+let ultaLastSeen = null; // JSON roll terakhir yang sudah dianimasikan
+let ultaWinDone = false;
+const ulXY = (n) => { const r = Math.floor((n - 1) / 10), c = r % 2 === 0 ? (n - 1) % 10 : 9 - ((n - 1) % 10); return [(c + .5) * 10, (9 - r + .5) * 10]; };
+function ulPlace(tok, n) { const [x, y] = ulXY(n); tok.style.left = x + '%'; tok.style.top = y + '%'; }
+function ulDiceShow(el, face, animate) {
+  const d = el.querySelector('#ulDice'); if (!d) return;
+  if (!animate || !G) { d.innerHTML = `<span class="uldie">${face}</span>`; return; }
+  // kocok visual — angka acak cepat lalu mendarat di hasil asli
+  let i = 0;
+  const cyc = setInterval(() => { if (!document.body.contains(d)) return clearInterval(cyc); d.innerHTML = `<span class="uldie">${ULDFACE[i++ % 6]}</span>`; }, 70);
+  G.fromTo(d, { rotation: -18, scale: .75 }, { rotation: 18, scale: 1.08, duration: .16, yoyo: true, repeat: 5, ease: 'sine.inOut' });
+  setTimeout(() => {
+    clearInterval(cyc);
+    d.innerHTML = `<span class="uldie">${face}</span>`;
+    G.fromTo(d, { scale: 1.35 }, { scale: 1, duration: .4, ease: 'back.out(2.2)' });
+  }, 820);
+}
+function ultaSync(s, el) {
+  const layer = el.querySelector('#ulToks'); if (!layer) return;
+  const rollKey = s.last ? JSON.stringify(s.last) + '|' + (s.pos ? Object.values(s.pos).join(',') : '') : null;
+  const isNewRoll = !!s.last && rollKey !== ultaLastSeen;
+  // siapa yang bergerak: posisinya beda dari yang tampil
+  const mover = isNewRoll ? (s.order || []).find(uid => ultaShown[uid] != null && ultaShown[uid] !== s.pos[uid]) : null;
+  for (const uid of (s.order || [])) {
+    let tok = layer.querySelector(`[data-uid="${uid}"]`);
+    if (!tok) {
+      tok = document.createElement('div');
+      tok.className = 'ultok ' + (uid === s.order[0] ? 'a' : 'b');
+      tok.dataset.uid = uid;
+      tok.innerHTML = `<span class="ultokin">${avTok(uid)}</span>`;
+      layer.appendChild(tok);
+      ulPlace(tok, s.pos[uid]); ultaShown[uid] = s.pos[uid];
+    }
+    const logical = s.pos[uid], shown = ultaShown[uid];
+    if (shown == null) { ulPlace(tok, logical); ultaShown[uid] = logical; continue; }
+    if (logical === shown) continue;
+    if (uid === mover && s.last) {
+      ultaAnimMove(tok, uid, shown, s.last.dice, logical);
+    } else {
+      // bukan bagian roll ini — snap (mis. join telat / state koreksi)
+      if (ultaTL[uid]) ultaTL[uid].kill();
+      ulPlace(tok, logical); ultaShown[uid] = logical;
+    }
+  }
+  if (isNewRoll) {
+    ultaLastSeen = rollKey;
+    ulDiceShow(el, ULDFACE[(s.last.dice || 1) - 1], true);
+  } else if (s.last) {
+    ulDiceShow(el, ULDFACE[(s.last.dice || 1) - 1], false);
+  }
+  if (s.win && !ultaWinDone) { ultaWinDone = true; heartRain(28); navigator.vibrate?.([200, 100, 200, 100, 300]); }
+  if (!s.win) ultaWinDone = false;
+}
+function ultaAnimMove(tok, uid, from, dice, final) {
+  if (ultaTL[uid]) ultaTL[uid].kill();
+  // target sebelum ular/tangga — persis rumus server (mantul kalau lewat 100)
+  let inter = from + dice;
+  if (inter > 100) inter = 100 - (inter - 100);
+  const inner = tok.firstElementChild;
+  const tl = G ? G.timeline({ delay: .85, onComplete: () => { ultaShown[uid] = final; } }) : null;
+  if (!tl) { ulPlace(tok, final); ultaShown[uid] = final; return; }
+  // jalan selangkah demi selangkah dengan hop kecil — mulai setelah dadu mendarat
+  const steps = [];
+  const dir = inter >= from ? 1 : -1;
+  for (let n = from + dir; dir > 0 ? n <= inter : n >= inter; n += dir) steps.push(n);
+  if (!steps.length && inter !== from) steps.push(inter);
+  steps.forEach((n, idx) => {
+    const [x, y] = ulXY(n);
+    tl.to(tok, { left: x + '%', top: y + '%', duration: .15, ease: 'none' }, idx * .15);
+    tl.to(inner, { y: -7, duration: .075, yoyo: true, repeat: 1, ease: 'power1.out' }, idx * .15);
+  });
+  let t = steps.length * .15 + .05;
+  // transit ular/tangga — meluncur/naik langsung ke sel final
+  if (final !== inter) {
+    const [fx, fy] = ulXY(final);
+    const snakey = final < inter;
+    tl.to(tok, { left: fx + '%', top: fy + '%', duration: .75, ease: snakey ? 'power2.in' : 'power2.out' }, t);
+    if (snakey) tl.to(inner, { rotation: 22, duration: .12, yoyo: true, repeat: 5, ease: 'sine.inOut' }, t)
+                 .to(inner, { rotation: 0, duration: .1 }, t + .75);
+    else tl.to(inner, { scale: 1.25, duration: .3, yoyo: true, repeat: 1, ease: 'back.out(2)' }, t + .3);
+    t += .8;
+  }
+  tl.to(inner, { scale: 1.18, duration: .12, yoyo: true, repeat: 1, ease: 'power1.out' }, t); // landing pop
+  ultaTL[uid] = tl;
 }
 const avTok = (uid) => {
   const u = uid === me.user.id ? me.user : me.partner;
