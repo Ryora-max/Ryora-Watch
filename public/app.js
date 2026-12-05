@@ -35,6 +35,8 @@ const api = async (path, opts = {}) => {
     return await r.json();
   } catch { return { error: 'offline' }; } // mati sinyal — semua call site aman tanpa try masing-masing
 };
+// /api/schedules balikin {error} saat offline — cache JANGAN pernah ketimpa non-array (dulu bikin TypeError berulang tiap server restart)
+const syncSched = async () => { try { const s = await api('/schedules'); if (Array.isArray(s)) schedCache = s; } catch {} };
 const agoText = (ts) => { const m = Math.max(0, Math.round((srvNow() - ts) / 60000)); if (m < 1) return 'baru saja'; if (m < 60) return m + ' mnt lalu'; if (m < 1440) return Math.round(m / 60) + ' jam lalu'; return Math.round(m / 1440) + ' hari lalu'; };
 const distM = () => {
   if (!myLoc || !partnerLoc || typeof L === 'undefined') return null;
@@ -277,7 +279,7 @@ async function mainUI() {
     <button class="dw-item" data-t="miss"><i>🎮</i>Main</button>
     <button class="dw-item" data-t="ai"><i>✦</i>AI</button>
     <button class="dw-item" data-t="kita"><i>✨</i>Kita</button>
-    <div class="dw-ft">💕 hari ke-${daysTogether()}</div>
+    <div class="dw-ft"><img class="dw-masc" src="/mascot-${me.user.gender || 'cewe'}.png" alt=""><span>💕 hari ke-${daysTogether()}</span></div>
   </div></div>
   <nav>
     <button data-t="home" class="on">🏠<span>Home</span></button>
@@ -303,7 +305,7 @@ async function mainUI() {
   partnerOnline = !!me.online; partnerSeen = me.partnerLastSeen;
   $('#dot').textContent = partnerOnline ? '🟢' : '⚪';
   if (me.partnerBattery != null) $('#pbatt').textContent = ` ${me.partnerBattery}%`;
-  schedCache = await api('/schedules');
+  await syncSched();
   refreshNotif();
   api('/ai/history').then(h => { if (h?.length && !chatMsgs.length) chatMsgs = h.map(m => ({ role: m.role === 'model' ? 'ai' : 'me', text: m.text, ts: m.ts })); }).catch(() => {});
   // sapaan bestie sekali per hari
@@ -384,6 +386,7 @@ function banner(t) {
 // cuma kalau ada yang berubah (biar nggak ganggu yang lagi ngetik).
 let bootSynced = false;
 async function catchUp(force = false) {
+  if (!me) return; // reconnect/visibilitychange bisa kebutulan boot — me masih null
   const prevMood = me.partner?.mood, prevStatus = me.partner?.status, prevOnline = partnerOnline, prevMsgs = chatCache.length;
   try {
     const d = await api('/me');
@@ -400,7 +403,7 @@ async function catchUp(force = false) {
     // lokasi terakhir dia ikut ditarik — peta nggak basi
     if (d?.loc?.lat != null) { partnerLoc = d.loc; lastSync = Date.now(); try { updatePartnerMarkers(d.loc); } catch {} }
   } catch {}
-  try { const s = await api('/schedules'); if (Array.isArray(s)) schedCache = s; } catch {}
+  await syncSched();
   let newPartnerMsg = false;
   try {
     const msgs = await api('/msgs');
@@ -469,7 +472,7 @@ function connectSocket() {
   });
   socket.on('partner:battery', ({ level }) => { $('#pbatt').textContent = ` ${level}%`; });
   socket.on('schedules:changed', async () => {
-    const s = await api('/schedules'); if (Array.isArray(s)) schedCache = s;
+    await syncSched();
     refreshMissStat();
     if (currentTab === 'sched') loadSchedules();
 
@@ -2512,7 +2515,7 @@ function renderWxStrip() {
 
 // ---------- SCHEDULE ----------
 async function loadSchedules() {
-  schedCache = await api('/schedules');
+  await syncSched();
   const now = Date.now();
   const until = (t) => { const m = Math.round((t - now) / 60000); if (m <= 0) return 'sekarang'; if (m < 60) return m + ' mnt lagi'; if (m < 1440) return Math.round(m / 60) + ' jam lagi'; return Math.round(m / 1440) + ' hari lagi'; };
   const tmr = new Date(now + 86400000);
@@ -2530,7 +2533,7 @@ async function loadSchedules() {
   }
   const sl = $('#slist'); if (!sl) return;
   sl.innerHTML = html || `<div class="empty"><img class="empty-art" src="/couple-cal.png" alt=""><b>Belum ada jadwal</b><p>Tambah jadwal bareng ${esc(pname())}</p></div>`;
-  document.querySelectorAll('.del').forEach(b => b.onclick = async () => { await api('/schedules/' + b.dataset.id, { method: 'DELETE' }); schedCache = await api('/schedules'); loadSchedules(); });
+  document.querySelectorAll('.del').forEach(b => b.onclick = async () => { await api('/schedules/' + b.dataset.id, { method: 'DELETE' }); loadSchedules(); });
 }
 
 async function addSchedule() {
@@ -2541,7 +2544,6 @@ async function addSchedule() {
   await api('/schedules', { method: 'POST', body: { title, start, notify: true, repeat } });
   if ($('#srep')) $('#srep').value = '';
   $('#st').value = '';
-  schedCache = await api('/schedules');
   loadSchedules();
   toast('Jadwal ditambahkan 📅');
 }
@@ -2615,7 +2617,7 @@ async function loadHabits() {
 }
 
 async function checkReminders() {
-  if (!schedCache.length) schedCache = await api('/schedules');
+  if (!schedCache.length) await syncSched();
   refreshMissStat();
   for (const s of schedCache) {
     if (!s.notify) continue;
@@ -3216,6 +3218,7 @@ function settings() {
         <button class="mini gpick ${me.user.gender !== 'cowo' ? 'on' : ''}" data-g="cewe" style="flex:1">🙋‍♀️ Cewe</button>
         <button class="mini gpick ${me.user.gender === 'cowo' ? 'on' : ''}" data-g="cowo" style="flex:1">🙋‍♂️ Cowo</button>
       </div>
+      <div class="gprev"><img id="gprevImg" src="/m-${me.user.gender || 'cewe'}-wave.png" alt="maskot kamu"></div>
       <div class="hsub" style="margin-top:-6px">↑ maskot lynx-mu & dia nyesuaiin gender ini</div>
       <div class="hsub" style="margin-top:4px">🔕 jam tenang — kangen & ping ditahan (misal 23 → 7):</div>
       <div class="hqin">
@@ -3280,6 +3283,8 @@ function settings() {
   el.querySelectorAll('.gpick').forEach(b => b.onclick = async () => {
     me.user.gender = b.dataset.g;
     el.querySelectorAll('.gpick').forEach(x => x.classList.toggle('on', x === b));
+    const gp = el.querySelector('#gprevImg');
+    if (gp) { gp.src = mascotFor(me.user, 'wave'); gp.classList.remove('gpop'); void gp.offsetWidth; gp.classList.add('gpop'); }
     await api('/profile', { method: 'POST', body: { gender: b.dataset.g } });
     toast(b.dataset.g === 'cowo' ? 'Lynx-mu ungu 🤵‍♂️' : 'Lynx-mu pink 💁‍♀️');
   });
