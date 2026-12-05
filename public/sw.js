@@ -1,4 +1,4 @@
-const CACHE = 'ryora-v86';
+const CACHE = 'ryora-v87';
 const SHELL = ['/', '/index.html', '/style.css', '/app.js', '/manifest.json', '/icon.svg', '/vendor/gsap.min.js', '/vendor/leaflet/leaflet.js', '/vendor/leaflet/leaflet.css', '/vendor/fonts/fonts.css', '/logo-badge.png', '/logo-mascot.png', '/m-cewe-wave.png','/m-cewe-love.png','/m-cewe-phone.png','/m-cewe-cal.png','/m-cowo-wave.png','/m-cowo-love.png','/m-cowo-phone.png','/m-cowo-cal.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); });
 self.addEventListener('activate', e => e.waitUntil(clients.claim().then(() => caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))))));

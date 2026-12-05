@@ -1064,7 +1064,7 @@ function _showTab(tab, skipFx) {
   if (tab === 'home') return renderHome(v);
   if (tab === 'chat') return renderChatTab(v);
   if (tab === 'map') {
-    v.innerHTML = `<div id="map"></div><div class="geocard" id="geoCard" style="display:none"></div><button id="geoTgl" class="geotgl ${geoOff ? 'off' : ''}" title="Share lokasi">${geoOff ? '📍⊘' : '📍'}</button><button id="pinBtn" class="geotgl" style="right:62px" title="Pin tempat favorit di sini">📌</button><div class="locpanel" id="locpanel">${avHtml(me.partner)}<div class="locinfo"><b>${esc(pname())}</b><span>menunggu lokasi…</span></div></div><div class="pinchips" id="pinChips"></div>`;
+    v.innerHTML = `<div id="map"></div><div class="geocard" id="geoCard" style="display:none"></div><button id="geoTgl" class="geotgl ${geoOff ? 'off' : ''}" title="Share lokasi">${geoOff ? '📍⊘' : '📍'}</button><button id="pinBtn" class="geotgl" style="right:62px" title="Pin tempat favorit di sini">📌</button><div class="locpanel" id="locpanel">${avHtml(me.partner)}<div class="locinfo"><b>${esc(pname())}</b><span>menunggu lokasi…</span></div></div><div class="wxstrip" id="wxstrip"></div><div class="pinchips" id="pinChips"></div>`;
     $('#geoTgl').onclick = () => { toggleGeo(); show('map'); };
     $('#pinBtn').onclick = async () => {
       if (!myLoc) return toast('Lokasimu belum ada — nyalakan GPS dulu');
@@ -2469,6 +2469,32 @@ function initMap() {
   if (myLoc) { markers.me = L.marker([myLoc.lat, myLoc.lng], { icon: mkIcon('#4fd8c0', avMarker(me.user)) }).addTo(map); map.setView([myLoc.lat, myLoc.lng], 15); }
   api('/partner/location').then(d => { if (d?.lat != null) { partnerLoc = d; lastSync = Date.now(); updatePartnerMarkers(d); if (d.trail?.length) { trailLine?.remove(); trailLine = L.polyline(d.trail.map(t => [t.lat, t.lng]), { color: '#5cc8ff', weight: 3, opacity: .5, dashArray: '6 8' }).addTo(map); } } });
   loadPins();
+  renderWxStrip();
+}
+// label WMO → Indonesia, cuaca berdua berdampingan — kerasa jaraknya
+function wxLabel(code) {
+  if (code === 0) return ['☀️', 'cerah'];
+  if (code <= 2) return ['⛅', 'berawan tipis'];
+  if (code === 3) return ['☁️', 'mendung'];
+  if (code <= 48) return ['🌫️', 'berkabut'];
+  if (code <= 57) return ['🌦️', 'gerimis'];
+  if (code <= 67) return ['🌧️', 'hujan'];
+  if (code <= 77) return ['🌨️', 'salju'];
+  if (code <= 82) return ['🌧️', 'hujan deras'];
+  if (code <= 86) return ['🌨️', 'salju deras'];
+  return ['⛈️', 'badai'];
+}
+function renderWxStrip() {
+  const el = document.getElementById('wxstrip'); if (!el) return;
+  api('/weather').then(w => {
+    if (!w || (!w.me && !w.partner)) { el.style.display = 'none'; return; }
+    const card = (x, siapa, nama) => {
+      if (!x) return '';
+      const [ic, lbl] = wxLabel(x.code);
+      return '<div class="wxcard"><div class="wxbig">' + ic + '</div><div class="wxinfo"><b>' + x.t + '° ' + lbl + '</b><span>' + esc(nama) + ' · 💧' + x.hum + '%</span></div></div>';
+    };
+    el.innerHTML = card(w.me, 'kamu', 'kotamu') + card(w.partner, 'dia', 'kota ' + pname());
+  }).catch(() => { el.style.display = 'none'; });
 }
 
 // ---------- SCHEDULE ----------
