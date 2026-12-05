@@ -92,3 +92,10 @@ Kandidat repo: design-taste/hallmark/ui-ux-pro-max untuk push visual ke 8-9/10. 
 - Verifikasi visual pin peta di headless: suntik L.marker manual via eval — geolocation mock telat kalau app sudah boot (watchPosition jalan saat load).
 - Scroller miss tab = `.misspage` (bukan #view). Games = tab `miss` (label "🎮 Main"), tidak ada tab terpisah.
 - Console error `ERR_CONNECTION_REFUSED` socket.io di log lama = jendela server mati, BUKAN bug — cek dulu server 200 apa tidak. TypeError yang beneran bug.
+
+## Pelajaran sesi polish lanjutan (commit 18e5283)
+- **TRAP CASCADE TEMA**: inline style di `documentElement` (html) KALAH sama rule CSS yang ngeset var di `body`. Custom theme bertahun mati karena ini. Kalau mau override var yang di-set di body, inline-nya harus di `document.body.style`. CSTYLES cleanup juga dua-duanya.
+- **Tema scrapbook bekerja begini**: sakura/mint/peach = tint `--paper/--paper2/--ink/--stitch/--inputbg` di `[data-theme=X] body` (rose tetap konstan — arah seni). Custom: acc→`--rose/--rose-deep/--rose-soft`, bg→`--paper/--paper2/--inputbg`. Jangan tambah hex rose hardcoded baru — pakai var biar custom theme tetap jalan.
+- Test game multiplayer di headless: inject state langsung (`ultaState = {...}; ultaOpen()`) — tak perlu dua browser.
+- Token ular tangga pakai pola board-piece: `.x:has(img.masc) { background:none }` + img overflow `bottom:55%` — bidak berdiri di atas sel.
+- kv store berisi vapid + state game per-pair (`spin:<pairid>`) — cleanup test pair harus cek kv juga.
