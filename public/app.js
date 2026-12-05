@@ -83,11 +83,15 @@ const updateTogether = () => {
   wasTogether = t;
 };
 const mkIcon = (c, letter = '') => L.divIcon({ html: `<div style="width:20px;height:20px;background:${c};border:3px solid #fff;border-radius:50%;box-shadow:0 0 10px ${c};display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:800;font-family:sans-serif">${letter}</div>`, iconSize: [20, 20], iconAnchor: [10, 10], className: '' });
+// pin maskot die-cut ala Zenly — lynx-nya yang nongol di peta, fallback dot huruf kalau gender belum diisi
+const mkPin = (u, c, letter = '') => u?.gender
+  ? L.divIcon({ html: `<img class="mapmasc" src="/m-${u.gender}-wave.png" alt="">`, iconSize: [46, 46], iconAnchor: [23, 43], className: '' })
+  : mkIcon(c, letter);
 
 // ---------- AUTH ----------
 function authScreen() {
   const urlCode = new URLSearchParams(location.search).get('join');
-  app.innerHTML = `<div class="screen"><div class="floathearts"><i>💗</i><i>🩷</i><i>❤️</i><i>💗</i><i>🩷</i></div><img class="logo lgimg lgart loginmascot" src="/couple-love.png" alt="LYNX LIFE"><h1 class="loginh1">LYNX LIFE</h1><div class="byryo">ruang rahasia kalian berdua 💕</div>
+  app.innerHTML = `<div class="screen"><div class="floathearts"><i><img src="/doodle-heart.png" alt=""></i><i><img src="/doodle-heart.png" alt=""></i><i><img src="/doodle-heart.png" alt=""></i><i><img src="/doodle-heart.png" alt=""></i><i><img src="/doodle-heart.png" alt=""></i></div><img class="logo lgimg lgart loginmascot" src="/couple-love.png" alt="LYNX LIFE"><h1 class="loginh1">LYNX LIFE</h1><div class="byryo">ruang rahasia kalian berdua 💕</div>
   <div class="card logincard"><input id="name" type="text" autocomplete="off" spellcheck="false" placeholder="nama kamu 🌸" maxlength="30"><button id="go">Masuk 💜</button>
   <button class="ghost" id="rstBtn" style="margin-top:10px">🔑 Masuk dengan kode cadangan</button>
   <div id="rstBox" style="display:none;margin-top:10px"><input id="rstIn" type="text" autocomplete="off" spellcheck="false" placeholder="Tempel kode cadanganmu"><button id="rstGo" class="mini">Pulihkan akun</button></div>
@@ -936,7 +940,7 @@ function startGeo() {
     socket?.emit('location:update', myLoc);
     geoCheck();
     if (map) {
-      if (!markers.me) { markers.me = L.marker([myLoc.lat, myLoc.lng], { icon: mkIcon('#4fd8c0', avMarker(me.user)) }).addTo(map); map.setView([myLoc.lat, myLoc.lng], 15); }
+      if (!markers.me) { markers.me = L.marker([myLoc.lat, myLoc.lng], { icon: mkPin(me.user, '#4fd8c0', avMarker(me.user)) }).addTo(map); map.setView([myLoc.lat, myLoc.lng], 15); }
       else markers.me.setLatLng([myLoc.lat, myLoc.lng]);
     }
     fitBoth(); updateTogether();
@@ -980,7 +984,7 @@ async function shareBattery() {
 
 function updatePartnerMarkers(l) {
   if (map) {
-    if (!markers.p) markers.p = L.marker([l.lat, l.lng], { icon: mkIcon('#5cc8ff', avMarker(me.partner)) }).addTo(map);
+    if (!markers.p) markers.p = L.marker([l.lat, l.lng], { icon: mkPin(me.partner, '#5cc8ff', avMarker(me.partner)) }).addTo(map);
     else markers.p.setLatLng([l.lat, l.lng]);
   }
   fitBoth();
@@ -1079,7 +1083,8 @@ function _showTab(tab, skipFx) {
   if (tab === 'uang') {
     const bulan = new Date().toLocaleDateString('id-ID', { month: 'long' });
     v.innerHTML = `<div class="list">
-      <div class="hcard">
+      <div class="hcard ucard">
+        <img class="uangart" src="${mascotFor(me.user, 'cal')}" alt="">
         <div class="hlabel"><em class="ic">🏦</em> Tabungan bersama <span class="hsub">— pot bareng, buat target kalian</span></div>
         <div class="savtop" id="savTop"><div class="skl" style="width:45%;height:28px;margin:4px auto 8px"></div><div class="skl" style="width:80%;margin:0 auto"></div></div>
         <div id="goalBox"></div>
@@ -1138,7 +1143,7 @@ function _showTab(tab, skipFx) {
       }
       slEl.innerHTML = (d.slist || []).length ? '<div class="hsub" style="margin:8px 0 2px">mutasi tabungan:</div>' + d.slist.slice(0, 5).map(row).join('') : '';
       slEl.querySelectorAll('.expdel').forEach(b => b.onclick = async () => { await api('/expense/' + b.dataset.id, { method: 'DELETE' }); loadExp(); });
-      listEl.innerHTML = (d.list || []).length ? d.list.map(row).join('') : '<div class="hsub">belum ada catatan harian bulan ini</div>';
+      listEl.innerHTML = (d.list || []).length ? d.list.map(row).join('') : `<div class="uempty"><img src="${mascotFor(me.user, 'phone')}" alt=""><span>belum ada catatan harian bulan ini — catat yuk, biar kebaca bareng</span></div>`;
       listEl.querySelectorAll('.expdel').forEach(b => b.onclick = async () => { await api('/expense/' + b.dataset.id, { method: 'DELETE' }); loadExp(); });
     };
     const post = async (kind, pot, amtEl, noteEl) => {
@@ -1163,6 +1168,7 @@ function _showTab(tab, skipFx) {
   if (tab === 'miss') {
     v.innerHTML = `<div class="misspage">
       <img class="miss-mascot" src="${mascotFor(me.user, 'love')}" alt="">
+      <img class="missdood md1" src="/doodle-heart.png" alt=""><img class="missdood md2" src="/doodle-heart.png" alt=""><img class="missdood md3" src="/doodle-heart.png" alt="">
       <button id="missBig"><span class="hb"><svg viewBox="0 0 32 30" fill="none"><path d="M16 28C16 28 2 19.5 2 9.8C2 4.9 5.8 1.5 10 1.5C12.8 1.5 15 3.2 16 5.4C17 3.2 19.2 1.5 22 1.5C26.2 1.5 30 4.9 30 9.8C30 19.5 16 28 16 28Z" fill="url(#hgrad)" stroke="#fff" stroke-width="2.8" stroke-dasharray="4.5 3.2" stroke-linejoin="round"/><defs><linearGradient id="hgrad" x1="2" y1="1.5" x2="30" y2="28"><stop stop-color="#ff8faa"/><stop offset=".55" stop-color="#f2355f"/><stop offset="1" stop-color="#d11748"/></linearGradient></defs></svg></span><span id="tapN"></span></button>
       <div class="muted">tap berkali-kali buat sinyal lebih kuat</div>
       <div class="missstats" id="missStats"></div>
@@ -1348,7 +1354,7 @@ function _showTab(tab, skipFx) {
   }
   if (tab === 'ai') {
     v.innerHTML = `<div id="chat">
-      <div class="aihead"><div class="aiavatar aiart" id="aiprof" style="cursor:pointer"><img src="${mascotFor(me.user, 'phone')}" alt=""></div><div style="cursor:pointer" id="aiprof2"><b>${esc(me.user.ai_name || 'AI')}</b><span>${me.user.ai_name ? 'bestie AI-mu · tap = profil' : 'tap = kasih nama'}</span></div>
+      <div class="aihead"><div class="aiavatar aiart" id="aiprof" style="cursor:pointer"><img src="/robot.png" alt=""></div><div style="cursor:pointer" id="aiprof2"><b>${esc(me.user.ai_name || 'AI')}</b><span>${me.user.ai_name ? 'bestie AI-mu · tap = profil' : 'tap = kasih nama'}</span></div>
       <button id="vmode" class="mini" title="Mode suara: ngobrol hands-free">🎙️</button>
       <button id="aiToggle" class="mini">${me.user.ai_enabled ? '🔊 ON' : '🔇 OFF'}</button></div>
       <div id="msgs"></div>
@@ -1356,6 +1362,7 @@ function _showTab(tab, skipFx) {
       <div id="chatform"><button id="micBtn">🎤</button><input id="cin" placeholder="Tulis pesan…" maxlength="500"><button id="csend">➤</button></div></div>`;
     if (!chatMsgs.length) chatMsgs.push({ role: 'ai', text: `Hai ${me.user.name}! Aku ${aiName()} ✦ mau ngobrol apa? Tanya jadwal atau lokasi ${pname()} juga bisa.`, ts: Date.now() });
     renderMsgs();
+    if (chatMsgs.length <= 1) $('#msgs').insertAdjacentHTML('afterbegin', `<div class="aihero"><img src="/robot.png" alt=""><b>${esc(aiName())}</b><span>bestie AI kalian — robot kecil yang nemenin di semua stiker ✦</span></div>`);
     document.querySelectorAll('#chips .chip').forEach(c => c.onclick = () => { $('#cin').value = c.textContent; sendChat(); });
     $('#csend').onclick = sendChat; $('#cin').onkeydown = e => { if (e.key === 'Enter') sendChat(); };
     $('#aiToggle').onclick = async (e) => {
@@ -1378,19 +1385,24 @@ function _showTab(tab, skipFx) {
 function renderKita(v) {
   v.innerHTML = `<div class="list">
     <div class="kitahero">
+      <span class="khground gl"></span><span class="khground gr"></span>
       ${me.user.gender && me.partner?.gender ? `
       <img class="khm asc-left" src="${mascotFor(me.user, 'love')}" alt="">
       <div class="khmid">
+        <img class="khheart" src="/doodle-heart.png" alt="">
         <div class="khday">${daysTogether()}</div>
         <div class="khlbl">hari bareng ${me.partner ? '💕 ' + esc(me.partner.name) : ''}</div>
-        <div class="khheart">💗</div>
       </div>
       <img class="khm asc-right" src="${mascotFor(me.partner, 'love')}" alt="">` : `
       <img class="khm-single" src="/couple-love.png" alt="">
       <div class="khmid">
+        <img class="khheart" src="/doodle-heart.png" alt="">
         <div class="khday">${daysTogether()}</div>
         <div class="khlbl">hari bareng ${me.partner ? '💕 ' + esc(me.partner.name) : ''}</div>
       </div>`}
+      <img class="khdood kd1" src="/doodle-heart.png" alt="">
+      <img class="khdood kd2" src="/doodle-heart.png" alt="">
+      <img class="khdood kd3" src="/doodle-heart.png" alt="">
     </div>
     <div class="msect"><b><em class="ic">💕</em> Kalian</b>
       <div class="srow"><span><em class="ic">💕</em>Bareng</span><b>hari ke-${daysTogether()}</b></div>
@@ -1525,7 +1537,7 @@ function renderKita(v) {
     const srcIco = { mem: '🖼️', chat: '💬', foto: '📸', pin: '📌' };
     const delUrl = { mem: '/memory/', chat: '/msg/', foto: '/photo/', pin: '/pin/' };
     grid.innerHTML = (g?.list || []).length ? g.list.map(m => `<div class="galcell"><img alt="foto chat" src="${m.img}" loading="lazy" alt=""><span class="galsrc">${srcIco[m.src] || '🖼️'} ${esc(m.caption || m.by_name || '')}</span>${m.uid === me.user.id ? `<b class="galdel" data-src="${m.src}" data-id="${m.id}">×</b>` : ''}</div>`).join('')
-      : '<div class="hsub">belum ada foto — kirim foto di chat atau momen di Home 📸</div>';
+      : `<div class="uempty"><img src="${mascotFor(me.user, 'phone')}" alt=""><span>belum ada foto — kirim foto di chat atau momen di Home 📸</span></div>`;
     grid.querySelectorAll('.galcell img').forEach(im => im.onclick = () => photoViewer(im.src));
     grid.querySelectorAll('.galdel').forEach(b => b.onclick = async (e) => {
       e.stopPropagation();
@@ -1550,7 +1562,7 @@ function renderKita(v) {
       ['📌', (pins || []).length, 'tempat favorit'],
       ['✊', w('suit'), 'suit (kamu–dia)'],
       ['⭕', w('ttt'), 'xoxo (kamu–dia)'],
-    ].map(([e, n, l]) => `<div class="statcell"><b>${e} ${n}</b><span>${l}</span></div>`).join('');
+    ].map(([e, n, l]) => `<div class="statcell"><b><em class="se">${e}</em> <span class="sn">${n}</span></b><span>${l}</span></div>`).join('');
   })();
   q('#bakBtn').onclick = () => { const b = q('#bakBox'); b.style.display = b.style.display === 'none' ? '' : 'none'; };
   q('#bakCopy').onclick = async () => {
@@ -1739,8 +1751,9 @@ function renderHomeBody(v, d) {
   const hr = new Date().getHours(), darkT = document.documentElement.dataset.theme === 'night';
   const mMood = (hr >= 23 || hr < 6 || darkT) ? 'sleep' : (!answered ? 'letter' : (p.mood ? 'happy' : 'idle'));
   const greet = { sleep: 'udah larut — istirahat dulu ya 💤', letter: 'ada pertanyaan baru — jawab bareng yuk ✉️', happy: `dia lagi ${p.mood} — semoga harimu lembut 💜`, idle: 'siap nemenin hari kalian 🐾' };
+  const mPose = { sleep: 'love', letter: 'phone', happy: 'love', idle: 'wave' }[mMood];
   v.innerHTML = `<div class="home">
-    <div class="mascot"><img class="msvg" src="${mascotFor(me.partner)}" alt=""><div class="mtxt"><span class="mascot-hi">Hai ${esc(me.user.name)}!</span>${greet[mMood]}</div></div>
+    <div class="mascot"><img class="msvg" src="${mascotFor(me.partner, mPose)}" alt=""><div class="mtxt"><span class="mascot-hi">Hai ${esc(me.user.name)}!</span>${greet[mMood]}</div></div>
     ${pushAskHtml()}
     ${isMday ? `<div class="hcard mday">🎂 <b>Monthsary ke-${mNum}!</b><span>${mNum} bulan kalian bareng 💕</span></div>` : ''}
     ${bdayBanner}
@@ -2466,7 +2479,7 @@ function initMap() {
   map.on('dragstart zoomstart', () => { mapUserMoved = true; });
   // OSM tiles + tint custom via CSS (look "buatan kita" tanpa API key — CARTO sekarang butuh key)
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
-  if (myLoc) { markers.me = L.marker([myLoc.lat, myLoc.lng], { icon: mkIcon('#4fd8c0', avMarker(me.user)) }).addTo(map); map.setView([myLoc.lat, myLoc.lng], 15); }
+  if (myLoc) { markers.me = L.marker([myLoc.lat, myLoc.lng], { icon: mkPin(me.user, '#4fd8c0', avMarker(me.user)) }).addTo(map); map.setView([myLoc.lat, myLoc.lng], 15); }
   api('/partner/location').then(d => { if (d?.lat != null) { partnerLoc = d; lastSync = Date.now(); updatePartnerMarkers(d); if (d.trail?.length) { trailLine?.remove(); trailLine = L.polyline(d.trail.map(t => [t.lat, t.lng]), { color: '#5cc8ff', weight: 3, opacity: .5, dashArray: '6 8' }).addTo(map); } } });
   loadPins();
   renderWxStrip();
@@ -2631,7 +2644,7 @@ let chatMsgs = [];
 const msgTime = (ts) => new Date(ts).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 const msgRow = (m) => `
   <div class="mrow ${m.role}">
-    ${m.role === 'ai' ? '<div class="mavatar">✦</div>' : ''}
+    ${m.role === 'ai' ? '<div class="mavatar"><img src="/robot.png" alt=""></div>' : ''}
     <div class="mgroup">
       <div class="msg ${m.role}">${m.typing ? (m.text ? esc(m.text) + '<span class="ai-cursor">▍</span>' : '<span class="dots"><i></i><i></i><i></i></span>') : esc(m.text)}</div>
       <div class="mtime">${m.typing ? esc(aiName()) + ' mengetik…' : msgTime(m.ts)}</div>
@@ -2717,7 +2730,7 @@ function enterLive() {
     <button id="alx" title="Tutup">✕</button>
     <div class="alorb listening" id="alorb">
       <div class="alring r1"></div><div class="alring r2"></div><div class="alring r3"></div>
-      <img src="${mascotFor(me.user, 'phone')}" alt="" class="almasc">
+      <img src="/robot.png" alt="" class="almasc">
       <div class="alwave" id="alwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
     <div class="alstate" id="alstate">membangunkan ${esc(aiName())}…</div>
