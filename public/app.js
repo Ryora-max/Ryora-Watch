@@ -618,7 +618,7 @@ function connectSocket() {
     if (liveMode !== 'off') { liveFlush(d.text); }
     else if (me.user?.ai_enabled) speak(d.text, () => {
       if (voiceMode && currentTab === 'ai') {
-        try { aiRec?.start(); $('#micBtn')?.classList.add('rec'); } catch {}
+        try { aiRec?.start(); } catch {}
       }
     });
   });
@@ -1399,6 +1399,11 @@ function _showTab(tab, skipFx) {
         liveListen();
       }
     };
+    // LANGSUNG NGOBROL — masuk tab AI = mic otomatis nyala, nol ketukan.
+    // hormati mute (ai_enabled off); kalau izin ditolak, error handler balikin orb ke idle sopan.
+    ensureAIRec();
+    const _SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (_SR && me.user.ai_enabled && liveMode === 'off') { voiceMode = true; liveListen(); }
     return;
   }
   if (tab === 'kita') return renderKita(v);
@@ -2698,19 +2703,18 @@ async function sendChat() {
   if (me.user.ai_enabled) speak(reply, () => {
     // voice mode: abis jawab → mic nyala lagi buat lanjut ngobrol
     if (voiceMode && currentTab === 'ai') {
-      try { aiRec?.start(); $('#micBtn')?.classList.add('rec'); } catch {}
+      try { aiRec?.start(); } catch {}
     }
   });
 }
 
 let voiceMode = false, aiRec = null;
-function setupMic(btnSel, inputSel) {
+function ensureAIRec() {
+  if (aiRec) return aiRec;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const btn = $(btnSel);
-  if (!SR) { btn.disabled = true; return; }
+  if (!SR) return null;
   const rec = new SR(); rec.lang = 'id-ID'; rec.interimResults = true; rec.continuous = true;
   aiRec = rec;
-  btn.onclick = () => enterLive();
   rec.onresult = (e) => {
     let interim = '', final = '';
     for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -2721,58 +2725,25 @@ function setupMic(btnSel, inputSel) {
       liveInterim(interim || final);
       if (final.trim()) liveUserSaid(final.trim());
     } else if (final.trim()) {
-      $(inputSel).value = final.trim(); sendChat();
+      const cin = $('#cin'); if (cin) cin.value = final.trim(); sendChat();
     }
   };
   rec.onend = () => {
-    btn.classList.remove('rec');
-    if (liveMode === 'listening') setTimeout(() => { try { rec.start(); btn.classList.add('rec'); } catch {} }, 250);
+    if (liveMode === 'listening') setTimeout(() => { try { rec.start(); } catch {} }, 250);
   };
   rec.onerror = (ev) => {
-    btn.classList.remove('rec');
     if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
       if (liveMode !== 'off') { toast('Mic butuh izin — aktifin di browser ya 🎤'); exitLive(); }
     } else if (liveMode === 'listening') {
-      setTimeout(() => { try { rec.start(); btn.classList.add('rec'); } catch {} }, 600);
+      setTimeout(() => { try { rec.start(); } catch {} }, 600);
     }
   };
+  return rec;
 }
 
 // ---------- AI LIVE — ngobrol suara real-time ala Gemini Live ----------
 // state machine: off → listening → thinking → speaking → listening …
 let liveMode = 'off', liveSpoken = 0, liveTtsQ = [], liveTtsBusy = false;
-function enterLive() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return toast('Browser kamu belum support mic-live — pakai Chrome ya 🎤');
-  if (!me.user.ai_enabled) { me.user.ai_enabled = true; api('/ai/toggle', { method: 'POST', body: { on: true } }); if ($('#aiToggle')) $('#aiToggle').textContent = '🔊 ON'; }
-  voiceMode = true;
-  if ($('#aiLive')) return;
-  const el = document.createElement('div');
-  el.id = 'aiLive'; el.className = 'ailive';
-  el.innerHTML = `
-    <div class="altape"></div>
-    <button id="alx" title="Tutup">✕</button>
-    <div class="alorb listening" id="alorb">
-      <div class="alring r1"></div><div class="alring r2"></div><div class="alring r3"></div>
-      <img src="/robot.png" alt="" class="almasc">
-      <div class="alwave" id="alwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    </div>
-    <div class="alstate" id="alstate">membangunkan ${esc(aiName())}…</div>
-    <div class="altrans" id="altrans"></div>
-    <div class="alreply" id="alreply"></div>
-    <div class="alhint">ketuk orb buat interupsi · ✕ buat selesai</div>`;
-  document.body.appendChild(el);
-  el.querySelector('#alx').onclick = exitLive;
-  el.querySelector('#alorb').onclick = () => {
-    if (liveMode === 'speaking' || liveMode === 'thinking') {
-      liveTtsQ = []; liveTtsBusy = false;
-      try { speechSynthesis?.cancel(); } catch {}
-      try { ttsAudio?.pause(); } catch {}
-      liveListen();
-    }
-  };
-  liveListen();
-}
 function exitLive() {
   liveMode = 'off'; voiceMode = false; liveTtsQ = []; liveTtsBusy = false;
   try { aiRec?.stop(); } catch {}
@@ -2795,7 +2766,7 @@ function liveListen() {
   setLiveState('listening', 'dengerin… ngomong aja 🎤');
   const rp = $('#alreply'); if (rp) rp.textContent = '';
   const tr = $('#altrans'); if (tr) tr.textContent = '';
-  try { aiRec?.start(); $('#micBtn')?.classList.add('rec'); } catch {}
+  try { aiRec?.start(); } catch {}
 }
 function liveInterim(txt) {
   const t = $('#altrans'); if (t) t.textContent = txt ? '“' + txt + '”' : '';
@@ -2826,7 +2797,7 @@ function liveFeed(fullText) {
   }
 }
 function liveFlush(fullText) {
-  if (!$('#aiLive')) return;
+  if (!$('#alorb')) return;
   const rest = fullText.slice(liveSpoken).trim();
   if (rest.length > 1) liveTtsQ.push(rest);
   liveSpoken = fullText.length;
