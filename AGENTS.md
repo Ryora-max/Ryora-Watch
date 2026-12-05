@@ -99,3 +99,11 @@ Kandidat repo: design-taste/hallmark/ui-ux-pro-max untuk push visual ke 8-9/10. 
 - Test game multiplayer di headless: inject state langsung (`ultaState = {...}; ultaOpen()`) — tak perlu dua browser.
 - Token ular tangga pakai pola board-piece: `.x:has(img.masc) { background:none }` + img overflow `bottom:55%` — bidak berdiri di atas sel.
 - kv store berisi vapid + state game per-pair (`spin:<pairid>`) — cleanup test pair harus cek kv juga.
+
+## Pelajaran test harness + voice-first (Des 2026, sesi rombak AI)
+- Test pair INSERT manual harus status 'sealed' di tabel pairs — 'paired' bikin boot mentok di pairScreen. Kolom wajib: id, code, status, created_at.
+- Token auth = localStorage.cw_token. Bypass onboarding: cw_setup_done=1. Tour overlay: klik tombol 'Lewati' (tidak ada flag).
+- Inject token HARUS eval terpisah dari location.reload — eval yang me-reload sering hilang tak ter eksekusi di playwright-cli Windows.
+- Drawer tutup: document.getElementById('drawer').style.display='none' (bukan class .open).
+- Voice AI: ensureAIRec() idempoten pembuat aiRec — JANGAN PERNAH hapus tanpa ganti, STT mati diam-diam (orb tampak listening tapi tidak ada recognition). Auto-start listening di renderAI adalah fitur 'langsung ngobrol' — jangan dihapus.
+- Frame discipline: user benci elemen overflow/kepotong — maskot peek (top negatif/absolute keluar card) dilarang. Semua maskot harus di dalam kontainer. Verifikasi zoom screenshot.
