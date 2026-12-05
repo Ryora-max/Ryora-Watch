@@ -608,7 +608,8 @@ function connectSocket() {
     if (i >= 0) chatMsgs.splice(i, 1, { role: 'ai', text: d.text, ts: Date.now() });
     else chatMsgs.push({ role: 'ai', text: d.text, ts: Date.now() });
     renderMsgs();
-    if (me.user?.ai_enabled) speak(d.text, () => {
+    if (liveMode !== 'off') { liveFlush(d.text); }
+    else if (me.user?.ai_enabled) speak(d.text, () => {
       if (voiceMode && currentTab === 'ai') {
         try { aiRec?.start(); $('#micBtn')?.classList.add('rec'); } catch {}
       }
@@ -617,6 +618,7 @@ function connectSocket() {
   socket.on('ai:gchunk', (d) => {
     const bub = document.querySelector('.aitpx .aibub');
     if (bub) bub.innerHTML = esc(d.text) + '<span class="ai-cursor">▍</span>';
+    if (liveMode !== 'off') liveFeed(d.text);
   });
   socket.on('ai:typing', (d) => {
     const list = $('#cmlist'); if (!list) return;
@@ -1364,22 +1366,9 @@ function _showTab(tab, skipFx) {
       toast(me.user.ai_enabled ? 'Suara AI aktif' : 'Suara AI dimatikan');
     };
     $('#aiprof').onclick = aiProfile; $('#aiprof2').onclick = aiProfile;
-    $('#vmode').onclick = () => {
-      voiceMode = !voiceMode;
-      $('#vmode').classList.toggle('on', voiceMode);
-      if (voiceMode) {
-        if (!me.user.ai_enabled) { me.user.ai_enabled = true; api('/ai/toggle', { method: 'POST', body: { on: true } }); $('#aiToggle').textContent = '🔊 ON'; }
-        toast(`🎙️ Mode suara — ngobrol terus sama ${aiName()}, ketuk lagi buat berhenti`, 4000);
-        try { aiRec?.start(); $('#micBtn').classList.add('rec'); } catch {}
-      } else {
-        try { aiRec?.stop(); speechSynthesis?.cancel(); ttsAudio?.pause(); } catch {}
-        toast('Mode suara mati');
-      }
-    };
+    $('#vmode').onclick = () => enterLive();
     setupMic('#micBtn', '#cin');
     // mic = mode ngobrol kontinyu — bukan mic sekali terus berhenti
-    $('#micBtn').onclick = () => $('#vmode').click();
-    $('#micBtn').title = 'Ketuk = ngobrol terus sama ' + aiName();
     return;
   }
   if (tab === 'kita') return renderKita(v);
@@ -2656,11 +2645,143 @@ function setupMic(btnSel, inputSel) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const btn = $(btnSel);
   if (!SR) { btn.disabled = true; return; }
-  const rec = new SR(); rec.lang = 'id-ID'; rec.interimResults = false;
+  const rec = new SR(); rec.lang = 'id-ID'; rec.interimResults = true; rec.continuous = true;
   aiRec = rec;
-  btn.onclick = () => { btn.classList.add('rec'); try { rec.start(); } catch {} };
-  rec.onresult = (e) => { $(inputSel).value = e.results[0][0].transcript; sendChat(); };
-  rec.onend = rec.onerror = () => btn.classList.remove('rec');
+  btn.onclick = () => enterLive();
+  rec.onresult = (e) => {
+    let interim = '', final = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) final += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    if (liveMode !== 'off') {
+      liveInterim(interim || final);
+      if (final.trim()) liveUserSaid(final.trim());
+    } else if (final.trim()) {
+      $(inputSel).value = final.trim(); sendChat();
+    }
+  };
+  rec.onend = () => {
+    btn.classList.remove('rec');
+    if (liveMode === 'listening') setTimeout(() => { try { rec.start(); btn.classList.add('rec'); } catch {} }, 250);
+  };
+  rec.onerror = (ev) => {
+    btn.classList.remove('rec');
+    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+      if (liveMode !== 'off') { toast('Mic butuh izin — aktifin di browser ya 🎤'); exitLive(); }
+    } else if (liveMode === 'listening') {
+      setTimeout(() => { try { rec.start(); btn.classList.add('rec'); } catch {} }, 600);
+    }
+  };
+}
+
+// ---------- AI LIVE — ngobrol suara real-time ala Gemini Live ----------
+// state machine: off → listening → thinking → speaking → listening …
+let liveMode = 'off', liveSpoken = 0, liveTtsQ = [], liveTtsBusy = false;
+function enterLive() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return toast('Browser kamu belum support mic-live — pakai Chrome ya 🎤');
+  if (!me.user.ai_enabled) { me.user.ai_enabled = true; api('/ai/toggle', { method: 'POST', body: { on: true } }); if ($('#aiToggle')) $('#aiToggle').textContent = '🔊 ON'; }
+  voiceMode = true;
+  if ($('#aiLive')) return;
+  const el = document.createElement('div');
+  el.id = 'aiLive'; el.className = 'ailive';
+  el.innerHTML = `
+    <div class="altape"></div>
+    <button id="alx" title="Tutup">✕</button>
+    <div class="alorb listening" id="alorb">
+      <div class="alring r1"></div><div class="alring r2"></div><div class="alring r3"></div>
+      <img src="${mascotFor(me.user, 'phone')}" alt="" class="almasc">
+      <div class="alwave" id="alwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="alstate" id="alstate">membangunkan ${esc(aiName())}…</div>
+    <div class="altrans" id="altrans"></div>
+    <div class="alreply" id="alreply"></div>
+    <div class="alhint">ketuk orb buat interupsi · ✕ buat selesai</div>`;
+  document.body.appendChild(el);
+  el.querySelector('#alx').onclick = exitLive;
+  el.querySelector('#alorb').onclick = () => {
+    if (liveMode === 'speaking' || liveMode === 'thinking') {
+      liveTtsQ = []; liveTtsBusy = false;
+      try { speechSynthesis?.cancel(); } catch {}
+      try { ttsAudio?.pause(); } catch {}
+      liveListen();
+    }
+  };
+  liveListen();
+}
+function exitLive() {
+  liveMode = 'off'; voiceMode = false; liveTtsQ = []; liveTtsBusy = false;
+  try { aiRec?.stop(); } catch {}
+  try { speechSynthesis?.cancel(); } catch {}
+  try { ttsAudio?.pause(); } catch {}
+  $('#aiLive')?.remove();
+  $('#vmode')?.classList.remove('on');
+}
+function setLiveState(s, label) {
+  liveMode = s;
+  const orb = $('#alorb'), st = $('#alstate');
+  if (!orb) return;
+  orb.className = 'alorb ' + s;
+  if (st && label) st.textContent = label;
+}
+function liveListen() {
+  if (!$('#aiLive')) return;
+  setLiveState('listening', 'dengerin… ngomong aja 🎤');
+  const rp = $('#alreply'); if (rp) rp.textContent = '';
+  const tr = $('#altrans'); if (tr) tr.textContent = '';
+  try { aiRec?.start(); $('#micBtn')?.classList.add('rec'); } catch {}
+}
+function liveInterim(txt) {
+  const t = $('#altrans'); if (t) t.textContent = txt ? '“' + txt + '”' : '';
+}
+function liveUserSaid(txt) {
+  liveInterim('');
+  try { aiRec?.stop(); } catch {}
+  setLiveState('thinking', aiName() + ' mikir…');
+  liveSpoken = 0; liveTtsQ = []; liveTtsBusy = false;
+  if ($('#cin')) $('#cin').value = txt;
+  sendChat();
+}
+// TTS streaming per-kalimat: begitu satu kalimat lengkap → langsung dibacakan,
+// nggak nunggu jawaban panjang selesai. Ini kunci rasa "live".
+function liveFeed(fullText) {
+  if (!$('#aiLive')) return;
+  if (liveMode === 'thinking') setLiveState('speaking', aiName() + ' ngomong…');
+  const rp = $('#alreply'); if (rp) rp.textContent = fullText;
+  const rest = fullText.slice(liveSpoken);
+  let m, lastEnd = 0;
+  const re = /[^.!?…\n]+[.!?…]+["')\]]?(?=\s|$)/g;
+  while ((m = re.exec(rest))) lastEnd = re.lastIndex;
+  if (lastEnd > 0) {
+    const sentences = rest.slice(0, lastEnd);
+    sentences.split(/(?<=[.!?…]["')\]]?)\s+/).forEach(s => { if (s.trim().length > 1) liveTtsQ.push(s.trim()); });
+    liveSpoken += lastEnd;
+    liveTtsPump();
+  }
+}
+function liveFlush(fullText) {
+  if (!$('#aiLive')) return;
+  const rest = fullText.slice(liveSpoken).trim();
+  if (rest.length > 1) liveTtsQ.push(rest);
+  liveSpoken = fullText.length;
+  liveTtsPump();
+}
+function liveTtsPump() {
+  if (!$('#aiLive')) { liveTtsQ = []; return; }
+  if (liveTtsBusy || !liveTtsQ.length) {
+    if (!liveTtsBusy && !liveTtsQ.length && liveMode === 'speaking' && !document.querySelector('.aitpx')) liveListen();
+    return;
+  }
+  liveTtsBusy = true;
+  const s = liveTtsQ.shift();
+  speak(s, () => {
+    liveTtsBusy = false;
+    if (!$('#aiLive')) return;
+    if (liveTtsQ.length) liveTtsPump();
+    else if (!document.querySelector('.aitpx')) liveListen();
+    else setTimeout(() => liveTtsPump(), 300);
+  });
 }
 
 // ---------- PROFIL AI (nama, cowo/cewe, suara) ----------
