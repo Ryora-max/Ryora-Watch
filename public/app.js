@@ -360,17 +360,7 @@ async function mainUI() {
   pingLoop();
   tour();
   // Web Push — subscribe kalau notif udah diizinin
-  (async () => {
-    try {
-      if (!('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'granted') return;
-      const { key } = await api('/push/vapid'); if (!key) return;
-      const reg = await navigator.serviceWorker.ready;
-      const b64 = key.replace(/-/g, '+').replace(/_/g, '/');
-      const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw });
-      await api('/push/sub', { method: 'POST', body: { sub: sub.toJSON() } });
-    } catch {}
-  })();
+  subscribePush();
   if (location.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(location.hostname))
     banner('⚠️ GPS butuh HTTPS — buka via localhost atau tunnel (cloudflared/ngrok)');
   clearInterval(remindTimer);
@@ -1712,6 +1702,27 @@ async function quizMenu() {
 // ---------- HOME / WIDGET DASHBOARD ----------
 // /api/home itu berat (~2d) — render 2-fase: paint cache instan, fetch segar di background
 // lalu paint ulang. Balik ke Home kerasa instan, data tetep update.
+// berlangganan web push — return true kalau tercatat di server
+async function subscribePush() {
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'granted') return false;
+    const { key } = await api('/push/vapid'); if (!key) return false;
+    const reg = await navigator.serviceWorker.ready;
+    const b64 = key.replace(/-/g, '+').replace(/_/g, '/');
+    const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw });
+    await api('/push/sub', { method: 'POST', body: { sub: sub.toJSON() } });
+    return true;
+  } catch { return false; }
+}
+// kartu kontekstual — klik user = gestur asli, prompt browser tampil reliable
+function pushAskHtml() {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'default') return '';
+  if ((Date.now() - +(localStorage.cw_pushask_snooze || 0)) < 7 * 86400000) return '';
+  return '<div class="hcard pushask"><span>🔔 Nyalain notif yuk — biar kamu tahu pas dia kangen atau kirim pesan, walau app ketutup</span>' +
+    '<div class="hqin" style="margin-top:6px"><button id="pushYes" class="mini">🔔 Nyalain</button><b id="pushNo" class="nx">×</b></div></div>';
+}
+
 async function renderHome(v) {
   if (homeLast) renderHomeBody(v, homeLast);
   else v.innerHTML = `<div class="home"><div class="hskel"><i></i><i></i><i></i><i></i></div></div>`;
@@ -1741,6 +1752,7 @@ function renderHomeBody(v, d) {
   const greet = { sleep: 'udah larut — istirahat dulu ya 💤', letter: 'ada pertanyaan baru — jawab bareng yuk ✉️', happy: `dia lagi ${p.mood} — semoga harimu lembut 💜`, idle: 'siap nemenin hari kalian 🐾' };
   v.innerHTML = `<div class="home">
     <div class="mascot"><img class="msvg" src="${mascotFor(me.partner)}" alt=""><div class="mtxt"><span class="mascot-hi">Hai ${esc(me.user.name)}!</span>${greet[mMood]}</div></div>
+    ${pushAskHtml()}
     ${isMday ? `<div class="hcard mday">🎂 <b>Monthsary ke-${mNum}!</b><span>${mNum} bulan kalian bareng 💕</span></div>` : ''}
     ${bdayBanner}
     <div class="hcard pcard">
@@ -1837,6 +1849,23 @@ function renderHomeBody(v, d) {
   });
   $('#hWrap2') && ($('#hWrap2').onclick = () => wrappedModal());
   $('#hAsk').onclick = () => { socket.emit('photo:request'); toast(`Nanya ${pname()} lagi apa 📸…`); };
+  const pushYes = $('#pushYes');
+  if (pushYes) pushYes.onclick = async () => {
+    const card = pushYes.closest('.pushask');
+    pushYes.disabled = true; pushYes.textContent = '…';
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') {
+      const ok = await subscribePush();
+      toast(ok ? '🔔 Notif nyala! Kamu bakal tahu pas dia kangen 💕' : '🔔 Izin oke — coba lagi nanti ya', 4000);
+      card?.remove();
+    } else {
+      toast('Notif ke-block — nyalain manual di pengaturan browser ya 🥺', 5000);
+      localStorage.cw_pushask_snooze = Date.now() - 6 * 86400000;
+      card?.remove();
+    }
+  };
+  const pushNo = $('#pushNo');
+  if (pushNo) pushNo.onclick = () => { localStorage.cw_pushask_snooze = Date.now(); pushNo.closest('.pushask')?.remove(); };
   api('/weather').then(w => {
     const el2 = $('#hWx'); if (!el2 || !w) return;
     const wd = (x) => x ? (x.code >= 60 ? '🌧️' : x.code >= 50 ? '🌦️' : x.code >= 3 ? '☁️' : x.code ? '⛅' : '☀️') + x.t + '°' : null;
@@ -3209,7 +3238,7 @@ const applyTheme = () => {
 };
 applyTheme();
 setInterval(applyTheme, 60000);
-if (typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission();
+// izin notif diminta kontekstual lewat kartu di home (pushAskHtml) — prompt tanpa gestur diabaikan browser
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 // viewport dinamis — keyboard iOS menyusutkan layar, input chat tetap kelihatan
 const setVH = () => document.documentElement.style.setProperty('--vh', (window.visualViewport?.height || innerHeight) + 'px');
