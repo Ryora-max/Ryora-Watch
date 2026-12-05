@@ -107,3 +107,11 @@ Kandidat repo: design-taste/hallmark/ui-ux-pro-max untuk push visual ke 8-9/10. 
 - Drawer tutup: document.getElementById('drawer').style.display='none' (bukan class .open).
 - Voice AI: ensureAIRec() idempoten pembuat aiRec — JANGAN PERNAH hapus tanpa ganti, STT mati diam-diam (orb tampak listening tapi tidak ada recognition). Auto-start listening di renderAI adalah fitur 'langsung ngobrol' — jangan dihapus.
 - Frame discipline: user benci elemen overflow/kepotong — maskot peek (top negatif/absolute keluar card) dilarang. Semua maskot harus di dalam kontainer. Verifikasi zoom screenshot.
+
+## 🔥 Fix crash-loop deploy (3392ec6, Des 2026) — pelajaran penting
+Server pernah crash-loop ratusan kali/hari (mati-hidup tiap 30-90d). Akar masalah GANDA:
+1. `boot.js` zombie-killer dulu BUTA — taskkill apapun di :3000 termasuk instance sehat → 2 instance saling bunuh tanpa henti. Sekarang health-check HTTP dulu: respons apapun = sehat = exit sopan.
+2. Watcher exit-handler tidak cek identitas proses (`server !== child`) — proses lama yang digantikan tetap memicu spawn → populasi meledak. WAJIB pertahankan identity check ini kalau edit watch.cjs!
+3. `restart()` harus tunggu exit event betulan, bukan tebak timeout.
+4. Watcher TIDAK pernah update dirinya sendiri — setelah edit watch.cjs, proses watcher harus dibunuh manual (loop.bat bangunkan dalam 10d). Cari pid: powershell Win32_Process filter CommandLine match watch.cjs. MSYS_NO_PATHCONV=1 untuk taskkill di Git Bash!
+5. `deploy/watch.log` di disk STALE (logging ke jendela cmd loop.bat, bukan file). Verifikasi stabilitas: netstat pid :3000 harus SAMA selama 5+ menit.
