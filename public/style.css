@@ -2053,3 +2053,8 @@ input[type=range]::-webkit-slider-thumb { box-shadow:0 1px 4px rgba(194,55,87,.3
 .aistage.compact .almasc { width:66px; height:66px; }
 .aistage.compact .alstate { font-size:12.5px; margin-top:5px; }
 .aistage.compact .altrans { font-size:11.5px; min-height:13px; }
+
+/* FIX KRITIS: sheet .settings harus overlay absolute — scrapbook .card{position:relative}
+   menimpa .settings{position:absolute} sehingga semua sheet (profil AI/gear/dll)
+   jatuh ke bawah viewport dan tak terjangkau user */
+.settings { position:absolute !important; top:16px; left:16px; right:16px; z-index:600; }
