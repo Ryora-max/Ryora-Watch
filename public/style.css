@@ -2119,3 +2119,11 @@ input[type=range]::-webkit-slider-thumb { box-shadow:0 1px 4px rgba(194,55,87,.3
 @keyframes capreveal { 0% { opacity:0; transform:translateY(9px); } 100% { opacity:1; transform:none; } }
 .caprow.capnew { animation:capnew .55s cubic-bezier(.2,1.5,.4,1) backwards; }
 @keyframes capnew { 0% { transform:scale(.7); opacity:0; } 100% { transform:scale(1); opacity:1; } }
+
+/* === 2D MASCOTS — overlay & menu === */
+.nobmasc { width:52px; height:52px; object-fit:contain; display:block; margin:2px auto 0; animation:mbob 2.4s ease-in-out infinite; }
+.nobmasc.foc { width:60px; height:60px; margin-top:4px; }
+.jside { display:flex; align-items:center; gap:10px; }
+.jmasc { width:44px; height:44px; object-fit:contain; animation:mbob 2.2s ease-in-out infinite; }
+.jside:last-child .jmasc { animation-delay:.5s; }
+.hmasc { width:34px; height:34px; object-fit:contain; vertical-align:-8px; margin-left:6px; }

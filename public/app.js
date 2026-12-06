@@ -564,7 +564,7 @@ function connectSocket() {
   // fokus bareng — timer sinkron dua HP
   socket.on('focus:go', ({ from, at, dur }) => {
     const el = document.createElement('div'); el.className = 'nobarOv';
-    el.innerHTML = `<div class="nobx"><b>📵 FOKUS BARENG</b><div class="focring"><span class="nbn" id="focT"></span></div><i>mulai sama ${esc(from)} — hp diemin dulu ya</i><button class="mini ghost" id="focOut" style="width:auto;padding:8px 20px">keluar</button></div>`;
+    el.innerHTML = `<div class="nobx"><b>📵 FOKUS BARENG</b><img class="nobmasc foc" src="${mascotFor(me.user, 'phone')}" alt=""><div class="focring"><span class="nbn" id="focT"></span></div><i>mulai sama ${esc(from)} — hp diemin dulu ya</i><button class="mini ghost" id="focOut" style="width:auto;padding:8px 20px">keluar</button></div>`;
     document.body.appendChild(el);
     ding(); navigator.vibrate?.([300, 100, 300]);
     const t = el.querySelector('#focT');
@@ -604,7 +604,7 @@ function connectSocket() {
     // janken overlay — tangan goyang 3x "yo-ko-sho!" baru reveal, dua HP lihat bersamaan
     const ov = document.createElement('div'); ov.className = 'nobarOv';
     ov.innerHTML = `<div class="nobx"><b>✊✋✌️ SUIT!</b>
-      <div class="janken"><span class="jhand me" id="jme">✊</span><span class="jvs">VS</span><span class="jhand them" id="jthem">✊</span></div>
+      <div class="janken"><span class="jside"><img class="jmasc" src="${mascotFor(me.user, 'love')}" alt=""><span class="jhand me" id="jme">✊</span></span><span class="jvs">VS</span><span class="jside"><span class="jhand them" id="jthem">✊</span><img class="jmasc" src="${mascotFor(me.partner, 'love')}" alt=""></span></div>
       <span class="nbn nbsub" id="jtxt">satu… dua… tiga!</span></div>`;
     document.body.appendChild(ov);
     if (G) {
@@ -755,7 +755,7 @@ function connectSocket() {
 function randShow(tool, result, from, label) {
   const el = document.createElement('div'); el.className = 'nobarOv';
   const head = `<b>🎲 ${esc(from)} ${esc(label || 'ngacak')}</b>`;
-  const tail = `<i>hasil sama di dua HP — fair!</i>`;
+  const tail = `<img class="nobmasc" src="${mascotFor(me.user, 'wave')}" alt=""><i>hasil sama di dua HP — fair!</i>`;
   document.body.appendChild(el);
   const kill = () => { el.dataset.dead = '1'; el.remove(); };
   el.onclick = () => { if (el.dataset.done) kill(); };
@@ -1728,7 +1728,7 @@ function renderKita(v) {
 function capsuleMenu() {
   if ($('.settings')) return;
   const el = document.createElement('div'); el.className = 'settings card';
-  el.innerHTML = `<h3>🎁 Kado kejutan</h3>
+  el.innerHTML = `<h3>🎁 Kado kejutan <img class="hmasc" src="${mascotFor(me.user, 'cal')}" alt=""></h3>
     <div class="muted" style="font-size:12px">tulis pesan rahasia — dia baru bisa baca di tanggal pilihanmu 🔒</div>
     <textarea id="capIn" placeholder="Pesan buat dia nanti…" maxlength="1000" rows="3"></textarea>
     <div class="hqin"><input id="capDate" type="datetime-local" min="${new Date(Date.now() - new Date().getTimezoneOffset() * 60000 + 3600000).toISOString().slice(0, 16)}"><button id="capBtn" class="mini">🎁</button></div>
@@ -1764,7 +1764,7 @@ async function quizMenu() {
   }).join('');
   const optForm = (idpfx) => d.qs.map((q, i) => `<div class="qrow"><div class="qq">${i + 1}. ${esc(q.q)}</div>
     <div class="qopts" id="${idpfx}${i}">${q.o.map((o, j) => `<button class="qopt qpop" style="animation-delay:${(i * 2 + j) * 60}ms" data-o="${j}">${esc(o)}</button>`).join('')}</div></div>`).join('');
-  let html = `<h3>💘 Seberapa kenal</h3><div class="hsub">5 soal pilihan ganda baru tiap hari — isi jawabanmu, biar ${esc(pname())} nebak!</div>`;
+  let html = `<h3>💘 Seberapa kenal <img class="hmasc" src="${mascotFor(me.user, 'love')}" alt=""></h3><div class="hsub">5 soal pilihan ganda baru tiap hari — isi jawabanmu, biar ${esc(pname())} nebak!</div>`;
   // bagian tebak jawaban dia
   if (d.theirs && !d.theirs.myGuesses) {
     html += `<div class="ssect"><b>🔮 Tebak jawaban ${esc(d.theirs.by)}</b>${optForm('qg')}<button id="qsend" class="mini" style="width:100%">Kirim tebakan</button></div>`;
