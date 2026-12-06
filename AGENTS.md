@@ -83,6 +83,12 @@ Kandidat repo: design-taste/hallmark/ui-ux-pro-max untuk push visual ke 8-9/10. 
 - Aset lama yang kotor disimpan di test/backup_orig/ (boleh dihapus kalau sudah yakin).
 - Pin peta sekarang maskot die-cut (mkPin) — fallback dot huruf kalau gender null.
 
+## Sesi animasi+aset bersih (6-7 Des 2026) — DONE
+- **Standar aset BARU = body-only** (commit 87b1d22): semua m-*/couple-*/mascot-* diekstrak ulang hanya komponen maskot utama — prop menyatu (hati/HP/kalender) tetap, satelit lepas (robot mini, bintang, hati mengambang) DIBUANG. Alasan: di 64px satelit terbaca bintik kotor. Robot bestie tetap di couple-wave (tengah) & robot.png. Regenerasi: ubah group_comps thresh → render [body] saja (teknik sama, final4 = hasilnya).
+- Animasi game lengkap: ular tangga (bidak hop per sel via ctr() zigzag, dadu kocok, ular/tangga slide), randShow (coin flip 3D/dice tumbling/dspin slot — settle() rewrite nobx, mascot di tail persist), xoxo tttp diff-pop, suit janken overlay shake→reveal, match/quiz pop-in, tappulse, focbreath ring, memory mflip (sudah ada), kado capunwrap (seen-set anti re-animasi via window._capSeen).
+- fxPop clearProps:'all' MENGHAPUS inline font-size — ukuran teks hasil harus di class CSS (.nbfinal), bukan inline.
+- nav button .click() via eval kadang tak memicu — panggil goTab('tab') langsung.
+
 ## Pelajaran sesi lanjutan (commit 0fed708) — night theme + robustness
 - **Night theme scrapbook dulunya rusak tiap malam** (auto-switch 19:00-05:00!): hardcoded light !important di section scrapbook. Pola fix yang benar: `color-mix(in srgb, var(--ink) X%, transparent)` untuk border/tint — AUTO-FLIP karena --ink gelap↔terang. HATI-HATI: custom property yang isinya var() lain di-resolve di elemen tempat dia DIDEFINISIKAN — jadi --rose-soft dkk tetap butuh override eksplisit di `[data-theme=night] body`, sedangkan color-mix langsung di property (bukan di custom prop) aman.
 - **Test regresi wajib dua tema** tiap edit CSS scrapbook — light harus identik, night koheren.
