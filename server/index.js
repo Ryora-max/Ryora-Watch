@@ -294,6 +294,42 @@ app.delete('/api/bucket/:id', auth, (req, res) => {
   res.json({ ok: true });
 });
 
+// --- OSM proxy: tiles + reverse geocode (hindari 403/rate-limit/UA-block di device user) ---
+const OSM_UA = { 'User-Agent': 'LYNXLIFE/1.0 (couple app; ryora.lyrebird-butterfly.ts.net)' };
+const tileCache = new Map(); // 'z/x/y' -> {buf, ts}
+app.get('/api/tile/:z/:x/:y.png', rateLimit('tile', 300, 60000), async (req, res) => {
+  const { z, x, y } = req.params;
+  if (!/^\d{1,2}$/.test(z) || !/^\d{1,5}$/.test(x) || !/^\d{1,5}$/.test(y) || +z > 19) return res.sendStatus(404);
+  const key = `${z}/${x}/${y}`;
+  const hit = tileCache.get(key);
+  res.set('Cache-Control', 'public, max-age=86400').type('png');
+  if (hit && Date.now() - hit.ts < 86400000) return res.send(hit.buf);
+  try {
+    const r = await fetch(`https://tile.openstreetmap.org/${key}.png`, { headers: OSM_UA });
+    if (!r.ok) return res.sendStatus(r.status);
+    const buf = Buffer.from(await r.arrayBuffer());
+    tileCache.set(key, { buf, ts: Date.now() });
+    if (tileCache.size > 1500) tileCache.clear(); // anti memory leak
+    res.send(buf);
+  } catch { res.sendStatus(502); }
+});
+const geoCache = new Map(); // 'lat,lon' -> {j, ts}
+app.get('/api/geo/rev', auth, rateLimit('geo', 30, 60000), async (req, res) => {
+  const lat = parseFloat(req.query.lat), lon = parseFloat(req.query.lon);
+  if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return res.status(400).json({ error: 'koordinat?' });
+  const key = lat.toFixed(3) + ',' + lon.toFixed(3);
+  const hit = geoCache.get(key);
+  if (hit && Date.now() - hit.ts < 21600000) return res.json(hit.j);
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&zoom=16&format=jsonv2&accept-language=id`, { headers: OSM_UA });
+    if (!r.ok) return res.sendStatus(r.status);
+    const j = await r.json();
+    geoCache.set(key, { j, ts: Date.now() });
+    if (geoCache.size > 500) geoCache.clear();
+    res.json(j);
+  } catch { res.sendStatus(502); }
+});
+
 app.get('/api/weather', auth, async (req, res) => {
   const myLoc = store.latestLoc(req.user.id);
   const partner = req.user.pair_id ? store.partnerOf(req.user) : null;

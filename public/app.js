@@ -56,7 +56,7 @@ async function placeName(lat, lng) {
   const key = lat.toFixed(3) + ',' + lng.toFixed(3);
   if (geoNameCache[key]) return geoNameCache[key];
   try {
-    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&zoom=16&format=jsonv2&accept-language=id`);
+    const r = await fetch(`/api/geo/rev?lat=${lat}&lon=${lng}`, { headers: { 'x-token': localStorage.cw_token || '' } });
     const d = await r.json();
     const a = d.address || {};
     const area = a.village || a.neighbourhood || a.residential || a.quarter || a.hamlet;
@@ -2685,7 +2685,7 @@ function initMap() {
   // user udah geser/zoom sendiri → auto-fit berhenti biar nggak "balik terus"
   map.on('dragstart zoomstart', () => { mapUserMoved = true; });
   // OSM tiles + tint custom via CSS (look "buatan kita" tanpa API key — CARTO sekarang butuh key)
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+  L.tileLayer('/api/tile/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
   if (myLoc) { markers.me = L.marker([myLoc.lat, myLoc.lng], { icon: mkPin(me.user, '#4fd8c0', avMarker(me.user)) }).addTo(map); map.setView([myLoc.lat, myLoc.lng], 15); }
   api('/partner/location').then(d => { if (d?.lat != null) { partnerLoc = d; lastSync = Date.now(); updatePartnerMarkers(d); if (d.trail?.length) { trailLine?.remove(); trailLine = L.polyline(d.trail.map(t => [t.lat, t.lng]), { color: '#5cc8ff', weight: 3, opacity: .5, dashArray: '6 8' }).addTo(map); } } });
   loadPins();
