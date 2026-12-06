@@ -564,7 +564,7 @@ function connectSocket() {
   // fokus bareng — timer sinkron dua HP
   socket.on('focus:go', ({ from, at, dur }) => {
     const el = document.createElement('div'); el.className = 'nobarOv';
-    el.innerHTML = `<div class="nobx"><b>📵 FOKUS BARENG</b><span class="nbn" id="focT"></span><i>mulai sama ${esc(from)} — hp diemin dulu ya</i><button class="mini ghost" id="focOut" style="width:auto;padding:8px 20px">keluar</button></div>`;
+    el.innerHTML = `<div class="nobx"><b>📵 FOKUS BARENG</b><div class="focring"><span class="nbn" id="focT"></span></div><i>mulai sama ${esc(from)} — hp diemin dulu ya</i><button class="mini ghost" id="focOut" style="width:auto;padding:8px 20px">keluar</button></div>`;
     document.body.appendChild(el);
     ding(); navigator.vibrate?.([300, 100, 300]);
     const t = el.querySelector('#focT');
@@ -601,9 +601,28 @@ function connectSocket() {
     const msg = winner === 'draw' ? `Seri! ${myHand} vs ${theirHand} 🤝`
       : winner === me.user.id ? `KAMU MENANG! ${myHand} vs ${theirHand} 🎉`
       : `${names[winner]} menang — ${theirHand} vs ${myHand} 😭`;
-    ding('win'); if (winner === me.user.id) { heartRain(15); navigator.vibrate?.([300, 100, 300]); } else navigator.vibrate?.(150);
+    // janken overlay — tangan goyang 3x "yo-ko-sho!" baru reveal, dua HP lihat bersamaan
+    const ov = document.createElement('div'); ov.className = 'nobarOv';
+    ov.innerHTML = `<div class="nobx"><b>✊✋✌️ SUIT!</b>
+      <div class="janken"><span class="jhand me" id="jme">✊</span><span class="jvs">VS</span><span class="jhand them" id="jthem">✊</span></div>
+      <span class="nbn nbsub" id="jtxt">satu… dua… tiga!</span></div>`;
+    document.body.appendChild(ov);
+    if (G) {
+      G.to('#jme', { y: -34, duration: .3, yoyo: true, repeat: 5, ease: 'power1.inOut' });
+      G.to('#jthem', { y: -34, duration: .3, yoyo: true, repeat: 5, ease: 'power1.inOut', delay: .1 });
+    }
+    setTimeout(() => {
+      if (!document.body.contains(ov)) return;
+      ov.querySelector('#jme').textContent = myHand || '✊';
+      ov.querySelector('#jthem').textContent = theirHand || '✊';
+      ov.querySelector('#jtxt').innerHTML = `<span class="nbfinal nmed">${esc(msg)}</span>`;
+      fxPop(ov.querySelector('.nbfinal'));
+      ding('win');
+      if (winner === me.user.id) { heartRain(15); navigator.vibrate?.([300, 100, 300]); } else navigator.vibrate?.(150);
+      setTimeout(() => ov.remove(), 3400);
+      ov.onclick = () => ov.remove();
+    }, 1050);
     const el = $('#suitState'); if (el) el.textContent = msg;
-    toast(msg, 4000);
     suitMyPick = null;
     $$('.suit').forEach(x => x.classList.remove('on'));
   });
@@ -1744,7 +1763,7 @@ async function quizMenu() {
     <div class="qa ${hit ? 'hit' : 'miss'}">${hit ? '✅' : '💭'} ${esc(q.o[+guesses[i]] ?? '–')} <i>— tebakan ${esc(gName)}</i></div></div>`;
   }).join('');
   const optForm = (idpfx) => d.qs.map((q, i) => `<div class="qrow"><div class="qq">${i + 1}. ${esc(q.q)}</div>
-    <div class="qopts" id="${idpfx}${i}">${q.o.map((o, j) => `<button class="qopt" data-o="${j}">${esc(o)}</button>`).join('')}</div></div>`).join('');
+    <div class="qopts" id="${idpfx}${i}">${q.o.map((o, j) => `<button class="qopt qpop" style="animation-delay:${(i * 2 + j) * 60}ms" data-o="${j}">${esc(o)}</button>`).join('')}</div></div>`).join('');
   let html = `<h3>💘 Seberapa kenal</h3><div class="hsub">5 soal pilihan ganda baru tiap hari — isi jawabanmu, biar ${esc(pname())} nebak!</div>`;
   // bagian tebak jawaban dia
   if (d.theirs && !d.theirs.myGuesses) {
@@ -2506,7 +2525,9 @@ function renderTtt(g) {
   const box = $('#tttBoard'), st = $('#tttState'), btn = $('#tttBtn');
   if (!box) return; // tab kangen belum kebuka — state tetap kesimpen di tttG
   box.style.display = 'grid';
-  box.innerHTML = g.board.map((v, i) => `<button class="tttc ${v}" data-i="${i}">${v === 'x' ? '❌' : v === 'o' ? '⭕' : ''}</button>`).join('');
+  const prev = window._tttPrev || [];
+  box.innerHTML = g.board.map((v, i) => `<button class="tttc ${v}${v && v !== prev[i] ? ' tttp' : ''}" data-i="${i}">${v === 'x' ? '❌' : v === 'o' ? '⭕' : ''}</button>`).join('');
+  window._tttPrev = g.board.slice();
   box.querySelectorAll('.tttc').forEach(b => b.onclick = () => { if (!b.textContent) socket.emit('ttt:move', { cell: +b.dataset.i }); });
   if (g.done) {
     st.textContent = g.winner === 'draw' ? '🤝 seri!' : g.winner === tttMark ? '🎉 KAMU MENANG!' : `😆 ${pname()} menang!`;
@@ -2543,6 +2564,7 @@ function renderMatch(g) {
     st.innerHTML = `<b>${esc(g.q)}</b>${g.streak ? ` <span class="mstreak">🔥 ${g.streak} klop!</span>` : ''}`;
     btn.style.display = 'none'; opts.style.display = '';
     opts.innerHTML = `<button class="mopt" data-s="a">${esc(g.a)}</button><button class="mopt" data-s="b">${esc(g.b)}</button>`;
+    if (G) G.fromTo(opts.children, { scale: .7, opacity: 0 }, { scale: 1, opacity: 1, duration: .35, stagger: .08, ease: 'back.out(2)', clearProps: 'opacity,transform' });
   } else if (g.phase === 'picked') { st.textContent = `${g.who} udah milih — giliranmu!`; }
   else if (g.phase === 'done') {
     opts.style.display = 'none'; btn.style.display = ''; btn.textContent = 'Lagi!';
