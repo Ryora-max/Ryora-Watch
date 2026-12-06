@@ -2104,3 +2104,18 @@ input[type=range]::-webkit-slider-thumb { box-shadow:0 1px 4px rgba(194,55,87,.3
 .focring { width:150px; height:150px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:3px solid color-mix(in srgb,var(--accent,#e14d6e) 55%,transparent); animation:focbreath 3.2s ease-in-out infinite; }
 .focring .nbn { font-size:40px; }
 @keyframes focbreath { 0%,100% { transform:scale(1); box-shadow:0 0 0 0 color-mix(in srgb,var(--accent,#e14d6e) 30%,transparent); } 50% { transform:scale(1.06); box-shadow:0 0 0 16px transparent; } }
+
+/* === KADO — unwrap animation === */
+.caprow.capopen .capgift { display:inline-block; font-size:24px; animation:capunwrap 1.6s cubic-bezier(.2,1.4,.4,1) backwards; }
+@keyframes capunwrap {
+  0% { transform:scale(.4) rotate(0); }
+  12%,38% { transform:scale(1.08) rotate(-11deg); }
+  25%,51% { transform:scale(1.08) rotate(11deg); }
+  63% { transform:scale(1.12) rotate(0); }
+  78% { transform:scale(1.55); }
+  100% { transform:scale(1) rotate(0); }
+}
+.caprow.capopen .capsrc, .caprow.capopen .capmsg { animation:capreveal .55s ease .8s backwards; }
+@keyframes capreveal { 0% { opacity:0; transform:translateY(9px); } 100% { opacity:1; transform:none; } }
+.caprow.capnew { animation:capnew .55s cubic-bezier(.2,1.5,.4,1) backwards; }
+@keyframes capnew { 0% { transform:scale(.7); opacity:0; } 100% { transform:scale(1); opacity:1; } }

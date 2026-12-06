@@ -3535,12 +3535,16 @@ async function loadCapsules() {
   const box = $('#capList'); if (!box) return;
   const list = await api('/capsules').catch(() => []);
   if (!box.isConnected) return;
+  const seen = window._capSeen || (window._capSeen = new Set());
+  const fresh = (k) => seen.has(k) ? false : (seen.add(k), true);
   box.innerHTML = (list || []).map(c => {
     const d = new Date(c.unlock_ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-    if (c.locked && !c.mine) return `<div class="caprow lock">🔒 dari ${esc(c.from_name)} — kebuka ${d}</div>`;
-    if (c.locked && c.mine) return `<div class="caprow lock">🎁 kamu — kebuka ${d} <b class="cdel" data-id="${c.id}">×</b></div>`;
-    return `<div class="caprow"><b>🎉 dari ${esc(c.from_name)}:</b> ${esc(c.text)}${c.mine ? ` <b class="cdel" data-id="${c.id}">×</b>` : ''}</div>`;
+    if (c.locked && !c.mine) return `<div class="caprow lock${fresh('lk' + c.id) ? ' capnew' : ''}">🔒 dari ${esc(c.from_name)} — kebuka ${d}</div>`;
+    if (c.locked && c.mine) return `<div class="caprow lock${fresh('lk' + c.id) ? ' capnew' : ''}">🎁 kamu — kebuka ${d} <b class="cdel" data-id="${c.id}">×</b></div>`;
+    const op = fresh('op' + c.id);
+    return `<div class="caprow${op ? ' capopen' : ''}"><span class="capgift">🎁</span><b class="capsrc"> dari ${esc(c.from_name)}:</b> <span class="capmsg">${esc(c.text)}</span>${c.mine ? ` <b class="cdel" data-id="${c.id}">×</b>` : ''}</div>`;
   }).join('') || '';
+  if (box.querySelector('.capopen')) { ding(); navigator.vibrate?.([80, 60, 200]); }
   box.querySelectorAll('.cdel').forEach(x => x.onclick = async () => { await api('/capsule/' + x.dataset.id, { method: 'DELETE' }); loadCapsules(); });
 }
 
