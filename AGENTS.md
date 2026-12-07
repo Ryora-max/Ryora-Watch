@@ -88,6 +88,9 @@ Kandidat repo: design-taste/hallmark/ui-ux-pro-max untuk push visual ke 8-9/10. 
 - Animasi game lengkap: ular tangga (bidak hop per sel via ctr() zigzag, dadu kocok, ular/tangga slide), randShow (coin flip 3D/dice tumbling/dspin slot — settle() rewrite nobx, mascot di tail persist), xoxo tttp diff-pop, suit janken overlay shake→reveal, match/quiz pop-in, tappulse, focbreath ring, memory mflip (sudah ada), kado capunwrap (seen-set anti re-animasi via window._capSeen).
 - fxPop clearProps:'all' MENGHAPUS inline font-size — ukuran teks hasil harus di class CSS (.nbfinal), bukan inline.
 - nav button .click() via eval kadang tak memicu — panggil goTab('tab') langsung.
+- **Injeksi token test**: `let token` dibaca sekali saat load. Set `localStorage.cw_token` saja TIDAK cukup — `api()` 401 → menghapus localStorage + reload. Cara benar: `token='…'; localStorage.cw_token=token` lalu panggil `boot()` manual, TANPA reload.
+- **Proxy OSM** (1613922): `/api/tile/{z}/{x}/{y}.png` tanpa auth (img tak bisa kirim header) — path di-hardcode ke tile.openstreetmap.org, hanya pola numerik, rate-limit 300/menit. Ini sengaja terbuka; abuse hanya bandwidth tile. `/api/geo/rev` pakai auth.
+- Audit runtime yang proven: pasang `window._errs` collector (error+unhandledrejection+console.error) → goTab semua tab → hitung error. Semua 8 tab 0 error, 16/16 API 200.
 
 ## Pelajaran sesi lanjutan (commit 0fed708) — night theme + robustness
 - **Night theme scrapbook dulunya rusak tiap malam** (auto-switch 19:00-05:00!): hardcoded light !important di section scrapbook. Pola fix yang benar: `color-mix(in srgb, var(--ink) X%, transparent)` untuk border/tint — AUTO-FLIP karena --ink gelap↔terang. HATI-HATI: custom property yang isinya var() lain di-resolve di elemen tempat dia DIDEFINISIKAN — jadi --rose-soft dkk tetap butuh override eksplisit di `[data-theme=night] body`, sedangkan color-mix langsung di property (bukan di custom prop) aman.
