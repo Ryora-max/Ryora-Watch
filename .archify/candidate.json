@@ -10,7 +10,7 @@
     "repository": {
       "url": "https://github.com/Ryora-max/Ryora-Watch.git",
       "provider": "github",
-      "revision": "752c227cfd93b944e972173bcb8b1098db759120"
+      "revision": "590da15f21624a3ec9928da39847aeac9e126dbb"
     },
     "legend": {
       "entries": {
@@ -131,9 +131,9 @@
       "sources": [
         {
           "path": "server/boot.js",
-          "line": 1,
-          "end_line": 30,
-          "label": "disiplin proses"
+          "line": 15,
+          "end_line": 33,
+          "label": "probe+health-check"
         }
       ]
     },
@@ -153,9 +153,9 @@
       "sources": [
         {
           "path": "server/index.js",
-          "line": 1275,
-          "end_line": 1290,
-          "label": "join room+resync"
+          "line": 1311,
+          "end_line": 1316,
+          "label": "join room pair"
         }
       ]
     },
@@ -196,9 +196,9 @@
       "sources": [
         {
           "path": "server/store.js",
-          "line": 144,
+          "line": 148,
           "end_line": 162,
-          "label": "index+WAL"
+          "label": "index batch"
         }
       ]
     },
@@ -218,8 +218,8 @@
       "sources": [
         {
           "path": "server/store.js",
-          "line": 15,
-          "end_line": 16,
+          "line": 16,
+          "end_line": 17,
           "label": "WAL pragma"
         }
       ]
@@ -262,8 +262,8 @@
       "sources": [
         {
           "path": "deploy/watch.cjs",
-          "line": 55,
-          "end_line": 70,
+          "line": 71,
+          "end_line": 82,
           "label": "fetch+ff-only"
         }
       ]
@@ -308,6 +308,71 @@
           "path": "server/ai.js",
           "line": 1,
           "label": "streaming client"
+        }
+      ]
+    },
+    {
+      "id": "meteo",
+      "type": "external",
+      "label": "Open-Meteo",
+      "sublabel": "cuaca untuk strip map",
+      "pos": [
+        1030,
+        165
+      ],
+      "size": [
+        160,
+        62
+      ],
+      "sources": [
+        {
+          "path": "server/ai.js",
+          "line": 37,
+          "label": "forecast fetch"
+        }
+      ]
+    },
+    {
+      "id": "osm",
+      "type": "external",
+      "label": "OSM + Nominatim",
+      "sublabel": "tile peta + nama tempat",
+      "pos": [
+        1030,
+        390
+      ],
+      "size": [
+        170,
+        62
+      ],
+      "sources": [
+        {
+          "path": "server/index.js",
+          "line": 300,
+          "end_line": 330,
+          "label": "proxy tile+geo"
+        }
+      ]
+    },
+    {
+      "id": "push",
+      "type": "external",
+      "label": "Web Push",
+      "sublabel": "VAPID · notif kontekstual",
+      "pos": [
+        1030,
+        610
+      ],
+      "size": [
+        160,
+        62
+      ],
+      "sources": [
+        {
+          "path": "server/index.js",
+          "line": 11,
+          "end_line": 30,
+          "label": "sendNotification"
         }
       ]
     }
@@ -398,7 +463,25 @@
     {
       "from": "backup",
       "to": "turso",
-      "label": "INSERT OR REPLACE chunked",
+      "label": "write-only",
+      "variant": "dashed"
+    },
+    {
+      "from": "aieng",
+      "to": "meteo",
+      "label": "fetch forecast",
+      "variant": "dashed"
+    },
+    {
+      "from": "server",
+      "to": "osm",
+      "label": "proxy /api/tile+/geo · UA+cache",
+      "variant": "dashed"
+    },
+    {
+      "from": "server",
+      "to": "push",
+      "label": "sendNotification",
       "variant": "dashed"
     }
   ],
