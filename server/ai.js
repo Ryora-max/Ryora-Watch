@@ -26,6 +26,21 @@ const dist = (a, b) => {
   return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1) + ' km';
 };
 
+// nama tempat buat jawaban lokasi — koordinat mentah nggak kebaca manusia
+const geoc = new Map();
+async function placeName(lat, lng) {
+  const k = lat.toFixed(3) + ',' + lng.toFixed(3), c = geoc.get(k);
+  if (c && Date.now() - c.ts < 21600000) return c.n;
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&zoom=16&format=jsonv2&accept-language=id`, { headers: { 'User-Agent': 'LYNXLIFE/1.0 (couple app; ryora.lyrebird-butterfly.ts.net)' }, signal: AbortSignal.timeout(4000) });
+    const j = await r.json();
+    const n = j.display_name ? j.display_name.split(',').slice(0, 2).join(',') : null;
+    geoc.set(k, { n, ts: Date.now() });
+    if (geoc.size > 300) geoc.clear();
+    return n;
+  } catch { return null; }
+}
+
 // ---- riwayat obrolan per user (dari DB via ctx, 12 pesan terakhir) ----
 
 // ---- cuaca beneran: Open-Meteo gratis ----
@@ -60,7 +75,8 @@ export async function dataReply(ctx, msg) {
     if (!partner) return `Pasanganmu belum connect — kirim kode undangan dulu dari halaman awal 💌`;
     if (!loc?.lat) return `Lokasi ${p} belum masuk — suruh dia buka app-nya biar GPS-nya nyala 📍`;
     const d = myLoc?.lat ? `, jarak kalian ${dist(myLoc, loc)}` : '';
-    return `${p} terakhir di ${loc.lat.toFixed(4)},${loc.lng.toFixed(4)} (${ago(loc.ts)})${d}. Cek tab 🗺️ buat lihat pin-nya!`;
+    const place = await placeName(loc.lat, loc.lng);
+    return `${p} terakhir di ${place || `${loc.lat.toFixed(4)},${loc.lng.toFixed(4)}`} (${ago(loc.ts)})${d}. Cek tab 🗺️ buat lihat pin-nya!`;
   }
   if (/berapa (kali|x).*(kangen|miss)|(kangen|miss).*berapa/i.test(low) && partner) {
     const lead = missRecv > missSent ? 'dia lebih kangen kamu hehe' : missSent > missRecv ? 'kamu yang lebih kangen, lucu' : 'imbang — sama-sama kangen';
