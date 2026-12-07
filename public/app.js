@@ -21,6 +21,23 @@ const srvNow = () => Date.now() + clkOff;
 let pendingMissBack = new URLSearchParams(location.search).get('missback') === '1';
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
 
+// a11y: tombol ikon-only (✕/×/+/emoji) tak terbaca screen reader — label dari title atau peta simbol
+const A11Y = { '✕': 'tutup', '×': 'hapus', '+': 'tambah', '⬇': 'unduh', '↩': 'tarik', '🔒': 'kunci', '🔔': 'nyalakan notifikasi', '⚡': 'ketuk cepat' };
+const a11yBtn = (b) => {
+  if (b.getAttribute('aria-label')) return;
+  const txt = (b.textContent || '').replace(/\s+/g, '');
+  if (/[a-zA-ZÀ-ÿ]/.test(txt)) return; // ada teks terbaca — sudah aksesibel
+  if (b.title) return b.setAttribute('aria-label', b.title);
+  const sym = A11Y[txt] || A11Y[txt.replace(/️/g, '')];
+  if (sym) b.setAttribute('aria-label', sym);
+};
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
+  if (n.nodeType !== 1) return;
+  if (n.matches?.('button')) a11yBtn(n);
+  n.querySelectorAll?.('button').forEach(a11yBtn);
+}))).observe(document.body, { childList: true, subtree: true });
+$$('button').forEach(a11yBtn);
+
 function toast(t, ms = 2600) {
   document.querySelectorAll('.toast').forEach(x => x.remove()); // jangan numpuk — toast baru gantiin yang lama
   const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('aria-live', 'polite'); el.textContent = t;
