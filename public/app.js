@@ -9,6 +9,47 @@ const reactRow = (type, reacts = [], tid) => {
 };
 const app = $('#app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ICONS = {
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  home: '<path d="M4.5 11 12 4.5 19.5 11"/><path d="M6.5 10v9.5h11V10"/><path d="M10 19.5v-5h4v5"/>',
+  chat: '<path d="M5 6.5h14v10H9.5L5 20z"/><path d="M8.5 10h7M8.5 13h4.5"/>',
+  radar: '<circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/><path d="M8.7 15.3a4.7 4.7 0 0 1 0-6.6M15.3 8.7a4.7 4.7 0 0 1 0 6.6"/><path d="M6.2 17.8a8.2 8.2 0 0 1 0-11.6M17.8 6.2a8.2 8.2 0 0 1 0 11.6"/>',
+  cal: '<rect x="4.5" y="5.5" width="15" height="14.5" rx="2.5"/><path d="M8 3.8v3.5M16 3.8v3.5M4.5 10h15"/>',
+  money: '<path d="M4 8h13.5A2.5 2.5 0 0 1 20 10.5v6A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 8V7a2 2 0 0 1 2-2h10.5"/><path d="M15.2 11.7H20v4h-4.8a2 2 0 0 1 0-4Z"/><circle cx="16.8" cy="13.7" r=".7" fill="currentColor" stroke="none"/>',
+  game: '<path d="M7.5 8h9c2.8 0 4.5 2.1 4.5 5.2 0 2.1-1.1 3.8-2.8 3.8-1 0-1.8-.5-2.5-1.4l-1-1.2H9.3l-1 1.2c-.7.9-1.5 1.4-2.5 1.4-1.7 0-2.8-1.7-2.8-3.8C3 10.1 4.7 8 7.5 8Z"/><path d="M8 11v4M6 13h4M16.2 11.5h.1M18.2 13.5h.1"/>',
+  spark: '<path d="M12 3.8 13.8 10 20 12l-6.2 2L12 20.2 10.2 14 4 12l6.2-2z"/><path d="M18.5 3.5v3M17 5h3"/>',
+  heart: '<path fill="currentColor" stroke="none" d="M12 20.2C7.2 16.7 4 13.7 4 10.4 4 8 5.9 6 8.3 6c1.5 0 2.8.8 3.7 2 .9-1.2 2.2-2 3.7-2C18.1 6 20 8 20 10.4c0 3.3-3.2 6.3-8 9.8Z"/>',
+  bell: '<path d="M6.5 16.5v-5a5.5 5.5 0 0 1 11 0v5l1.5 2.5H5z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.8v2.2M12 18v2.2M4.2 12h2.2M17.6 12h2.2M6.2 6.2l1.5 1.5M16.3 16.3l1.5 1.5M17.8 6.2l-1.5 1.5M7.7 16.3l-1.5 1.5"/>',
+  search: '<circle cx="10.8" cy="10.8" r="6"/><path d="m15.5 15.5 4.5 4.5"/>',
+  download: '<path d="M12 4v10M8.5 10.5 12 14l3.5-3.5"/><path d="M5 17.5v2h14v-2"/>',
+  camera: '<path d="M5 8h3l1.5-2h5L16 8h3v11H5z"/><circle cx="12" cy="13" r="3.2"/>',
+  send: '<path d="M4.5 12 19.5 5 14 19.5l-2.7-5.8z"/><path d="M11.3 13.7 19.5 5"/>',
+  pin: '<path d="M12 21s6-5.3 6-10.5A6 6 0 0 0 6 10.5C6 15.7 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2"/>',
+  target: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.5M12 18.7v2.5M2.8 12h2.5M18.7 12h2.5"/>',
+  bank: '<path d="M4 9.5 12 4l8 5.5"/><path d="M5.5 10h13M7 12v6M11 12v6M15 12v6M5 18.5h14"/>',
+  receipt: '<path d="M6 4h12v16l-2-1.4-2 1.4-2-1.4L10 20l-2-1.4L6 20z"/><path d="M9 8.5h6M9 12h6M9 15.5h4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  image: '<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.4"/><path d="m5.5 17 4.5-4.5 3 3 2.5-2.5 3 3"/>',
+  music: '<path d="M9 18.5V6.8l10-2v11.7"/><circle cx="6.8" cy="18.5" r="2.2"/><circle cx="16.8" cy="16.5" r="2.2"/>',
+  gift: '<rect x="5" y="9" width="14" height="11" rx="1.5"/><path d="M12 9v11M4.5 12.5h15M12 8.5c-1.8 0-4.5-.8-4.5-3 0-1.2 1-2 2.1-2 1.7 0 2.4 2.5 2.4 5Zm0 0c1.8 0 4.5-.8 4.5-3 0-1.2-1-2-2.1-2-1.7 0-2.4 2.5-2.4 5Z"/>',
+  clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+  chart: '<path d="M4 19.5h16"/><path d="M6.5 16v-5M11 16V7M15.5 16v-7M20 16V9"/>',
+  note: '<path d="M6 4.5h9l3 3V19.5H6z"/><path d="M14.5 4.5v3.5H18"/><path d="M8.8 12h6.4M8.8 15.5h5"/>',
+  lock: '<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 14v2"/>',
+  palette: '<path d="M12 4a8 8 0 1 0 0 16c1.4 0 2-1 1.4-2.1-.7-1.3.1-2.4 1.5-2.4H17a3.5 3.5 0 0 0 3.5-3.5C20.5 7.4 16.6 4 12 4Z"/><circle cx="8" cy="9" r="1.1"/><circle cx="12" cy="7.5" r="1.1"/><circle cx="16" cy="9" r="1.1"/><circle cx="8.5" cy="13" r="1.1"/>',
+  box: '<path d="M4.5 8 12 4l7.5 4v8.5L12 20.5 4.5 16.5z"/><path d="M4.5 8 12 11.5 19.5 8M12 11.5v9"/>',
+  food: '<path d="M4.5 12h15"/><path d="M6 12c0 4 2.5 6.5 6 6.5s6-2.5 6-6.5"/><path d="M8.2 9.2c0-1.4 1-1.6 1-3M12.2 9.2c0-1.4 1-1.6 1-3M16.2 9.2c0-1.4 1-1.6 1-3"/>',
+  drop: '<path d="M12 3.8C14.8 7 18 10.4 18 13.7a6 6 0 1 1-12 0C6 10.4 9.2 7 12 3.8Z"/><path d="M9.2 14.1a2.9 2.9 0 0 0 2.1 2.9"/>',
+  hug: '<path d="M12 18.6c-4-2.7-6.2-5-6.2-7.4 0-1.8 1.4-3.2 3.2-3.2 1.1 0 2.2.5 3 1.5.8-1 1.9-1.5 3-1.5 1.8 0 3.2 1.4 3.2 3.2 0 2.4-2.2 4.7-6.2 7.4Z"/><path d="M3.8 11.5c1.1 2.3 2.6 4 4.4 5.1M20.2 11.5c-1.1 2.3-2.6 4-4.4 5.1"/>',
+  sleep: '<path d="M18.8 14.7A7.2 7.2 0 1 1 9.3 4.7a5.8 5.8 0 0 0 9.5 10Z"/><path d="M14.7 4.2h4l-4 4h4"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M6.5 10.5a5.5 5.5 0 0 0 11 0"/><path d="M12 16v4M8.8 20h6.4"/>',
+  write: '<path d="m5 19 .9-3.7L15.5 5.7a2.1 2.1 0 0 1 3 3L8.9 18.1z"/><path d="m13.5 7.5 3 3"/>',
+  dice: '<rect x="5" y="5" width="14" height="14" rx="3"/><circle cx="9" cy="9" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r=".9" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r=".9" fill="currentColor" stroke="none"/>',
+  wheel: '<circle cx="12" cy="10" r="6.5"/><path d="M12 3.5v13M5.5 10h13M7.4 5.4l9.2 9.2M16.6 5.4l-9.2 9.2"/><path d="M12 16.5v4M8 20.5h8"/>'
+};
+const icn = (n, cls = '') => `<svg class="svgi ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 let token = localStorage.getItem('cw_token');
 let me = null, socket = null, map = null, markers = {}, trailLine = null, linkLine = null, midMark = null;
 let currentTab = 'home', remindTimer = null, tapCount = 0, tapTimer = null;
@@ -89,6 +130,11 @@ const updateSeen = () => {
   const el = $('#seen');
   if (el) el.textContent = partnerOnline ? 'online' : partnerSeen ? 'aktif ' + agoText(partnerSeen) : 'offline';
 };
+const paintDot = (state) => {
+  const d = $('#dot'); if (!d) return;
+  d.textContent = '';
+  d.className = 'sdot ' + (state || (partnerOnline ? 'on' : 'off'));
+};
 let wasTogether = null;
 const updateTogether = () => {
   const t = together();
@@ -110,9 +156,9 @@ const mkPin = (u, c, letter = '') => u?.gender
 // ---------- AUTH ----------
 function authScreen() {
   const urlCode = new URLSearchParams(location.search).get('join');
-  app.innerHTML = `<div class="screen"><div class="floathearts"><i><img src="/doodle-heart.png" alt=""></i><i><img src="/doodle-heart.png" alt=""></i><i><img src="/doodle-heart.png" alt=""></i><i><img src="/doodle-heart.png" alt=""></i><i><img src="/doodle-heart.png" alt=""></i></div><img class="logo lgimg lgart loginmascot" src="/couple-love.png" alt="LYNX LIFE"><h1 class="loginh1">LYNX LIFE</h1><div class="byryo">ruang rahasia kalian berdua 💕</div>
-  <div class="card logincard"><input id="name" type="text" autocomplete="off" spellcheck="false" placeholder="nama kamu 🌸" maxlength="30"><button id="go">Masuk 💜</button>
-  <button class="ghost" id="rstBtn" style="margin-top:10px">🔑 Masuk dengan kode cadangan</button>
+  app.innerHTML = `<div class="screen"><div class="floathearts"><i><img src="/doodle-heart.png" alt=""></i><i><img src="/doodle-heart.png" alt=""></i><i><img src="/doodle-heart.png" alt=""></i><i><img src="/doodle-heart.png" alt=""></i><i><img src="/doodle-heart.png" alt=""></i></div><img class="logo lgimg lgart loginmascot" src="/couple-love.png" alt="LYNX LIFE"><h1 class="loginh1">LYNX LIFE</h1><div class="byryo">ruang rahasia kalian berdua <img class="txtheart" src="/doodle-heart.png" alt=""></div>
+  <div class="card logincard"><input id="name" type="text" autocomplete="off" spellcheck="false" placeholder="nama kamu" maxlength="30"><button id="go">Masuk</button>
+  <button class="ghost" id="rstBtn" style="margin-top:10px">${icn('lock', 'inline')}Masuk dengan kode cadangan</button>
   <div id="rstBox" style="display:none;margin-top:10px"><input id="rstIn" type="text" autocomplete="off" spellcheck="false" placeholder="Tempel kode cadanganmu"><button id="rstGo" class="mini">Pulihkan akun</button></div>
   ${urlCode ? `<p class="muted">Kode undangan <b>${esc(urlCode)}</b> akan dipakai otomatis</p>` : ''}</div></div>`;
   $('#rstBtn').onclick = () => { $('#rstBox').style.display = ''; $('#rstIn').focus(); };
@@ -146,10 +192,10 @@ function pairScreen(inviteCode) {
   clearInterval(pairPoll); pairPoll = null;
   if (inviteCode) {
     // Mode menunggu — auto-masuk begitu pasangan pakai kodenya
-    app.innerHTML = `<div class="screen"><img class="logo lgimg lgart" src="/logo-badge.png" alt="LYNX LIFE"><h1>LYNX LIFE</h1><div class="byryo">by Ryora 🩷</div>
+    app.innerHTML = `<div class="screen"><img class="logo lgimg lgart pairmascot" src="/couple-wave.png" alt="LYNX LIFE"><h1>LYNX LIFE</h1><div class="byryo">by Ryora <img class="txtheart" src="/doodle-heart.png" alt=""></div>
     <div class="card"><p class="muted">Kode undanganmu — kirim ke pasanganmu:</p>
       <div class="code" id="codeText">${inviteCode}</div>
-      <button class="ghost" id="share">📤 Bagikan link undangan</button>
+      <button class="ghost" id="share">${icn('send', 'inline')}Bagikan link undangan</button>
       <div class="waitrow"><span class="wdots"><i></i><i></i><i></i></span> Menunggu pasanganmu masuk…</div>
       <button class="ghost" id="backPair">‹ Ganti cara lain</button></div></div>`;
     const link = location.origin + '/?join=' + inviteCode;
@@ -167,9 +213,9 @@ function pairScreen(inviteCode) {
     }, 3000);
     return;
   }
-  app.innerHTML = `<div class="screen"><img class="logo lgimg lgart" src="/logo-badge.png" alt="LYNX LIFE"><h1>LYNX LIFE</h1><div class="byryo">by Ryora 🩷</div>
+  app.innerHTML = `<div class="screen"><img class="logo lgimg lgart pairmascot" src="/couple-wave.png" alt="LYNX LIFE"><h1>LYNX LIFE</h1><div class="byryo">by Ryora <img class="txtheart" src="/doodle-heart.png" alt=""></div>
   <p class="muted">Hubungkan dengan pasanganmu</p>
-  <div class="card"><button id="create">✨ Buat kode undangan</button>
+  <div class="card"><button id="create">${icn('spark', 'inline')}Buat kode undangan</button>
   <div class="muted">— atau punya kode? —</div>
   <input id="code" type="text" autocomplete="off" spellcheck="false" inputmode="text" placeholder="Kode pasangan (AAA-BBB)" style="text-transform:uppercase">
   <button class="ghost" id="join">Hubungkan</button></div></div>`;
@@ -206,14 +252,14 @@ async function boot() {
 // ---------- ONBOARDING: siapin bestie sebelum mulai ----------
 function setupScreen() {
   let gender = 'cewe';
-  app.innerHTML = `<div class="screen"><div class="logo">✦</div><h1>Siapin Bestie Kamu</h1>
+  app.innerHTML = `<div class="screen"><img class="setupmasc" src="/robot.png" alt=""><h1>Siapin Bestie Kamu</h1>
   <div class="card"><p class="muted">Kamu dapat AI companion yang nemenin di app & jam. Kasih nama & pilih dia cowo atau cewe:</p>
     <input id="ainame" placeholder="Nama bestie (contoh: Bintang)" maxlength="20">
     <div class="moodrow" style="justify-content:center">
-      <button class="mood on" data-g="cewe" style="width:auto;padding:0 16px">🙋‍♀️ Cewe</button>
-      <button class="mood" data-g="cowo" style="width:auto;padding:0 16px">🙋‍♂️ Cowo</button>
+      <button class="mood on gsetup" data-g="cewe"><img src="/m-cewe-wave.png" alt=""><span>Cewe</span></button>
+      <button class="mood gsetup" data-g="cowo"><img src="/m-cowo-wave.png" alt=""><span>Cowo</span></button>
     </div>
-    <button id="start">Mulai 🌊</button>
+    <button id="start">Mulai</button>
     <button class="ghost" id="skip">Nanti aja</button></div></div>`;
   app.querySelectorAll('.mood').forEach(b => b.onclick = () => { gender = b.dataset.g; app.querySelectorAll('.mood').forEach(x => x.classList.toggle('on', x === b)); });
   $('#start').onclick = async () => {
@@ -236,11 +282,11 @@ function conn(state) {
   if (state === 'ok') {
     b.className = 'ok'; b.textContent = '✅ Tersambung'; b.style.display = '';
     connT = setTimeout(() => { b.style.display = 'none'; }, 1800);
-    const d = $('#dot'); if (d) d.textContent = partnerOnline ? '🟢' : '⚪';
+    paintDot();
   } else {
     b.className = 'warn'; b.style.display = '';
     b.textContent = state === 'net' ? '📴 Kamu offline — cek internet' : '🔄 Koneksi ke server putus — menyambung ulang…';
-    const d = $('#dot'); if (d) d.textContent = '🟡';
+    paintDot('warn');
   }
 }
 window.addEventListener('offline', () => conn('net'));
@@ -285,37 +331,37 @@ async function mainUI() {
   app.innerHTML = `
   <div id="col">
   <header>
-    <button id="burger" class="iconbtn hdr-burger">☰</button>
+    <button id="burger" class="iconbtn hdr-burger" aria-label="menu">${icn('menu')}</button>
     <div class="who">${avHtml(me.partner)}
-      <div class="whoinfo"><div class="pname">${esc(pname())}${me.partner.mood ? ' ' + me.partner.mood : ''} <span id="dot">⚪</span><span id="pbatt"></span><span id="together" class="tbadge" style="display:none">💚 bareng</span></div>
+      <div class="whoinfo"><div class="pname">${esc(pname())}${me.partner.mood ? ' ' + me.partner.mood : ''} <span id="dot" class="sdot off"></span><span id="pbatt"></span><span id="together" class="tbadge" style="display:none">💚 bareng</span></div>
       <div class="muted" id="missStat"><span id="daystat">💕 hari ke-${daysTogether()}</span> · <span id="seen">…</span> <span id="pstatus" class="stag">${esc(me.partner.status || '')}</span></div></div>
     </div>
-    <div class="hdr-right"><button id="nbell" class="iconbtn nbell">🔔<i id="nbadge" style="display:none"></i></button><span id="clock" class="clock"></span><button id="gear" class="iconbtn">⚙️</button></div>
+    <div class="hdr-right"><button id="nbell" class="iconbtn nbell" aria-label="notifikasi">${icn('bell')}<i id="nbadge" style="display:none"></i></button><span id="clock" class="clock"></span><button id="gear" class="iconbtn" aria-label="pengaturan">${icn('gear')}</button></div>
   </header>
   <div id="connBar" style="display:none"></div>
   <div id="view"></div>
   </div>
   <div id="drawer" style="display:none"><div class="dw-bg"></div><div class="dw-in">
-    <div class="dw-hd"><img class="dw-logo" src="/logo-badge.png" alt=""><div><b>LYNX LIFE</b><span>kamu &amp; ${esc(pname())} 🩷</span></div></div>
-    <button class="dw-item on" data-t="home"><i>🏠</i>Home</button>
-    <button class="dw-item" data-t="chat"><i>💬</i>Chat</button>
-    <button class="dw-item" data-t="map"><i>📡</i>Live</button>
-    <button class="dw-item" data-t="sched"><i>📅</i>Jadwal</button>
-    <button class="dw-item" data-t="uang"><i>💰</i>Uang</button>
-    <button class="dw-item" data-t="miss"><i>🎮</i>Main</button>
-    <button class="dw-item" data-t="ai"><i>✦</i>AI</button>
-    <button class="dw-item" data-t="kita"><i>✨</i>Kita</button>
+    <div class="dw-hd"><img class="dw-logo" src="/couple-love.png" alt=""><div><b>LYNX LIFE</b><span>kamu &amp; ${esc(pname())}</span></div></div>
+    <button class="dw-item on" data-t="home"><i>${icn('home')}</i>Home</button>
+    <button class="dw-item" data-t="chat"><i>${icn('chat')}</i>Chat</button>
+    <button class="dw-item" data-t="map"><i>${icn('radar')}</i>Live</button>
+    <button class="dw-item" data-t="sched"><i>${icn('cal')}</i>Jadwal</button>
+    <button class="dw-item" data-t="uang"><i>${icn('money')}</i>Uang</button>
+    <button class="dw-item" data-t="miss"><i>${icn('game')}</i>Main</button>
+    <button class="dw-item" data-t="ai"><i><img class="mini-masc" src="/robot.png" alt=""></i>AI</button>
+    <button class="dw-item" data-t="kita"><i>${icn('heart')}</i>Kita</button>
     <div class="dw-ft"><img class="dw-masc" src="/mascot-${me.user.gender || 'cewe'}.png" alt=""><span>💕 hari ke-${daysTogether()}</span></div>
   </div></div>
   <nav>
-    <button data-t="home" class="on">🏠<span>Home</span></button>
-    <button data-t="chat">💬<span>Chat</span></button>
-    <button data-t="map">📡<span>Live</span></button>
-    <button data-t="sched">📅<span>Jadwal</span></button>
-    <button data-t="uang">💰<span>Uang</span></button>
-    <button data-t="miss">🎮<span>Main</span></button>
-    <button data-t="ai">✦<span>AI</span></button>
-    <button data-t="kita">✨<span>Kita</span></button>
+    <button data-t="home" class="on">${icn('home')}<span>Home</span></button>
+    <button data-t="chat">${icn('chat')}<span>Chat</span></button>
+    <button data-t="map">${icn('radar')}<span>Live</span></button>
+    <button data-t="sched">${icn('cal')}<span>Jadwal</span></button>
+    <button data-t="uang">${icn('money')}<span>Uang</span></button>
+    <button data-t="miss">${icn('game')}<span>Main</span></button>
+    <button data-t="ai"><img class="navmasc" src="/robot.png" alt=""><span>AI</span></button>
+    <button data-t="kita">${icn('heart')}<span>Kita</span></button>
   </nav>`;
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => goTab(b.dataset.t));
   const drawer = $('#drawer');
@@ -329,7 +375,7 @@ async function mainUI() {
   $('#gear').onclick = settings;
   $('#nbell').onclick = openNotif;
   partnerOnline = !!me.online; partnerSeen = me.partnerLastSeen;
-  $('#dot').textContent = partnerOnline ? '🟢' : '⚪';
+  paintDot();
   if (me.partnerBattery != null) $('#pbatt').textContent = ` ${me.partnerBattery}%`;
   await syncSched();
   refreshNotif();
@@ -421,8 +467,8 @@ async function catchUp(force = false) {
       partnerOnline = !!d.online;
       if (d.partnerLastSeen) partnerSeen = d.partnerLastSeen;
       const pb = $('#pbatt'); if (pb && d.partnerBattery != null) pb.textContent = ` ${d.partnerBattery}%`;
-      const dot = $('#dot'); if (dot) dot.textContent = partnerOnline ? '🟢' : '⚪';
-      const cs = $('#cpStat'); if (cs) cs.textContent = partnerOnline ? '🟢 online' : '⚪ aktif ' + agoText(partnerSeen);
+      paintDot();
+      const cs = $('#cpStat'); if (cs) cs.textContent = partnerOnline ? 'online' : 'aktif ' + agoText(partnerSeen);
       const hs = $('#hstatus'); if (hs) hs.textContent = me.partner.status || '';
       updateSeen();
     }
@@ -487,8 +533,8 @@ function connectSocket() {
   socket.on('partner:status', ({ online, lastSeen }) => {
     const wasOffline = !partnerOnline;
     partnerOnline = !!online; if (!online) partnerSeen = lastSeen || Date.now();
-    $('#dot').textContent = online ? '🟢' : '⚪'; updateSeen();
-    const cs = $('#cpStat'); if (cs) cs.textContent = online ? '🟢 online' : '⚪ aktif ' + agoText(partnerSeen);
+    paintDot(online ? 'on' : 'off'); updateSeen();
+    const cs = $('#cpStat'); if (cs) cs.textContent = online ? 'online' : 'aktif ' + agoText(partnerSeen);
     // selebrasi — dia baru online! hearts burst + toast (momen LDR paling ditunggu)
     if (online && wasOffline && !document.hidden) {
       toast(`💕 ${pname()} online!`, 3500);
@@ -649,7 +695,7 @@ function connectSocket() {
     const cs = $('#cpStat'); if (!cs) return;
     cs.textContent = '💬 lagi ngetik…'; cs.classList.add('typing');
     clearTimeout(typingT);
-    typingT = setTimeout(() => { cs.classList.remove('typing'); cs.textContent = partnerOnline ? '🟢 online' : '⚪ aktif ' + agoText(partnerSeen); }, 4500);
+    typingT = setTimeout(() => { cs.classList.remove('typing'); cs.textContent = partnerOnline ? 'online' : 'aktif ' + agoText(partnerSeen); }, 4500);
   });
   socket.on('ai:chunk', (d) => {
     const i = chatMsgs.findIndex(m => m.typing);
@@ -685,7 +731,7 @@ function connectSocket() {
     if (m.uid === 'ai') document.querySelector('.aitpx')?.remove();
     chatCache.push(m);
     if (chatCache.length > 400) chatCache.splice(0, chatCache.length - 400); // ikut batas server
-    const cs = $('#cpStat'); if (cs && m.uid !== me?.user?.id) { cs.classList.remove('typing'); clearTimeout(typingT); cs.textContent = partnerOnline ? '🟢 online' : '⚪ aktif ' + agoText(partnerSeen); }
+    const cs = $('#cpStat'); if (cs && m.uid !== me?.user?.id) { cs.classList.remove('typing'); clearTimeout(typingT); cs.textContent = partnerOnline ? 'online' : 'aktif ' + agoText(partnerSeen); }
     renderChatPrev();
     const list = $('#cmlist');
     if (list) {
@@ -843,7 +889,7 @@ function randShow(tool, result, from, label) {
     if (uid === me.user.id) return;
     me.partner.mood = mood;
     const pn = $('.pname');
-    if (pn) pn.innerHTML = `${esc(pname())}${mood ? ' ' + mood : ''} <span id="dot">${$('#dot')?.textContent || '⚪'}</span><span id="pbatt">${$('#pbatt')?.textContent || ''}</span><span id="together" class="tbadge" style="display:${together() ? '' : 'none'}">💚 bareng</span>`;
+    if (pn) pn.innerHTML = `${esc(pname())}${mood ? ' ' + mood : ''} <span id="dot" class="sdot ${partnerOnline ? 'on' : 'off'}"></span><span id="pbatt">${$('#pbatt')?.textContent || ''}</span><span id="together" class="tbadge" style="display:${together() ? '' : 'none'}">💚 bareng</span>`;
 
     toast(`${pname()} lagi ${mood}`);
     // mood sedih/lelah → tawaran peluk satu tap
@@ -1095,7 +1141,7 @@ function updatePartnerMarkers(l) {
   const lb = $('#locpanel');
   if (lb) lb.innerHTML = `<img class="locmasc" src="${mascotFor(me.partner, 'wave')}" alt="">${avHtml(me.partner)}
     <div class="locinfo"><b>${esc(pname())}</b><span id="plocname" class="locname">…</span><span>${distText() ? distText() + ' · ' : ''}${agoText(l.ts)}</span></div>
-    <button id="locCenter" class="iconbtn">◎</button>`;
+    <button id="locCenter" class="iconbtn" aria-label="pusatkan peta">${icn('target')}</button>`;
   placeName(l.lat, l.lng).then(n => { const e = $('#plocname'); if (e && n) e.textContent = '📍 ' + n; else if (e) e.textContent = ''; });
   const lc = $('#locCenter');
   if (lc) lc.onclick = () => map?.fitBounds(L.latLngBounds(markers.me?.getLatLng() || [l.lat, l.lng], markers.p?.getLatLng() || [l.lat, l.lng]).pad(0.3));
@@ -1158,8 +1204,14 @@ function goTab(t) {
 }
 function show(tab) {
   const vt = document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (vt) document.startViewTransition(() => _showTab(tab, true));
-  else _showTab(tab);
+  if (vt) {
+    try {
+      const tr = document.startViewTransition(() => _showTab(tab, true));
+      tr.updateCallbackDone?.catch(() => {});
+      tr.ready?.catch(() => {});
+      tr.finished?.catch(() => {});
+    } catch { _showTab(tab, true); }
+  } else _showTab(tab);
   requestAnimationFrame(() => fxCards($('#view')));
 }
 function _showTab(tab, skipFx) {
@@ -1173,7 +1225,7 @@ function _showTab(tab, skipFx) {
   if (tab === 'home') return renderHome(v);
   if (tab === 'chat') return renderChatTab(v);
   if (tab === 'map') {
-    v.innerHTML = `<div id="map"></div><div class="geocard" id="geoCard" style="display:none"></div><button id="geoTgl" class="geotgl ${geoOff ? 'off' : ''}" title="Share lokasi">${geoOff ? '📍⊘' : '📍'}</button><button id="pinBtn" class="geotgl" style="right:62px" title="Pin tempat favorit di sini">📌</button><div class="locpanel" id="locpanel"><img class="locmasc" src="${mascotFor(me.partner, 'phone')}" alt="">${avHtml(me.partner)}<div class="locinfo"><b>${esc(pname())}</b><span>menunggu lokasi…</span></div></div><div class="wxstrip" id="wxstrip"></div><div class="pinchips" id="pinChips"></div>`;
+    v.innerHTML = `<div id="map"></div><div class="geocard" id="geoCard" style="display:none"></div><button id="geoTgl" class="geotgl ${geoOff ? 'off' : ''}" title="Share lokasi" aria-label="share lokasi">${icn('pin')}</button><button id="pinBtn" class="geotgl" style="right:62px" title="Pin tempat favorit di sini" aria-label="pin tempat favorit">${icn('plus')}</button><div class="locpanel" id="locpanel"><img class="locmasc" src="${mascotFor(me.partner, 'phone')}" alt="">${avHtml(me.partner)}<div class="locinfo"><b>${esc(pname())}</b><span>menunggu lokasi…</span></div></div><div class="wxstrip" id="wxstrip"></div><div class="pinchips" id="pinChips"></div>`;
     $('#geoTgl').onclick = () => { toggleGeo(); show('map'); };
     $('#pinBtn').onclick = async () => {
       if (!myLoc) return toast('Lokasimu belum ada — nyalakan GPS dulu');
@@ -1190,30 +1242,30 @@ function _showTab(tab, skipFx) {
     v.innerHTML = `<div class="list">
       <div class="hcard ucard">
         <img class="uangart" src="${mascotFor(me.user, 'cal')}" alt="">
-        <div class="hlabel"><em class="ic">🏦</em> Tabungan bersama <span class="hsub">— pot bareng, buat target kalian</span></div>
+        <div class="hlabel"><em class="ic">${icn('bank')}</em> Tabungan bersama <span class="hsub">— pot bareng, buat target kalian</span></div>
         <div class="savtop" id="savTop"><div class="skl" style="width:45%;height:28px;margin:4px auto 8px"></div><div class="skl" style="width:80%;margin:0 auto"></div></div>
         <div id="goalBox"></div>
         <div id="goalForm" style="display:none"><div class="hqin"><input id="goalName" placeholder="target buat apa? (date, jalan-jalan)" maxlength="60"><input id="goalAmt" type="number" inputmode="numeric" placeholder="Rp target" style="max-width:110px"></div>
-        <button id="goalSet" class="mini" style="margin-top:8px;width:100%">🎯 Pasang target</button></div>
+        <button id="goalSet" class="mini" style="margin-top:8px;width:100%">${icn('target', 'inline')}Pasang target</button></div>
         <div class="hqin" style="margin-top:10px"><input id="savAmt" type="number" inputmode="numeric" placeholder="Rp jumlah" min="1" max="999999999"></div>
         <div class="hqin" style="gap:8px">
-          <button id="savInBtn" class="mini" style="flex:1">🏦 Nabung</button>
-          <button id="savOutBtn" class="mini ghost" style="flex:1">↩︎ Ambil</button>
+          <button id="savInBtn" class="mini" style="flex:1">${icn('bank', 'inline')}Nabung</button>
+          <button id="savOutBtn" class="mini ghost" style="flex:1">${icn('download', 'inline')}Ambil</button>
         </div>
         <div id="savList" style="margin-top:6px"></div>
       </div>
       <div class="hcard">
-        <div class="hlabel"><em class="ic">💰</em> Uang harian <span class="hsub">— masuk/keluar ${bulan} (pribadi, keliatan siapa catat)</span></div>
+        <div class="hlabel"><em class="ic">${icn('money')}</em> Uang harian <span class="hsub">— masuk/keluar ${bulan} (pribadi, keliatan siapa catat)</span></div>
         <div class="expsum" id="expSum"><div class="skl" style="width:32%;height:38px"></div><div class="skl" style="width:32%;height:38px"></div><div class="skl" style="width:32%;height:38px"></div></div>
         <div id="perSum" style="margin-top:8px"></div>
         <div class="hqin" style="margin-top:10px"><input id="expAmt" type="number" inputmode="numeric" placeholder="Rp jumlah" min="1" max="999999999"></div>
         <input id="expNote" placeholder="buat apa? (makan, jajan, bensin)" maxlength="80">
         <div class="hqin" style="gap:8px;margin-top:8px">
-          <button id="expInBtn" class="mini" style="flex:1">＋ Pemasukan</button>
-          <button id="expOutBtn" class="mini ghost" style="flex:1">− Pengeluaran</button>
+          <button id="expInBtn" class="mini" style="flex:1">${icn('plus', 'inline')} Pemasukan</button>
+          <button id="expOutBtn" class="mini ghost" style="flex:1">${icn('minus', 'inline')} Pengeluaran</button>
         </div>
       </div>
-      <div class="msect"><b><em class="ic">🧾</em> Riwayat ${bulan}</b><div id="expList"><div class="skl" style="margin:8px 0"></div><div class="skl" style="margin:8px 0;width:88%"></div><div class="skl" style="margin:8px 0;width:70%"></div></div></div>
+      <div class="msect"><b><em class="ic">${icn('receipt')}</em> Riwayat ${bulan}</b><div id="expList"><div class="skl" style="margin:8px 0"></div><div class="skl" style="margin:8px 0;width:88%"></div><div class="skl" style="margin:8px 0;width:70%"></div></div></div>
     </div>`;
     const rp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
     const row = (e) => `<div class="exprow">
@@ -1227,23 +1279,23 @@ function _showTab(tab, skipFx) {
       if (!sumEl || !sumEl.isConnected) return;
       const s = d.daily || {}, sv = d.saving || {};
       savEl.innerHTML = `<div class="savbal" id="savBalN">Rp 0</div>
-        <div class="savsplit"><span>🩷 kamu nabung <b>${rp(sv.me || 0)}</b></span><span>💗 dia nabung <b>${rp(sv.them || 0)}</b></span></div>`;
+        <div class="savsplit"><span><img class="txtheart" src="/doodle-heart.png" alt=""> kamu nabung <b>${rp(sv.me || 0)}</b></span><span><img class="txtheart" src="/doodle-heart.png" alt=""> ${esc(pname())} nabung <b>${rp(sv.them || 0)}</b></span></div>`;
       fxNum($('#savBalN'), sv.balance || 0, v => rp(Math.round(v)));
       const rpK = n => 'Rp ' + (n >= 1e6 ? (+(n / 1e6).toFixed(1)) + 'jt' : n >= 1e3 ? Math.round(n / 1e3) + 'rb' : Math.round(n));
-      sumEl.innerHTML = `<div class="expchip in"><em class="ic sm">↑</em><div><b>${rpK(s.in || 0)}</b><i>masuk</i></div></div>
-        <div class="expchip out"><em class="ic sm">↓</em><div><b>${rpK(s.out || 0)}</b><i>keluar</i></div></div>
-        <div class="expchip bal"><em class="ic sm">💰</em><div><b>${rpK(s.balance || 0)}</b><i>sisa</i></div></div>`;
-      perEl.innerHTML = `<div class="persplit"><span>🩷 kamu <b>↑${rp(s.meIn || 0)}</b> <b>↓${rp(s.meOut || 0)}</b></span><span>💗 ${esc(pname())} <b>↑${rp(s.themIn || 0)}</b> <b>↓${rp(s.themOut || 0)}</b></span></div>`;
+      sumEl.innerHTML = `<div class="expchip in"><em class="ic sm">${icn('plus')}</em><div><b>${rpK(s.in || 0)}</b><i>masuk</i></div></div>
+        <div class="expchip out"><em class="ic sm">${icn('minus')}</em><div><b>${rpK(s.out || 0)}</b><i>keluar</i></div></div>
+        <div class="expchip bal"><em class="ic sm">${icn('money')}</em><div><b>${rpK(s.balance || 0)}</b><i>sisa</i></div></div>`;
+      perEl.innerHTML = `<div class="persplit"><span><img class="txtheart" src="/doodle-heart.png" alt=""> kamu <b class="up">+${rp(s.meIn || 0)}</b> <b class="down">−${rp(s.meOut || 0)}</b></span><span><img class="txtheart" src="/doodle-heart.png" alt=""> ${esc(pname())} <b class="up">+${rp(s.themIn || 0)}</b> <b class="down">−${rp(s.themOut || 0)}</b></span></div>`;
       // target nabung → progress dari saldo tabungan bersama
       if (goalEl && d.goal?.amount) {
         const pct = Math.min(100, Math.round((sv.balance || 0) / d.goal.amount * 100));
-        goalEl.innerHTML = `<div class="goalbox"><div class="goaltop"><b>🎯 ${esc(d.goal.name || 'Target nabung')}</b><span>${rp(sv.balance || 0)} / ${rp(d.goal.amount)} · ${pct}%</span></div>
+        goalEl.innerHTML = `<div class="goalbox"><div class="goaltop"><b>${icn('target', 'inline')}${esc(d.goal.name || 'Target nabung')}</b><span>${rp(sv.balance || 0)} / ${rp(d.goal.amount)} · ${pct}%</span></div>
           <div class="lgbar"><i style="width:${Math.max(0, pct)}%"></i></div>
           ${pct >= 100 ? '<div class="goalhit">🎉 TARGET TERCAPAI! Traktirannya gas 💕</div>' : ''}
-          <button id="goalDel" class="mini ghost" style="margin-top:7px;width:100%">🎯 ganti target</button></div>`;
+          <button id="goalDel" class="mini ghost" style="margin-top:7px;width:100%">${icn('target', 'inline')}ganti target</button></div>`;
         goalEl.querySelector('#goalDel').onclick = async () => { await api('/goal', { method: 'DELETE' }); loadExp(); };
       } else if (goalEl) {
-        goalEl.innerHTML = '<button id="goalOpen" class="mini ghost" style="width:100%;margin-top:8px">🎯 Pasang target nabung</button>';
+        goalEl.innerHTML = `<button id="goalOpen" class="mini ghost" style="width:100%;margin-top:8px">${icn('target', 'inline')}Pasang target nabung</button>`;
         goalEl.querySelector('#goalOpen').onclick = () => { gf.style.display = ''; goalEl.innerHTML = ''; };
       }
       slEl.innerHTML = (d.slist || []).length ? '<div class="hsub" style="margin:8px 0 2px">mutasi tabungan:</div>' + d.slist.slice(0, 5).map(row).join('') : '';
@@ -1278,18 +1330,18 @@ function _showTab(tab, skipFx) {
       <div class="muted">tap berkali-kali buat sinyal lebih kuat</div>
       <div class="missstats" id="missStats"></div>
       <div class="msect">
-        <button id="touchBtn" class="touchbtn">🤲 Tahan di sini — sentuh bareng</button>
+        <button id="touchBtn" class="touchbtn">${icn('hug', 'inline')}Tahan di sini — sentuh bareng</button>
         <div class="muted" id="touchState" style="margin-top:8px;min-height:18px"></div>
       </div>
-      <div class="msect"><b><em class="ic">💗</em> Peduli dia</b>
+      <div class="msect"><b><em class="ic">${icn('heart')}</em> Peduli dia</b>
         <div class="caregrid">
-          <button class="care" data-k="makan">🍚<span>Udah makan?</span></button>
-          <button class="care" data-k="minum">💧<span>Minum air!</span></button>
-          <button class="care" data-k="peluk">🤗<span>Peluk virtual</span></button>
-          <button class="care" data-k="tidur">😴<span>Istirahat ya</span></button>
+          <button class="care" data-k="makan">${icn('food')}<span>Udah makan?</span></button>
+          <button class="care" data-k="minum">${icn('drop')}<span>Minum air!</span></button>
+          <button class="care" data-k="peluk">${icn('hug')}<span>Peluk virtual</span></button>
+          <button class="care" data-k="tidur">${icn('sleep')}<span>Istirahat ya</span></button>
         </div>
       </div>
-      <div class="msect"><b><em class="ic">🎮</em> Main bareng</b>
+      <div class="msect"><b><em class="ic">${icn('game')}</em> Main bareng</b>
         <div class="playgrid">
           <div class="playbox"><div class="pbt"><em class="ic">✊</em> Suit</div>
             <div class="suitrow"><button class="suit" data-h="✊">✊</button><button class="suit" data-h="✋">✋</button><button class="suit" data-h="✌️">✌️</button></div>
@@ -1337,22 +1389,22 @@ function _showTab(tab, skipFx) {
         <div class="league" id="league"></div>
         <button id="focusBtn" class="sbtn" style="--c:#4cbd95;width:100%;margin-top:8px"><em class="ic icm">⏱️</em><span>Fokus bareng — timer 25 mnt sinkron</span></button>
       </div>
-      <div class="msect"><b><em class="ic icg">🪙</em> Acak bareng <span class="hsub">— hasil sama di dua HP, nggak bisa curang</span></b>
+      <div class="msect"><b><em class="ic icg">${icn('target')}</em> Acak bareng <span class="hsub">— hasil sama di dua HP, nggak bisa curang</span></b>
         <button class="randbtn coinflip" data-t="coin"><svg class="coinface" viewBox="0 0 48 48" width="42" height="42"><defs><linearGradient id="coing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe6a8"/><stop offset=".55" stop-color="#f0b93c"/><stop offset="1" stop-color="#d99a1f"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="url(#coing)" stroke="#c98a12" stroke-width="2"/><circle cx="24" cy="24" r="15" fill="none" stroke="#fff3cf" stroke-width="2.5" stroke-dasharray="4 5"/><text x="24" y="30.5" text-anchor="middle" font-size="17" font-weight="800" fill="#8a5e00" font-family="Fredoka,sans-serif">L</text></svg><span><b>Lempar koin</b><i>ANGKA atau GAMBAR — biar koin yang mutusin</i></span></button>
-        <button class="randbtn coinflip" data-t="dspin" style="margin-top:8px"><span class="coinface">🎡</span><span><b>Date spin</b><i>bingung mau ngapain — roda milihin ide date</i></span></button>
-        <button class="randbtn coinflip" data-t="dice" style="margin-top:8px"><span class="coinface">🎲</span><span><b>Lempar dadu</b><i>angka 1–6 muncul sama di dua HP</i></span></button>
+        <button class="randbtn coinflip" data-t="dspin" style="margin-top:8px"><span class="coinface coinic">${icn('wheel')}</span><span><b>Date spin</b><i>bingung mau ngapain — roda milihin ide date</i></span></button>
+        <button class="randbtn coinflip" data-t="dice" style="margin-top:8px"><span class="coinface coinic">${icn('dice')}</span><span><b>Lempar dadu</b><i>angka 1–6 muncul sama di dua HP</i></span></button>
       </div>
-      <div class="msect"><b><em class="ic icp">💌</em> Kirim sesuatu</b>
+      <div class="msect"><b><em class="ic icp">${icn('send')}</em> Kirim sesuatu</b>
         <div class="sendgrid">
-          <button id="vrec" class="sbtn" style="--c:#f37ba8"><em class="ic icp">🎙️</em><span>Voice — tahan rekam</span></button>
-          <button id="lwrite" class="sbtn" style="--c:#f0b93c"><em class="ic icg">✍️</em><span>Surat</span></button>
-          <button id="capBtn2" class="sbtn" style="--c:#9d7ff0"><em class="ic icv">🎁</em><span>Kado</span></button>
+          <button id="vrec" class="sbtn" style="--c:#f37ba8"><em class="ic icp">${icn('mic')}</em><span>Voice — tahan rekam</span></button>
+          <button id="lwrite" class="sbtn" style="--c:#f0b93c"><em class="ic icg">${icn('write')}</em><span>Surat</span></button>
+          <button id="capBtn2" class="sbtn" style="--c:#9d7ff0"><em class="ic icv">${icn('gift')}</em><span>Kado</span></button>
         </div>
         <div class="muted" id="vstate" style="margin-top:8px;min-height:16px"></div>
         <div id="vlist" style="margin-top:6px"></div>
         <div id="llist" style="margin-top:8px"></div>
       </div>
-      <details class="msect mfold"><summary>📜 Riwayat kangen</summary><div class="histlist" id="missHist"></div></details>
+      <details class="msect mfold"><summary>${icn('receipt', 'inline')} Riwayat kangen</summary><div class="histlist" id="missHist"></div></details>
     </div>`;
     $('#missBig').onclick = missTap;
     setupVoice();
@@ -1415,22 +1467,22 @@ function _showTab(tab, skipFx) {
   }
   if (tab === 'sched') {
     v.innerHTML = `<div class="list">
-      <div class="segtoggle"><button id="segList" class="on">📋 List</button><button id="segCal">📅 Kalender</button></div>
+      <div class="segtoggle"><button id="segList" class="on">${icn('note', 'inline')}List</button><button id="segCal">${icn('cal', 'inline')}Kalender</button></div>
       <div class="hcard" style="gap:9px">
-        <div class="hlabel"><em class="ic">➕</em> Jadwal baru</div>
+        <div class="hlabel"><em class="ic">${icn('plus')}</em> Jadwal baru</div>
         <input id="st" placeholder="Judul (misal: ☕ Call yuk)" maxlength="80">
         <div class="hqin"><input id="stime" type="datetime-local"><select id="srep"><option value="">sekali</option><option value="daily">🔁 harian</option><option value="weekly">🔁 mingguan</option></select></div>
         <button id="sadd">Tambah</button>
-        <button id="sics" class="ghost" style="margin-top:4px">📥 Sync ke kalender HP (.ics)</button>
+        <button id="sics" class="ghost" style="margin-top:4px">${icn('download', 'inline')}Sync ke kalender HP (.ics)</button>
       </div>
       <div id="scal" style="display:none"></div>
       <div id="slist"></div>
-      <div class="msect" style="margin-top:14px"><b>🎯 Disiplin bareng <span class="hsub">— streak 🔥 kalau dua-duanya ✓</span></b>
+      <div class="msect" style="margin-top:14px"><b>${icn('target', 'inline')} Disiplin bareng <span class="hsub">— streak kalau dua-duanya selesai</span></b>
         <div id="habitList"><div class="skl" style="margin:8px 0;height:30px"></div><div class="skl" style="margin:8px 0;height:30px;width:85%"></div></div>
-        <div class="hqin"><input id="habIn" placeholder="Habit baru (misal: minum air 💧)" maxlength="60"><button id="habAdd" class="mini">＋</button></div>
+        <div class="hqin"><input id="habIn" placeholder="Habit baru (misal: minum air 💧)" maxlength="60"><button id="habAdd" class="mini" aria-label="tambah habit">${icn('plus')}</button></div>
       </div>
-      <div class="msect" style="margin-top:14px"><b>🌟 Bucket list bersama</b>
-        <div class="hqin"><input id="bucketIn" placeholder="Impian bareng (misal: nonton aurora)" maxlength="120"><button id="bucketAdd" class="mini">+</button></div>
+      <div class="msect" style="margin-top:14px"><b>${icn('spark', 'inline')} Bucket list bersama</b>
+        <div class="hqin"><input id="bucketIn" placeholder="Impian bareng (misal: nonton aurora)" maxlength="120"><button id="bucketAdd" class="mini" aria-label="tambah impian">${icn('plus')}</button></div>
         <div id="blist"></div></div>
     </div>`;
     const nx = new Date(Date.now() + 3600000);
@@ -1460,20 +1512,20 @@ function _showTab(tab, skipFx) {
   if (tab === 'ai') {
     v.innerHTML = `<div id="chat">
       <div class="aihead"><div class="aiavatar aiart" id="aiprof" style="cursor:pointer"><img src="/robot.png" alt=""></div><div style="cursor:pointer" id="aiprof2"><b>${esc(me.user.ai_name || 'AI')}</b><span>${me.user.ai_name ? 'bestie AI-mu · tap = profil' : 'tap = kasih nama'}</span></div>
-      <button id="aiToggle" class="mini">${me.user.ai_enabled ? '🔊 ON' : '🔇 OFF'}</button></div>
+      <button id="aiToggle" class="mini">${me.user.ai_enabled ? 'Suara ON' : 'Suara OFF'}</button></div>
       <div class="aistage">
         <div class="alorb idle" id="alorb" role="button" title="Ngobrol">
           <div class="alring r1"></div><div class="alring r2"></div><div class="alring r3"></div>
           <img src="/robot.png" alt="" class="almasc">
           <div class="alwave" id="alwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
-        <div class="alstate" id="alstate">ketuk robot buat ngobrol 🎤</div>
+        <div class="alstate" id="alstate">ketuk robot buat ngobrol</div>
         <div class="altrans" id="altrans"></div>
         <div class="alreply" id="alreply"></div>
       </div>
       <div id="msgs"></div>
-      <div id="chips"><button class="chip">Jadwal hari ini apa?</button><button class="chip">Dia di mana?</button><button class="chip">Cuaca sekarang gimana?</button><button class="chip">Lagi kangen nih</button><button class="chip">💌 Puisi buat dia</button><button class="chip">💡 Ide date weekend</button><button class="chip">💪 Semangatin aku dong</button><button class="chip">🌙 Ucapan malem buat dia</button></div>
-      <div id="chatform"><input id="cin" placeholder="atau ketik di sini…" maxlength="500"><button id="csend">➤</button></div></div>`;
+      <div id="chips"><button class="chip">Jadwal hari ini</button><button class="chip">Dia di mana?</button><button class="chip">Cuaca sekarang</button><button class="chip">Lagi kangen nih</button></div>
+      <div id="chatform"><input id="cin" placeholder="atau ketik di sini…" maxlength="500"><button id="csend" aria-label="kirim pesan AI">${icn('send')}</button></div></div>`;
     if (!chatMsgs.length) chatMsgs.push({ role: 'ai', text: `Hai ${me.user.name}! Aku ${aiName()} ✦ ketuk robot di atas buat ngobrol langsung, atau ketik aja.`, ts: Date.now() });
     renderMsgs();
     document.querySelectorAll('#chips .chip').forEach(c => c.onclick = () => { $('#cin').value = c.textContent; sendChat(); });
@@ -1481,7 +1533,7 @@ function _showTab(tab, skipFx) {
     $('#aiToggle').onclick = async (e) => {
       me.user.ai_enabled = !me.user.ai_enabled;
       await api('/ai/toggle', { method: 'POST', body: { on: me.user.ai_enabled } });
-      e.target.textContent = me.user.ai_enabled ? '🔊 ON' : '🔇 OFF';
+      e.target.textContent = me.user.ai_enabled ? 'Suara ON' : 'Suara OFF';
       if (!me.user.ai_enabled) { window.speechSynthesis?.cancel(); ttsAudio?.pause(); }
       toast(me.user.ai_enabled ? 'Suara AI aktif' : 'Suara AI dimatikan');
     };
@@ -1490,7 +1542,7 @@ function _showTab(tab, skipFx) {
     $('#alorb').onclick = () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return toast('Browser kamu belum support mic — pakai Chrome ya 🎤');
-      if (!me.user.ai_enabled) { me.user.ai_enabled = true; api('/ai/toggle', { method: 'POST', body: { on: true } }); if ($('#aiToggle')) $('#aiToggle').textContent = '🔊 ON'; }
+      if (!me.user.ai_enabled) { me.user.ai_enabled = true; api('/ai/toggle', { method: 'POST', body: { on: true } }); if ($('#aiToggle')) $('#aiToggle').textContent = 'Suara ON'; }
       if (liveMode === 'off') { voiceMode = true; liveListen(); }
       else if (liveMode === 'listening') exitLive();
       else { // thinking/speaking → interupsi, langsung ganti dengerin
@@ -1533,30 +1585,30 @@ function renderKita(v) {
       <img class="khdood kd2" src="/doodle-heart.png" alt="">
       <img class="khdood kd3" src="/doodle-heart.png" alt="">
     </div>
-    <div class="msect"><b><em class="ic">💕</em> Kalian</b>
-      <div class="srow"><span><em class="ic">💕</em>Bareng</span><b>hari ke-${daysTogether()}</b></div>
-      <div class="srow"><span><em class="ic">📅</em>Sejak</span><b>${new Date(sinceTs()).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</b></div>
-      <div class="srow"><span><em class="ic">🎂</em>Monthsary</span><b>${nextMonthsary().months} bulan · ${nextMonthsary().days} hari lagi</b></div>
+    <div class="msect"><b><em class="ic">${icn('heart')}</em> Kalian</b>
+      <div class="srow"><span><em class="ic">${icn('heart')}</em>Bareng</span><b>hari ke-${daysTogether()}</b></div>
+      <div class="srow"><span><em class="ic">${icn('cal')}</em>Sejak</span><b>${new Date(sinceTs()).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</b></div>
+      <div class="srow"><span><em class="ic">${icn('gift')}</em>Monthsary</span><b>${nextMonthsary().months} bulan · ${nextMonthsary().days} hari lagi</b></div>
       <div class="hsub" style="margin-top:2px">panggilan sayang buat dia:</div>
-      <div class="hqin"><input id="petIn" placeholder="Panggilan sayang buat dia" maxlength="30" value="${esc(me.user.pet_name || '')}"><button id="petBtn" class="mini">💗</button></div>
+      <div class="hqin"><input id="petIn" placeholder="Panggilan sayang buat dia" maxlength="30" value="${esc(me.user.pet_name || '')}"><button id="petBtn" class="mini" aria-label="simpan panggilan sayang">${icn('heart')}</button></div>
       <div class="hsub" style="margin-top:2px">tanggal ketemu berikutnya:</div>
-      <div class="hqin"><input id="meetIn" type="date" min="${new Date().toISOString().slice(0, 10)}" value="${me.pair.next_meet ? new Date(me.pair.next_meet).toISOString().slice(0, 10) : ''}"><button id="meetBtn" class="mini">✈️</button></div>
+      <div class="hqin"><input id="meetIn" type="date" min="${new Date().toISOString().slice(0, 10)}" value="${me.pair.next_meet ? new Date(me.pair.next_meet).toISOString().slice(0, 10) : ''}"><button id="meetBtn" class="mini" aria-label="simpan tanggal ketemu">${icn('pin')}</button></div>
       <div class="hsub" style="margin-top:2px">lagu kalian:</div>
-      <div class="hqin"><input id="songIn" placeholder="🎵 Lagu kita" maxlength="60" value="${esc(me.pair.song || '')}"><button id="songBtn" class="mini">🎵</button></div>
+      <div class="hqin"><input id="songIn" placeholder="Lagu kita" maxlength="60" value="${esc(me.pair.song || '')}"><button id="songBtn" class="mini" aria-label="simpan lagu kalian">${icn('music')}</button></div>
     </div>
-    <div class="msect"><b><em class="ic">📡</em> Monitoring dia <span class="hsub">— status &amp; aktivitas terbaru</span></b>
+    <div class="msect"><b><em class="ic">${icn('radar')}</em> Monitoring dia <span class="hsub">— status &amp; aktivitas terbaru</span></b>
       <div class="monit" id="monit"><div class="skl" style="margin:6px 0"></div><div class="skl" style="margin:6px 0;width:75%"></div></div>
       <div id="monitFeed"><div class="skl" style="margin:8px 0"></div><div class="skl" style="margin:8px 0;width:82%"></div><div class="skl" style="margin:8px 0;width:64%"></div></div>
     </div>
-    <div class="msect"><b><em class="ic">📊</em> Statistik kalian</b>
+    <div class="msect"><b><em class="ic">${icn('chart')}</em> Statistik kalian</b>
       <div class="statgrid" id="statGrid"><div class="hsub">memuat…</div></div>
     </div>
-    <div class="msect"><b><em class="ic icv">🖼️</em> Galeri kalian <span class="hsub">— semua foto &amp; kenangan</span></b>
+    <div class="msect"><b><em class="ic icv">${icn('image')}</em> Galeri kalian <span class="hsub">— semua foto &amp; kenangan</span></b>
       <div class="galgrid" id="galGrid"><div class="hsub">memuat…</div></div>
       <div id="galAct" style="margin-top:8px"></div>
     </div>
-    <div class="msect"><b><em class="ic">🎨</em> Tampilan</b>
-      <div class="themrow">${[['', '💜', 'Lilac'], ['sakura', '🌸', 'Sakura'], ['mint', '🍃', 'Mint'], ['peach', '🍑', 'Peach'], ['night', '🌙', 'Malam'], ['custom', '🎨', 'Custom']].map(([t, e, n]) => `<button class="tswatch ${(document.documentElement.dataset.theme || '') === t ? 'on' : ''}" data-t="${t}"><span>${e}</span><i>${n}</i></button>`).join('')}</div>
+    <div class="msect"><b><em class="ic">${icn('palette')}</em> Tampilan</b>
+      <div class="themrow">${[['', '#8b6fd8', '#cdbdf8', 'Lilac'], ['sakura', '#e989aa', '#ffd8e3', 'Sakura'], ['mint', '#60b894', '#d6f0df', 'Mint'], ['peach', '#eb9b67', '#ffdfc7', 'Peach'], ['night', '#2a2330', '#756985', 'Malam'], ['custom', '#8b6fd8', '#5aa7e0', 'Custom']].map(([t, c1, c2, n]) => `<button class="tswatch ${(document.documentElement.dataset.theme || '') === t ? 'on' : ''}" data-t="${t}"><span class="tsample" style="--sw1:${c1};--sw2:${c2}"></span><i>${n}</i></button>`).join('')}</div>
       <div class="hqin tstudio" style="margin-top:8px">
         <input type="color" id="cAcc" value="${(JSON.parse(localStorage.cw_custom || '{}').acc) || '#8b6fd8'}" title="Warna utama">
         <input type="color" id="cAcc2" value="${(JSON.parse(localStorage.cw_custom || '{}').acc2) || '#5aa7e0'}" title="Warna gradasi">
@@ -1566,10 +1618,10 @@ function renderKita(v) {
       <div class="hsub" style="margin-top:-4px">↑ racik tema sendiri — warna utama · gradasi · dasar</div>
       <button id="autoNight" class="ghost" style="width:100%;margin-top:8px"></button>
     </div>
-    <div class="msect"><b><em class="ic">🔒</em> Kotak rahasia</b>
+    <div class="msect"><b><em class="ic">${icn('lock')}</em> Kotak rahasia</b>
       <div id="secBox"><div class="skl" style="width:55%;height:22px;margin:8px auto"></div></div>
     </div>
-    <details class="msect mfold"><summary>📦 Arsip &amp; Lainnya</summary>
+    <details class="msect mfold"><summary>${icn('box', 'inline')} Arsip &amp; Lainnya</summary>
       <button id="bakBtn" class="ghost">🔑 Kode cadangan akun</button>
       <div id="bakBox" style="display:none" class="bakbox">
         <div class="hsub">Simpan kode ini baik-baik — kalau ganti HP / data kehapus, masuk pakai kode ini biar akun &amp; pair-mu balik.</div>
@@ -1604,7 +1656,7 @@ function renderKita(v) {
       ${!deferredInstall && /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone ? '<button id="iosInstall" class="ghost">📲 Cara install di iPhone</button>' : ''}
       <button id="brk" class="ghost" style="border-color:var(--accent);color:var(--accent)">💔 Putus pair</button>
     </details>
-    <div class="appcredit">LYNX LIFE <b>by Ryora</b> 🐾<span>dibuat dengan 🩷 buat kalian berdua</span></div>
+    <div class="appcredit">LYNX LIFE <b>by Ryora</b> 🐾<span>dibuat dengan <img class="txtheart" src="/doodle-heart.png" alt=""> buat kalian berdua</span></div>
   </div>`;
   const q = (s) => v.querySelector(s);
   q('#petBtn').onclick = async () => {
@@ -1630,7 +1682,7 @@ function renderKita(v) {
     const mon = q('#monit'), feed = q('#monitFeed'); if (!mon || !feed) return;
     const [loc, home] = await Promise.all([api('/partner/location').catch(() => null), api('/home').catch(() => null)]);
     if (!mon.isConnected) return;
-    mon.innerHTML = `<div class="srow"><span>${partnerOnline ? '🟢 Status' : '⚪ Status'}</span><b>${partnerOnline ? 'online sekarang' : partnerSeen ? 'aktif ' + agoText(partnerSeen) : 'offline'}</b></div>
+    mon.innerHTML = `<div class="srow"><span>Status</span><b>${partnerOnline ? 'online sekarang' : partnerSeen ? 'aktif ' + agoText(partnerSeen) : 'offline'}</b></div>
       ${me.partnerBattery != null ? `<div class="srow"><span>🔋 Baterai HP-nya</span><b>${me.partnerBattery}%</b></div>` : ''}
       ${me.partner.mood ? `<div class="srow"><span>😊 Mood dia</span><b>${me.partner.mood}</b></div>` : ''}
       ${me.partner.status ? `<div class="srow"><span>💬 Status dia</span><b>${esc(me.partner.status)}</b></div>` : ''}
@@ -1654,7 +1706,7 @@ function renderKita(v) {
   });
   // 🌙 auto malam — malem 19.00–05.00 tema otomatis Cozy Night
   const autoBtn = q('#autoNight');
-  const paintAuto = () => autoBtn.innerHTML = localStorage.cw_themeauto !== '0' ? `🌙 Auto malam: <b>nyala</b> — jam 19.00–05.00 temanya ganti sendiri` : `🌙 Auto malam: <b>mati</b>`;
+  const paintAuto = () => autoBtn.innerHTML = localStorage.cw_themeauto !== '0' ? `${icn('sleep', 'inline')} Auto malam: <b>nyala</b> — jam 19.00–05.00 temanya ganti sendiri` : `${icn('sleep', 'inline')} Auto malam: <b>mati</b>`;
   paintAuto();
   autoBtn.onclick = () => { localStorage.cw_themeauto = localStorage.cw_themeauto === '0' ? '1' : '0'; applyTheme(); paintAuto(); };
   loadSecretBox(v);
@@ -1855,7 +1907,10 @@ function pushAskHtml() {
 
 async function renderHome(v) {
   if (homeLast) renderHomeBody(v, homeLast);
-  else v.innerHTML = `<div class="home"><div class="hskel"><i></i><i></i><i></i><i></i></div></div>`;
+  else v.innerHTML = `<div class="home"><div class="hskel">
+    <div class="skhero"><img class="skmasc" src="${mascotFor(me?.partner, 'wave')}" alt=""><div><b>nyiapin ruang kalian…</b><span>mengumpulkan momen kecil hari ini</span></div></div>
+    <div class="skgrid"><i></i><i></i></div><i class="skwide"></i><div class="skgrid"><i></i><i></i></div>
+  </div></div>`;
   const d = await api('/home');
   if (!d || d.error) return;
   homeLast = d;
@@ -1879,7 +1934,7 @@ function renderHomeBody(v, d) {
   // maskot lynx — ekspresi sesuai waktu & kondisi
   const hr = new Date().getHours(), darkT = document.documentElement.dataset.theme === 'night';
   const mMood = (hr >= 23 || hr < 6 || darkT) ? 'sleep' : (!answered ? 'letter' : (p.mood ? 'happy' : 'idle'));
-  const greet = { sleep: 'udah larut — istirahat dulu ya 💤', letter: 'ada pertanyaan baru — jawab bareng yuk ✉️', happy: `dia lagi ${p.mood} — semoga harimu lembut 💜`, idle: 'siap nemenin hari kalian 🐾' };
+  const greet = { sleep: 'udah larut — istirahat dulu ya', letter: 'ada pertanyaan baru — jawab bareng yuk', happy: `dia lagi ${p.mood} — semoga harimu lembut`, idle: 'siap nemenin hari kalian' };
   const mPose = { sleep: 'love', letter: 'phone', happy: 'love', idle: 'wave' }[mMood];
   v.innerHTML = `<div class="home">
     <div class="mascot"><img class="msvg" src="${mascotFor(me.partner, mPose)}" alt=""><div class="mtxt"><span class="mascot-hi">Hai ${esc(me.user.name)}!</span>${greet[mMood]}</div></div>
@@ -1889,7 +1944,7 @@ function renderHomeBody(v, d) {
     <div class="hcard pcard">
       ${avHtml(p, 'big')}
       <div class="pinfo"><b>${esc(pname())} ${p.mood || ''}</b>
-        <span>${partnerOnline ? '🟢 online' : '⚪ ' + (partnerSeen ? 'aktif ' + agoText(partnerSeen) : 'offline')}${distText() ? ' · 📍 ' + distText() : ''}</span>
+        <span>${partnerOnline ? 'online' : (partnerSeen ? 'aktif ' + agoText(partnerSeen) : 'offline')}${distText() ? ' · ' + distText() : ''}</span>
         <span id="hplace" class="placeline"></span>
         <span id="hstatus" class="stag">${esc(p.status || '')}</span>
         ${me.pair.song ? `<span class="songline">🎵 ${esc(me.pair.song)}</span>` : ''}
@@ -1904,7 +1959,7 @@ function renderHomeBody(v, d) {
     <div class="hcard nudge"><span>🥺 ${esc(pname())} udah <b>${agoText(partnerSeen)}</b> nggak mampir — kangenin yuk?</span>
       <button id="nudgeBtn" class="mini">💓 Kangenin</button><b id="nudgeX" class="nx">×</b></div>` : ''}
     ${d.week && (d.week.msgs + d.week.miss + d.week.photos + d.week.habits + d.week.games) > 0 ? `
-    <div class="hcard wkcard"><div class="hlabel"><em class="ic">📊</em> ${new Date().getDay() === 1 ? 'Rekap minggu lalu ✨' : '7 hari terakhir'}</div>
+    <div class="hcard wkcard"><div class="hlabel"><em class="ic">${icn('chart')}</em> ${new Date().getDay() === 1 ? 'Rekap minggu lalu' : '7 hari terakhir'}</div>
       <div class="wkrow">${[['💬', d.week.msgs], ['💓', d.week.miss], ['📸', d.week.photos], ['🎯', d.week.habits], ['🎮', d.week.games], ['💌', d.week.letters]].filter(x => x[1] > 0).map(([e, n]) => `<span>${e} ${n}</span>`).join('')}${d.week.saved ? `<span>🏦 +Rp${Math.round(d.week.saved / 1000)}rb</span>` : ''}${d.week.spent ? `<span>💸 −Rp${Math.round(d.week.spent / 1000)}rb</span>` : ''}</div></div>` : ''}
     <div class="hmood"><span class="hsub">mood kamu</span><div class="moodrow">${['😊','🥰','😴','🥺','😤','🤒','🔥','🎉'].map(e => `<button class="mood ${me.user.mood === e ? 'on' : ''}" data-m="${e}">${e}</button>`).join('')}</div></div>
     ${(() => { const lv = d.love || {}, wm = lv.mine, wt = lv.theirs;
@@ -1933,42 +1988,42 @@ function renderHomeBody(v, d) {
       <div class="hchip" id="hWx">🌦️…</div>
     </div>
     <div class="hcard" id="moodCard" style="display:none">
-      <div class="hlabel"><em class="ic">😊</em> Mood minggu ini</div>
+      <div class="hlabel"><em class="ic">${icn('spark')}</em> Mood minggu ini</div>
       <div id="moodWeek"></div>
     </div>
     <div class="hcard">
-      <div class="hlabel"><em class="ic">❓</em> Pertanyaan hari ini</div>
+      <div class="hlabel"><em class="ic">${icn('chat')}</em> Pertanyaan hari ini</div>
       <div class="hq">${esc(d.q || '')}</div>
       ${!answered ? `<div class="hqin"><input id="hans" placeholder="Jawabanmu…" maxlength="200"><button id="hansBtn" class="mini">Kirim</button></div><div class="hsub">jawaban dia kebuka setelah kamu jawab</div>`
         : both ? `<div class="hans"><b>${esc(me.user.name)}:</b> ${esc(d.myAnswer)}</div><div class="hans theirs"><b>${esc(pname())}:</b> ${esc(d.theirAnswer)}</div>` + reactRow('answer', d.answerReacts, todayKey())
         : `<div class="hans"><b>Kamu:</b> ${esc(d.myAnswer)}</div><div class="hsub">menunggu ${esc(pname())} jawab… 🤫</div>`}
     </div>
     <div class="hcard">
-      <div class="hlabel"><em class="ic">📝</em> Catatan buat dia <span class="hsub">(tampil di home-nya)</span></div>
+      <div class="hlabel"><em class="ic">${icn('note')}</em> Catatan buat dia <span class="hsub">(tampil di home-nya)</span></div>
       ${d.theirNote ? `<div class="hnote">${esc(d.theirNote)}<span class="hfrom">— ${esc(pname())}</span></div>` : ''}
       <div class="hqin"><input id="hnote" placeholder="Tulis catatan kecil…" maxlength="200" value="${esc(d.myNote || '')}"><button id="hnoteBtn" class="mini">💌</button></div>
     </div>
     <div class="hcard">
-      <div class="hlabel"><em class="ic">💬</em> Chat kalian</div>
+      <div class="hlabel"><em class="ic">${icn('chat')}</em> Chat kalian</div>
       <div class="chatprev" id="chatPrev"><div class="hsub">belum ada chat — mulai ngobrol 💬<br><span style="font-size:11px;color:var(--rose)">✦ panggil bestie di sini: awali pesan dengan /ai</span></div></div>
-      <button id="chatAll" class="mini" style="width:100%;margin-top:6px">💬 Buka chat</button>
+      <button id="chatAll" class="mini" style="width:100%;margin-top:6px">${icn('chat', 'inline')}Buka chat</button>
     </div>
     <div class="hcard">
-      <div class="hlabel"><em class="ic">📸</em> Foto hari ini</div>
+      <div class="hlabel"><em class="ic">${icn('camera')}</em> Foto hari ini</div>
       <div class="hphotos" id="hphotos">` +
-        (d.photos?.length ? d.photos.map(ph => `<div class="hphoto ${ph.mine ? '' : 'theirs'}"><img alt="foto kenangan" src="${ph.img}"><span>${ph.mine ? 'Kamu' : esc(pname())}${ph.caption ? ' · ' + esc(ph.caption) : ''}</span>${ph.mine ? '' : reactRow('photo', ph.reacts, todayKey() + ':' + p.id)}</div>`).join('') : '<div class="hsub">belum ada foto — kirim momen harimu 📷</div>') +
+        (d.photos?.length ? d.photos.map(ph => `<div class="hphoto ${ph.mine ? '' : 'theirs'}"><img alt="foto kenangan" src="${ph.img}"><span>${ph.mine ? 'Kamu' : esc(pname())}${ph.caption ? ' · ' + esc(ph.caption) : ''}</span>${ph.mine ? '' : reactRow('photo', ph.reacts, todayKey() + ':' + p.id)}</div>`).join('') : `<div class="uempty hempty"><img src="${mascotFor(me.user, 'phone')}" alt=""><span>belum ada foto — kirim momen harimu pertama</span></div>`) +
       `</div>
       <div class="hqin" style="gap:8px">
-        <label class="hphotobtn" style="flex:1;margin:0">📷 Kamera<input type="file" id="hfile" accept="image/*" capture="environment" hidden></label>
-        <label class="hphotobtn" style="flex:1;margin:0">🖼️ Galeri<input type="file" id="hgal" accept="image/*" hidden></label>
+        <label class="hphotobtn" style="flex:1;margin:0">${icn('camera', 'inline')}Kamera<input type="file" id="hfile" accept="image/*" capture="environment" hidden></label>
+        <label class="hphotobtn" style="flex:1;margin:0">${icn('image', 'inline')}Galeri<input type="file" id="hgal" accept="image/*" hidden></label>
       </div>
     </div>
     <div class="hcard">
-      <div class="hlabel"><em class="ic">🖼️</em> Kenangan <span class="hsub">(album kalian)</span></div>
+      <div class="hlabel"><em class="ic">${icn('image')}</em> Kenangan <span class="hsub">(album kalian)</span></div>
       <div class="hphotos" id="hmems"></div>
       <div class="hqin" style="gap:8px">
-        <label class="hphotobtn" style="flex:1;margin:0">📷 Kamera<input type="file" id="mfile" accept="image/*" capture="environment" hidden></label>
-        <label class="hphotobtn" style="flex:1;margin:0">🖼️ Galeri<input type="file" id="mgal" accept="image/*" hidden></label>
+        <label class="hphotobtn" style="flex:1;margin:0">${icn('camera', 'inline')}Kamera<input type="file" id="mfile" accept="image/*" capture="environment" hidden></label>
+        <label class="hphotobtn" style="flex:1;margin:0">${icn('image', 'inline')}Galeri<input type="file" id="mgal" accept="image/*" hidden></label>
       </div>
     </div>
   </div>`;
@@ -2096,7 +2151,7 @@ function renderHomeBody(v, d) {
       return `<div class="hphoto otd"><img alt="foto" src="${otd.img}"><span>🕰️ ${label}${otd.caption ? ' · ' + esc(otd.caption) : ''}</span></div>`;
     })() : '';
     el.innerHTML = mems.length ? otdHtml + mems.filter(m => m !== otd).slice(0, otd ? 3 : 4).map(m => `<div class="hphoto"><img alt="foto chat" src="${m.img}"><span>${m.mine ? 'Kamu' : esc(m.from_name || '?')}${m.caption ? ' · ' + esc(m.caption) : ''}${m.mine ? `<b class="mdel" data-id="${m.id}">×</b>` : ''}</span></div>`).join('') + (mems.length > 4 ? `<div class="hphoto more"><span>+${mems.length - 4} lagi</span></div>` : '')
-      : '<div class="hsub">belum ada kenangan — abadikan momen pertama 📷</div>';
+      : `<div class="uempty hempty"><img src="${mascotFor(me.user, 'love')}" alt=""><span>belum ada kenangan — abadikan momen pertama kalian</span></div>`;
     el.querySelectorAll('.mdel').forEach(x => x.onclick = async e => { e.stopPropagation(); await api('/memory/' + x.dataset.id, { method: 'DELETE' }); renderHome(v); });
     el.querySelectorAll('.hphoto img').forEach(img => { img.style.cursor = 'zoom-in'; img.onclick = () => photoViewer(img.src); });
   });
@@ -2136,7 +2191,7 @@ const renderChatPrev = () => {
 };
 const cmsgRow = (m) => {
   const mine = m.mine ?? (m.uid === me?.user?.id);
-  if (m.uid === 'ai' || m.kind === 'ai') return `<div class="cmsg aimsg" ${m.id ? `data-mid="${m.id}"` : ''}><div class="aiava">✦</div><div class="cbub aibub"><b class="ainm">${esc(m.from || me?.user?.ai_name || 'Bestie')}</b>${esc(m.text)}<i>${msgTime(m.ts)}</i></div></div>`;
+  if (m.uid === 'ai' || m.kind === 'ai') return `<div class="cmsg aimsg" ${m.id ? `data-mid="${m.id}"` : ''}><div class="aiava"><img src="/robot.png" alt=""></div><div class="cbub aibub"><b class="ainm">${esc(m.from || me?.user?.ai_name || 'Bestie')}</b>${esc(m.text)}<i>${msgTime(m.ts)}</i></div></div>`;
   if (m.kind === 'stk') return `<div class="cmsg stk ${mine ? 'me' : ''}" ${m.id ? `data-mid="${m.id}"` : ''}><div class="cstikwrap"><img class="cstik" src="${m.text}"><i>${msgTime(m.ts)}</i>${mine && m.id ? `<b class="cmdel" data-id="${m.id}">×</b>` : ''}</div></div>`;
   const body = m.kind === 'img' ? `<img class="cimg" src="${m.text}">` : esc(m.text);
   return `<div class="cmsg ${mine ? 'me' : ''}" ${m.id ? `data-mid="${m.id}"` : ''}><div class="cbub">${body}<i>${msgTime(m.ts)}</i>${mine && m.id ? `<b class="cmdel" data-id="${m.id}">×</b>` : ''}</div></div>`;
@@ -2185,12 +2240,12 @@ const sendChatImg = (file) => {
 // chat = tab dedicated — halaman penuh di #view
 function renderChatTab(v) {
   v.innerHTML = `<div class="chatpg">
-    <div class="cphd">${avHtml(me.partner)}<div class="cpinfo"><b>${esc(pname())}</b><span id="cpStat">${partnerOnline ? '🟢 online' : partnerSeen ? '⚪ aktif ' + agoText(partnerSeen) : '⚪ offline'}</span></div>
-      <div class="cphd-btns"><button id="cmSrch" class="cpbtn" title="Cari pesan">🔍</button><button id="cmBak" class="cpbtn" title="Backup chat">⬇️</button></div></div>
+    <div class="cphd">${avHtml(me.partner)}<div class="cpinfo"><b>${esc(pname())}</b><span id="cpStat">${partnerOnline ? 'online' : partnerSeen ? 'aktif ' + agoText(partnerSeen) : 'offline'}</span></div>
+      <div class="cphd-btns"><button id="cmSrch" class="cpbtn" title="Cari pesan" aria-label="cari pesan">${icn('search')}</button><button id="cmBak" class="cpbtn" title="Backup chat" aria-label="backup chat">${icn('download')}</button></div></div>
     <div id="csbar" class="csbar" style="display:none"><input id="csIn" placeholder="🔍 cari pesan…" maxlength="60" autocomplete="off"><div id="csres" class="csres"></div></div>
     <div id="cmlist" class="cmlist">${withDates(chatCache) || `<div class="cpempty"><img class="emptyasc" src="/couple-phone.png" alt="">belum ada chat<br><i>sapa ${esc(pname())} duluan 👋</i><br><em style="font-size:11px;color:var(--rose);font-style:normal">✦ bestie bisa nimbrung di sini — awali pesan dengan /ai</em></div>`}</div>
     <div class="stkpanel" id="stkPanel" style="display:none">${me.user.gender ? ['wave','love','phone','cal'].map(p => `<img class="stkpick" src="${mascotFor(me.user, p)}" data-p="${p}">`).join('') + '<span class="stkdiv"></span>' : ''}${['love','wave','phone','cal'].map(p => `<img class="stkpick couple" src="/couple-${p}.png" data-p="${p}">`).join('')}</div>
-    <div class="cpin"><button id="cmStk" class="cpbtn" title="Kirim stiker">😽</button><button id="cmImg" class="cpbtn" title="Kirim foto">📷</button><input id="cmIn" placeholder="Ketik pesan…" maxlength="500" autocomplete="off"><button id="cmSend" class="cpsend">➤</button><input type="file" id="cmFile" accept="image/*" capture="environment" hidden></div>
+    <div class="cpin"><button id="cmStk" class="cpbtn cpsticker" title="Kirim stiker" aria-label="kirim stiker"><img src="${mascotFor(me.user, 'wave')}" alt=""></button><button id="cmImg" class="cpbtn" title="Kirim foto" aria-label="kirim foto">${icn('camera')}</button><input id="cmIn" placeholder="Ketik pesan…" maxlength="500" autocomplete="off"><button id="cmSend" class="cpsend" aria-label="kirim pesan">${icn('send')}</button><input type="file" id="cmFile" accept="image/*" capture="environment" hidden></div>
   </div>`;
   const list = v.querySelector('#cmlist');
   list.scrollTop = list.scrollHeight;
@@ -2816,7 +2871,7 @@ async function loadBucket() {
   el.innerHTML = items.length ? items.map(b => `<div class="bitem ${b.done ? 'done' : ''}">
     <button class="bcheck" data-id="${b.id}">${b.done ? '✅' : '⬜'}</button><span>${esc(b.text)}</span>
     <button class="bdel" data-id="${b.id}">×</button></div>`).join('')
-    : '<div class="empty"><img class="empty-art" src="/couple-love.png" alt=""><b>Belum ada impian</b><p>tulis yang pertama berdua 🪣</p></div>';
+    : '<div class="empty"><img class="empty-art" src="/couple-love.png" alt=""><b>Belum ada impian</b><p>tulis yang pertama berdua <img class="txtheart" src="/doodle-heart.png" alt=""></p></div>';
   el.querySelectorAll('.bcheck').forEach(b => b.onclick = async () => { await api(`/bucket/${b.dataset.id}/toggle`, { method: 'POST' }); loadBucket(); });
   el.querySelectorAll('.bdel').forEach(b => b.onclick = async () => { await api('/bucket/' + b.dataset.id, { method: 'DELETE' }); loadBucket(); });
 }
@@ -3156,7 +3211,7 @@ async function loadSecretBox(v) {
   if (r?.setup) {
     el.innerHTML = `<div class="secsetup">
       <div class="seclogo">🎁</div><p class="hsub">Kotak rahasia belum punya PIN — bikin PIN dari <b>tanggal spesial kalian</b> (4-8 digit, misal 1402 = 14 Feb). Kasih tau dia PIN-nya ya!</p>
-      <div class="hqin"><input id="spNew" type="tel" inputmode="numeric" maxlength="8" placeholder="PIN 4-8 digit"><button id="spMake" class="mini">Buat 🔒</button></div></div>`;
+      <div class="hqin"><input id="spNew" type="tel" inputmode="numeric" maxlength="8" placeholder="PIN 4-8 digit"><button id="spMake" class="mini">${icn('lock', 'inline')}Buat</button></div></div>`;
     el.querySelector('#spMake').onclick = async () => {
       const pin = el.querySelector('#spNew').value.trim();
       const rr = await api('/secret/pin', { method: 'POST', body: { pin } });
@@ -3181,7 +3236,7 @@ async function loadSecretBox(v) {
   }
   const items = r.items;
   el.innerHTML = `<div class="secopen">
-    <div class="sechead"><span>🔓 terbuka — cuma kalian berdua</span><button id="spLock" class="mini">🔒 Kunci</button></div>
+    <div class="sechead"><span>🔓 terbuka — cuma kalian berdua</span><button id="spLock" class="mini">${icn('lock', 'inline')}Kunci</button></div>
     <div class="seclist">${items.length ? items.map(s => `
       <div class="secitem ${s.mine ? 'mine' : ''}">${s.kind === 'img' ? `<img src="${s.text}">` : `<div class="secnote">“${esc(s.text)}”</div>`}<em>${s.mine ? 'Kamu' : esc(s.from_name || '?')} · ${agoText(s.ts)}</em>${s.mine ? `<b class="secdel" data-id="${s.id}">×</b>` : ''}</div>`).join('')
       : '<div class="hsub">kotak masih kosong — simpan rahasia pertama 💌</div>'}</div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#8b6fd8">
+<meta name="theme-color" content="#f6eddc">
 <title>LYNX LIFE by Ryora — aplikasi couple berdua</title>
 <meta name="description" content="LYNX LIFE — aplikasi couple buat kamu & dia: live lokasi, jadwal, keuangan bareng, habit, games, AI bestie.">
 <meta property="og:title" content="🐾 LYNX LIFE by Ryora">
@@ -19,30 +19,30 @@
 <link rel="stylesheet" href="/vendor/fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
 <style>
-#splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#8b6fd8 0%,#6d54b8 55%,#54418f 100%);transition:opacity .45s ease,visibility .45s}
+#splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#f6eddc;background-image:radial-gradient(#e7c9c5 1px,transparent 1px),radial-gradient(#bcd9cf 1px,transparent 1px);background-size:28px 28px,34px 34px;background-position:0 0,12px 18px;transition:opacity .45s ease,visibility .45s;color:#43322e}
 #splash.gone{opacity:0;visibility:hidden}
-.sp-in{display:flex;flex-direction:column;align-items:center;gap:14px;animation:spin .5s ease both}
-@keyframes spin{from{opacity:0;transform:scale(.94) translateY(8px)}}
-.sp-mark{width:96px;height:96px;animation:spfloat 2.6s ease-in-out infinite;filter:drop-shadow(0 10px 30px #d9ccff66)}
-@keyframes spfloat{50%{transform:translateY(-8px)}}
-.sp-wave{stroke-dasharray:220;stroke-dashoffset:220;animation:spdraw 1.4s ease forwards .2s}
-.sp-wave2{animation-delay:.55s}
-@keyframes spdraw{to{stroke-dashoffset:0}}
-.sp-name{font:700 34px 'Fredoka',system-ui,sans-serif;color:#f4efff;letter-spacing:1px}
-.sp-name b{background:linear-gradient(90deg,#e6dcff,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sp-tag{font:500 14px 'Quicksand',system-ui,sans-serif;color:#ffffff}
-.sp-dots{display:flex;gap:7px;margin-top:10px}
-.sp-dots i{width:8px;height:8px;border-radius:50%;background:#e6dcff;animation:spdot 1.1s ease-in-out infinite}
-.sp-dots i:nth-child(2){animation-delay:.15s;background:#a78bfa}
-.sp-dots i:nth-child(3){animation-delay:.3s}
-@keyframes spdot{40%{transform:translateY(-7px);opacity:1}80%{transform:translateY(0);opacity:.35}}
+.sp-in{display:flex;flex-direction:column;align-items:center;gap:12px;animation:spin .5s ease both;padding:24px;text-align:center}
+@keyframes spin{from{opacity:0;transform:scale(.96) translateY(8px)}}
+.sp-card{position:relative;width:178px;height:168px;display:flex;align-items:center;justify-content:center;background:#fffaf0;border:1.5px solid #e6b7a9;border-radius:10px 22px 12px 20px;box-shadow:0 10px 24px rgba(103,70,53,.14)}
+.sp-card:before{content:'';position:absolute;inset:7px;border:1.5px dashed #e6b7a9;border-radius:7px 18px 9px 16px;pointer-events:none}
+.sp-card:after{content:'';position:absolute;top:8px;left:50%;width:58px;height:16px;transform:translateX(-50%) rotate(-2deg);background:rgba(244,183,170,.62);border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.sp-mark{position:relative;z-index:1;width:126px;height:126px;object-fit:contain;animation:spfloat 2.6s ease-in-out infinite;filter:drop-shadow(0 5px 0 rgba(255,255,255,.9)) drop-shadow(0 9px 14px rgba(103,70,53,.18))}
+@keyframes spfloat{50%{transform:translateY(-6px)}}
+.sp-name{font:700 32px 'Fredoka',system-ui,sans-serif;color:#43322e;letter-spacing:.8px}
+.sp-name b{color:#c23757;font-weight:700}
+.sp-tag{font:600 13px 'Quicksand',system-ui,sans-serif;color:#7a655d}
+.sp-dots{display:flex;gap:7px;margin-top:4px}
+.sp-dots i{width:8px;height:8px;border-radius:50%;background:#c23757;animation:spdot 1.1s ease-in-out infinite}
+.sp-dots i:nth-child(2){animation-delay:.15s;background:#e8a33d}
+.sp-dots i:nth-child(3){animation-delay:.3s;background:#76b79e}
+@keyframes spdot{40%{transform:translateY(-6px);opacity:1}80%{transform:translateY(0);opacity:.4}}
 </style>
 </head>
 <body>
 <div id="splash"><div class="sp-in">
-<img class="sp-mark" src="/logo-badge.png" alt="LYNX LIFE">
+<div class="sp-card"><img class="sp-mark" src="/couple-love.png" alt="LYNX LIFE"></div>
 <div class="sp-name">LYNX <b>LIFE</b></div>
-<div class="sp-tag">by Ryora · buat kamu &amp; dia 💙</div>
+<div class="sp-tag">ruang kecil kalian berdua · by Ryora</div>
 <div class="sp-dots"><i></i><i></i><i></i></div>
 </div></div>
 <div id="app"></div>
