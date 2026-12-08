@@ -175,8 +175,11 @@ if (useTurso) {
       env: { ...process.env },
       stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
     });
-    child.on('exit', () => { running = false; });
-    child.on('error', () => { running = false; });
+    // anak nyangkut (roundtrip Turso hang tanpa timeout) jangan boleh mengganjal
+    // flag running selamanya — kalau begitu backup berhenti total diam-diam.
+    const stuck = setTimeout(() => { try { child.kill(); } catch {} }, 4.5 * 60e3);
+    child.on('exit', () => { running = false; clearTimeout(stuck); });
+    child.on('error', () => { running = false; clearTimeout(stuck); });
   };
   setTimeout(backup, 45000); // boot dulu, backup nyusul
   setInterval(backup, 5 * 60 * 1000);

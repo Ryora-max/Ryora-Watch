@@ -7,7 +7,6 @@ import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
-import { execSync } from 'node:child_process';
 const webpush = createRequire(import.meta.url)('web-push');
 
 // Safety net — error transien (sync Turso ngelag, socket race) jangan boleh banting server.
@@ -62,14 +61,25 @@ const rateLimit = (key, max, windowMs) => (req, res, next) => {
 // startsWith('data:image/') saja masih bisa dipakai attribute-breakout lewat tanda kutip.
 const isDataImage = s => /^data:image\/(?:jpeg|jpg|png|webp);base64,[a-z0-9+/]+={0,2}$/i.test(String(s || ''));
 const isDataAudio = s => /^data:audio\/(?:webm|mp4|mpeg|ogg|wav|x-wav|x-m4a)(?:;codecs=[a-z0-9.+-]+)?;base64,[a-z0-9+/]+={0,2}$/i.test(String(s || ''));
-// SW version = commit hash — dibaca ulang tiap 60s biar deploy baru ke-detect tanpa restart
-let depVer = 'x', depAt = 0;
-const deployVer = () => {
-  if (Date.now() - depAt > 60000) { depAt = Date.now(); try { depVer = execSync('git rev-parse --short HEAD').toString().trim(); } catch { depVer = String(Date.now()); } }
-  return depVer;
+// SW version = commit hash — dibaca MURNI dari file .git, tanpa child process.
+// Dulu execSync('git rev-parse') TANPA timeout di tiap request /sw.js — kalau spawn git
+// hang (AV scan/lock Windows), seluruh event loop ikut beku permanen. Di-hitung sekali
+// saat boot pun cukup: watcher selalu me-restart server tiap ada deploy baru.
+const gitHead = () => {
+  try {
+    const head = fs.readFileSync('.git/HEAD', 'utf8').trim();
+    const m = head.match(/^ref:\s*(.+)$/);
+    if (!m) return head.slice(0, 7);
+    const refFile = '.git/' + m[1];
+    if (fs.existsSync(refFile)) return fs.readFileSync(refFile, 'utf8').trim().slice(0, 7);
+    const packed = fs.readFileSync('.git/packed-refs', 'utf8');
+    return (packed.split('\n').find(l => l.trimEnd().endsWith(' ' + m[1])) || '').trim().slice(0, 7) || 'x';
+  } catch { return 'x'; }
 };
+const deployVer = gitHead();
+app.get('/healthz', (req, res) => res.type('text/plain').send('ok'));
 app.get('/sw.js', (req, res) => {
-  const sw = fs.readFileSync('public/sw.js', 'utf8').replace(/const CACHE = '[^']*'/, `const CACHE = 'ryora-${deployVer()}'`);
+  const sw = fs.readFileSync('public/sw.js', 'utf8').replace(/const CACHE = '[^']*'/, `const CACHE = 'ryora-${deployVer}'`);
   res.type('application/javascript').send(sw);
 });
 app.use(express.static('public'));

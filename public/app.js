@@ -291,18 +291,27 @@ function setupScreen() {
 }
 
 // ---------- STATUS KONEKSI — transparan, selalu kelihatan ----------
-let connT;
+// Putus-nyambung singkat (<4d) itu normal di HP (sinyal, doze, pindah wifi↔data) dan
+// socket.io otomatis nyambung lagi + catchUp resync — jangan bikin cemas dengan bar kuning
+// untuk hal yang tak terasa efeknya. Bar cuma muncul kalau putusnya beneran lama.
+let connT, connArmT, connShown = false;
 function conn(state) {
   const b = $('#connBar'); if (!b) return;
-  clearTimeout(connT);
+  clearTimeout(connT); clearTimeout(connArmT);
   if (state === 'ok') {
+    paintDot();
+    if (!connShown) return; // bar tak pernah muncul — reconnect diam-diam, tak perlu selebrasi
+    connShown = false;
     b.className = 'ok'; b.textContent = '✅ Tersambung'; b.style.display = '';
     connT = setTimeout(() => { b.style.display = 'none'; }, 1800);
-    paintDot();
   } else {
-    b.className = 'warn'; b.style.display = '';
-    b.textContent = state === 'net' ? '📴 Kamu offline — cek internet' : '🔄 Koneksi ke server putus — menyambung ulang…';
     paintDot('warn');
+    const show = () => {
+      connShown = true;
+      b.className = 'warn'; b.style.display = '';
+      b.textContent = state === 'net' ? '📴 Kamu offline — cek internet' : '🔄 Koneksi ke server putus — menyambung ulang…';
+    };
+    if (state === 'net') show(); else connArmT = setTimeout(show, 4000); // offline user = langsung; putus socket = tunggu 4d
   }
 }
 window.addEventListener('offline', () => conn('net'));
