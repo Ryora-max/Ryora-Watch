@@ -45,6 +45,7 @@ app.use((req, res, next) => {
   res.set('X-Frame-Options', 'DENY');
   res.set('Referrer-Policy', 'same-origin');
   res.set('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(self)');
+  res.set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' ws: wss:; font-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
   next();
 });
 // Rate limiter generik buat endpoint sensitif (brute-force / spam)
@@ -56,6 +57,11 @@ const rateLimit = (key, max, windowMs) => (req, res, next) => {
   if (rlBuckets.size > 5000) rlBuckets.clear(); // anti memory leak
   next();
 };
+
+// Media data-URL ketat — string ini nanti masuk atribut src client.
+// startsWith('data:image/') saja masih bisa dipakai attribute-breakout lewat tanda kutip.
+const isDataImage = s => /^data:image\/(?:jpeg|jpg|png|webp);base64,[a-z0-9+/]+={0,2}$/i.test(String(s || ''));
+const isDataAudio = s => /^data:audio\/(?:webm|mp4|mpeg|ogg|wav|x-wav|x-m4a)(?:;codecs=[a-z0-9.+-]+)?;base64,[a-z0-9+/]+={0,2}$/i.test(String(s || ''));
 // SW version = commit hash — dibaca ulang tiap 60s biar deploy baru ke-detect tanpa restart
 let depVer = 'x', depAt = 0;
 const deployVer = () => {
@@ -151,9 +157,10 @@ app.get('/api/schedules', auth, (req, res) => {
 });
 app.post('/api/schedules', auth, (req, res) => {
   const { title, note, start, end, notify, repeat } = req.body || {};
-  if (!req.user.pair_id || !title || !start) return res.status(400).json({ error: 'invalid' });
+  const st = +start, en = end == null || end === '' ? null : +end;
+  if (!req.user.pair_id || typeof title !== 'string' || !title.trim() || !Number.isFinite(st) || (end != null && end !== '' && !Number.isFinite(en))) return res.status(400).json({ error: 'invalid' });
   const rep = ['daily', 'weekly'].includes(repeat) ? repeat : null;
-  store.addSchedule({ pair_id: req.user.pair_id, title: title.slice(0, 80), note, start, end, notify, by: req.user.id, repeat: rep });
+  store.addSchedule({ pair_id: req.user.pair_id, title: title.trim().slice(0, 80), note: String(note || '').slice(0, 200), start: st, end: en, notify, by: req.user.id, repeat: rep });
   io.to(req.user.pair_id).emit('schedules:changed');
   pushPartner(req.user, { title: '📅 LYNX LIFE', body: `${req.user.name} nambah jadwal: ${title.slice(0, 60)}`, tag: 'sched' });
   res.json({ ok: true });
@@ -350,8 +357,9 @@ app.get('/api/pins', auth, (req, res) => {
 });
 app.post('/api/pin', auth, (req, res) => {
   const { name, lat, lng } = req.body || {};
-  if (!req.user.pair_id || !name || lat == null || lng == null) return res.status(400).json({ error: 'invalid' });
-  store.addPin(req.user.pair_id, req.user.id, String(name).trim().slice(0, 60), +lat, +lng);
+  const la = +lat, ln = +lng;
+  if (!req.user.pair_id || typeof name !== 'string' || !name.trim() || !Number.isFinite(la) || !Number.isFinite(ln) || Math.abs(la) > 90 || Math.abs(ln) > 180) return res.status(400).json({ error: 'invalid' });
+  store.addPin(req.user.pair_id, req.user.id, name.trim().slice(0, 60), la, ln);
   io.to(req.user.pair_id).emit('pins:changed');
   res.json({ ok: true });
 });
@@ -364,7 +372,7 @@ app.delete('/api/pin/:id', auth, (req, res) => {
 // tempel foto kenangan ke pin — siapa pun dari kalian boleh
 app.put('/api/pin/:id/photo', auth, (req, res) => {
   const img = String(req.body?.img || '');
-  if (!req.user.pair_id || !img.startsWith('data:image/') || img.length > 1400000) return res.status(400).json({ error: 'invalid' });
+  if (!req.user.pair_id || !isDataImage(img) || img.length > 1400000) return res.status(400).json({ error: 'invalid' });
   store.pinPhoto(req.user.pair_id, req.params.id, img);
   io.to(req.user.pair_id).emit('pins:changed');
   res.json({ ok: true });
@@ -432,7 +440,7 @@ app.post('/api/msg', auth, rateLimit('msg',60,60000), (req, res) => {
   const kind = ['img', 'stk'].includes(req.body?.kind) ? req.body.kind : 'text';
   const text = String(req.body?.text || '').slice(0, kind === 'img' ? 1400000 : 500).trim();
   if (!req.user.pair_id || !text) return res.status(400).json({ error: 'invalid' });
-  if (kind === 'img' && !text.startsWith('data:image/')) return res.status(400).json({ error: 'invalid' });
+  if (kind === 'img' && !isDataImage(text)) return res.status(400).json({ error: 'invalid' });
   if (kind === 'stk' && !/^\/(m-(cewe|cowo)-(wave|love|phone|cal)|couple-(wave|love|phone|cal))\.png$/.test(text)) return res.status(400).json({ error: 'invalid' });
   const now = Date.now();
   if (now - (lastMiss.get('m' + req.user.id) || 0) < 300) return res.json({ ok: true });
@@ -798,19 +806,28 @@ app.post('/api/reset', auth, (req, res) => {
 
 // --- Secret Box — PIN tanggal spesial, isi surat+foto rahasia ---
 const spinHash = p => createHash('sha256').update(String(p)).digest('hex');
+const spinFails = new Map(); // pair:user -> {n,reset} — PIN 4 digit jangan boleh diketuk brute-force
 const spinCheck = (req) => {
   const saved = store.kvGet('spin:' + req.user.pair_id);
   if (!saved) return 'setup';
-  return spinHash(req.get('x-spin') || '') === saved ? 'ok' : 'fail';
+  const key = req.user.pair_id + ':' + req.user.id, now = Date.now(), rec = spinFails.get(key);
+  if (rec && now < rec.reset && rec.n >= 8) return 'limited';
+  const pin = req.get('x-spin') || '';
+  if (!pin) return 'fail'; // load biasa tanpa PIN jangan ikut menghitung percobaan
+  if (spinHash(pin) === saved) { spinFails.delete(key); return 'ok'; }
+  spinFails.set(key, { n: (rec && now < rec.reset ? rec.n : 0) + 1, reset: rec && now < rec.reset ? rec.reset : now + 600000 });
+  if (spinFails.size > 1000) spinFails.clear();
+  return 'fail';
 };
 app.get('/api/secrets', auth, (req, res) => {
   if (!req.user.pair_id) return res.json({ items: [] });
   const c = spinCheck(req);
   if (c === 'setup') return res.json({ setup: true });
+  if (c === 'limited') return res.status(429).json({ error: 'terlalu banyak coba PIN — tunggu 10 menit' });
   if (c !== 'ok') return res.status(403).json({ error: 'PIN salah' });
   res.json({ items: store.secrets(req.user.pair_id).map(s => ({ ...s, mine: s.user_id === req.user.id })) });
 });
-app.post('/api/secret/pin', auth, (req, res) => {
+app.post('/api/secret/pin', auth, rateLimit('spinchg', 12, 600000), (req, res) => {
   if (!req.user.pair_id) return res.status(400).json({ error: 'invalid' });
   const pin = String(req.body?.pin || '').trim();
   if (!/^\d{4,8}$/.test(pin)) return res.status(400).json({ error: 'PIN harus 4-8 digit angka' });
@@ -820,15 +837,17 @@ app.post('/api/secret/pin', auth, (req, res) => {
   res.json({ ok: true });
 });
 app.post('/api/secret', auth, (req, res) => {
-  if (!req.user.pair_id || spinCheck(req) !== 'ok') return res.status(403).json({ error: 'PIN salah' });
+  const c = spinCheck(req);
+  if (!req.user.pair_id || c !== 'ok') return res.status(c === 'limited' ? 429 : 403).json({ error: c === 'limited' ? 'terlalu banyak coba PIN — tunggu 10 menit' : 'PIN salah' });
   const kind = req.body?.kind === 'img' ? 'img' : 'text';
   const text = String(req.body?.text || '').slice(0, kind === 'img' ? 1400000 : 500).trim();
-  if (!text || (kind === 'img' && !text.startsWith('data:image/'))) return res.status(400).json({ error: 'invalid' });
+  if (!text || (kind === 'img' && !isDataImage(text))) return res.status(400).json({ error: 'invalid' });
   store.addSecret(req.user.pair_id, req.user.id, kind, text);
   res.json({ ok: true });
 });
 app.delete('/api/secret/:id', auth, (req, res) => {
-  if (!req.user.pair_id || spinCheck(req) !== 'ok') return res.status(403).json({ error: 'PIN salah' });
+  const c = spinCheck(req);
+  if (!req.user.pair_id || c !== 'ok') return res.status(c === 'limited' ? 429 : 403).json({ error: c === 'limited' ? 'terlalu banyak coba PIN — tunggu 10 menit' : 'PIN salah' });
   store.delSecret(req.user.pair_id, req.params.id, req.user.id);
   res.json({ ok: true });
 });
@@ -959,6 +978,13 @@ app.post('/api/restore', rateLimit('rs',10,3600000), (req, res) => {
 app.post('/api/profile', auth, (req, res) => {
   const { name, avatar, pet_name, bday, dnd_from, dnd_to, gender } = req.body || {};
   if (name != null && !String(name).trim()) return res.status(400).json({ error: 'nama kosong' });
+  if (avatar != null) {
+    const av = String(avatar);
+    const ok = av.startsWith('data:') ? isDataImage(av) && av.length <= 200000 : av.length <= 16;
+    if (!ok) return res.status(400).json({ error: 'avatar invalid' });
+  }
+  if (bday != null && bday !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(String(bday))) return res.status(400).json({ error: 'tanggal invalid' });
+  for (const h of [dnd_from, dnd_to]) if (h != null && (!(+h >= 0 && +h <= 23) || !Number.isInteger(+h))) return res.status(400).json({ error: 'jam invalid' });
   store.setProfile(req.user.id, { name, avatar, pet_name, bday, dnd_from, dnd_to, gender });
   if (req.user.pair_id) io.to(req.user.pair_id).emit('home:changed');
   res.json({ ok: true });
@@ -1023,7 +1049,7 @@ app.get('/api/memories', auth, (req, res) => {
 app.post('/api/memory', auth, (req, res) => {
   if (!req.user.pair_id) return res.status(400).json({ error: 'invalid' });
   const img = String(req.body?.img || '');
-  if (!img.startsWith('data:image/') || img.length > 400000) return res.status(400).json({ error: 'gambar terlalu besar' });
+  if (!isDataImage(img) || img.length > 400000) return res.status(400).json({ error: 'gambar terlalu besar' });
   store.addMemory(req.user.pair_id, req.user.id, img, String(req.body?.caption || '').slice(0, 120));
   io.to(req.user.pair_id).emit('home:changed');
   res.json({ ok: true });
@@ -1043,7 +1069,7 @@ app.post('/api/voice', auth, (req, res) => {
   if (!req.user.pair_id) return res.status(400).json({ error: 'invalid' });
   const audio = String(req.body?.audio || '');
   const dur = Math.min(30, Math.max(1, Math.round(req.body?.dur || 0)));
-  if (!audio.startsWith('data:audio/') || audio.length > 900000) return res.status(400).json({ error: 'audio terlalu besar' });
+  if (!isDataAudio(audio) || audio.length > 900000) return res.status(400).json({ error: 'audio terlalu besar' });
   store.addVoice(req.user.pair_id, req.user.id, audio, dur);
   io.to(req.user.pair_id).emit('voice:new', { from: req.user.name, dur });
   pushPartner(req.user, { title: '🎤 LYNX LIFE', body: `${req.user.name} kirim pesan suara (${dur}s)`, tag: 'voice' });
@@ -1098,7 +1124,7 @@ app.post('/api/daily/answer', auth, (req, res) => {
 app.post('/api/photo', auth, (req, res) => {
   if (!req.user.pair_id) return res.status(400).json({ error: 'no pair' });
   const img = String(req.body?.img || '');
-  if (!img.startsWith('data:image/') || img.length > 400000) return res.status(400).json({ error: 'gambar terlalu besar' });
+  if (!isDataImage(img) || img.length > 400000) return res.status(400).json({ error: 'gambar terlalu besar' });
   store.setPhoto(req.user.pair_id, dayKey(), req.user.id, img, String(req.body?.caption || '').slice(0, 100));
   io.to(req.user.pair_id).emit('home:changed');
   pushPartner(req.user, { title: '📸 LYNX LIFE', body: `${req.user.name} kirim foto hari ini`, tag: 'photo' });
@@ -1329,7 +1355,7 @@ io.on('connection', (socket) => {
   socket.on('time:ping', (t0, cb) => { if (typeof cb === 'function') cb(Date.now()); });
 
   socket.on('location:update', ({ lat, lng }) => {
-    if (typeof lat !== 'number' || typeof lng !== 'number') return;
+    if (typeof lat !== 'number' || typeof lng !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return;
     store.setLoc(u.id, lat, lng);
     if (u.pair_id) socket.to(u.pair_id).emit('location:update', { lat, lng, ts: Date.now() });
   });

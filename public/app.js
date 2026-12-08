@@ -349,7 +349,7 @@ async function mainUI() {
   <header>
     <button id="burger" class="iconbtn hdr-burger" aria-label="menu">${icn('menu')}</button>
     <div class="who">${avHtml(me.partner)}
-      <div class="whoinfo"><div class="pname">${esc(pname())}${me.partner.mood ? ' ' + me.partner.mood : ''} <span id="dot" class="sdot off"></span><span id="pbatt"></span><span id="together" class="tbadge" style="display:none">💚 bareng</span></div>
+      <div class="whoinfo"><div class="pname">${esc(pname())}${me.partner.mood ? ' ' + esc(me.partner.mood) : ''} <span id="dot" class="sdot off"></span><span id="pbatt"></span><span id="together" class="tbadge" style="display:none">💚 bareng</span></div>
       <div class="muted" id="missStat"><span id="daystat">💕 hari ke-${daysTogether()}</span> · <span id="seen">…</span> <span id="pstatus" class="stag">${esc(me.partner.status || '')}</span></div></div>
     </div>
     <div class="hdr-right"><button id="nbell" class="iconbtn nbell" aria-label="notifikasi">${icn('bell')}<i id="nbadge" style="display:none"></i></button><span id="clock" class="clock"></span><button id="gear" class="iconbtn" aria-label="pengaturan">${icn('gear')}</button></div>
@@ -905,13 +905,13 @@ function randShow(tool, result, from, label) {
     if (uid === me.user.id) return;
     me.partner.mood = mood;
     const pn = $('.pname');
-    if (pn) pn.innerHTML = `${esc(pname())}${mood ? ' ' + mood : ''} <span id="dot" class="sdot ${partnerOnline ? 'on' : 'off'}"></span><span id="pbatt">${$('#pbatt')?.textContent || ''}</span><span id="together" class="tbadge" style="display:${together() ? '' : 'none'}">💚 bareng</span>`;
+    if (pn) pn.innerHTML = `${esc(pname())}${mood ? ' ' + esc(mood) : ''} <span id="dot" class="sdot ${partnerOnline ? 'on' : 'off'}"></span><span id="pbatt">${$('#pbatt')?.textContent || ''}</span><span id="together" class="tbadge" style="display:${together() ? '' : 'none'}">💚 bareng</span>`;
 
     toast(`${pname()} lagi ${mood}`);
     // mood sedih/lelah → tawaran peluk satu tap
     if (['🥺', '😤', '🤒'].includes(mood)) {
       const mp = document.createElement('div'); mp.className = 'moodprompt card';
-      mp.innerHTML = `<span>${esc(pname())} lagi ${mood}</span><button id="mpHug" class="mini">🤗 Peluk dia</button><button id="mpNo" class="mini">✕</button>`;
+      mp.innerHTML = `<span>${esc(pname())} lagi ${esc(mood)}</span><button id="mpHug" class="mini">🤗 Peluk dia</button><button id="mpNo" class="mini">✕</button>`;
       document.body.appendChild(mp);
       setTimeout(() => mp.remove(), 25000);
       mp.querySelector('#mpHug').onclick = () => { socket.emit('care:send', { kind: 'peluk' }); toast(`Peluk terkirim ke ${pname()} 🤗`); mp.remove(); };
@@ -1700,7 +1700,7 @@ function renderKita(v) {
     if (!mon.isConnected) return;
     mon.innerHTML = `<div class="srow"><span>Status</span><b>${partnerOnline ? 'online sekarang' : partnerSeen ? 'aktif ' + agoText(partnerSeen) : 'offline'}</b></div>
       ${me.partnerBattery != null ? `<div class="srow"><span>🔋 Baterai HP-nya</span><b>${me.partnerBattery}%</b></div>` : ''}
-      ${me.partner.mood ? `<div class="srow"><span>😊 Mood dia</span><b>${me.partner.mood}</b></div>` : ''}
+      ${me.partner.mood ? `<div class="srow"><span>😊 Mood dia</span><b>${esc(me.partner.mood)}</b></div>` : ''}
       ${me.partner.status ? `<div class="srow"><span>💬 Status dia</span><b>${esc(me.partner.status)}</b></div>` : ''}
       ${loc?.lat != null ? `<div class="srow"><span>📍 Terakhir terlihat</span><b style="text-align:right"><span id="monPlace">…</span><br><i style="font-style:normal;font-size:10px;color:var(--dim)">${agoText(loc.ts)}${distText() ? ' · ' + distText() : ''}</i></b></div>` : '<div class="srow"><span>📍 Lokasi</span><b>belum share</b></div>'}`;
     if (loc?.lat != null) placeName(loc.lat, loc.lng).then(n => { const e = document.querySelector('#monPlace'); if (e) e.textContent = n || '?'; });
@@ -1733,7 +1733,7 @@ function renderKita(v) {
     if (!grid.isConnected) return;
     const srcIco = { mem: icn('image', 'inline'), chat: icn('chat', 'inline'), foto: icn('camera', 'inline'), pin: icn('pin', 'inline') };
     const delUrl = { mem: '/memory/', chat: '/msg/', foto: '/photo/', pin: '/pin/' };
-    grid.innerHTML = (g?.list || []).length ? g.list.map(m => `<div class="galcell"><img alt="foto chat" src="${m.img}" loading="lazy" alt=""><span class="galsrc">${srcIco[m.src] || icn('image', 'inline')} ${esc(m.caption || m.by_name || '')}</span>${m.uid === me.user.id ? `<b class="galdel" data-src="${m.src}" data-id="${m.id}">×</b>` : ''}</div>`).join('')
+    grid.innerHTML = (g?.list || []).length ? g.list.map(m => `<div class="galcell"><img alt="foto chat" src="${esc(m.img)}" loading="lazy" alt=""><span class="galsrc">${srcIco[m.src] || icn('image', 'inline')} ${esc(m.caption || m.by_name || '')}</span>${m.uid === me.user.id ? `<b class="galdel" data-src="${m.src}" data-id="${m.id}">×</b>` : ''}</div>`).join('')
       : `<div class="uempty"><img src="${mascotFor(me.user, 'phone')}" alt=""><span>belum ada foto — kirim foto di chat atau momen di Home</span></div>`;
     grid.querySelectorAll('.galcell img').forEach(im => im.onclick = () => photoViewer(im.src));
     grid.querySelectorAll('.galdel').forEach(b => b.onclick = async (e) => {
@@ -1950,7 +1950,7 @@ function renderHomeBody(v, d) {
   // maskot lynx — ekspresi sesuai waktu & kondisi
   const hr = new Date().getHours(), darkT = document.documentElement.dataset.theme === 'night';
   const mMood = (hr >= 23 || hr < 6 || darkT) ? 'sleep' : (!answered ? 'letter' : (p.mood ? 'happy' : 'idle'));
-  const greet = { sleep: 'udah larut — istirahat dulu ya', letter: 'ada pertanyaan baru — jawab bareng yuk', happy: `dia lagi ${p.mood} — semoga harimu lembut`, idle: 'siap nemenin hari kalian' };
+  const greet = { sleep: 'udah larut — istirahat dulu ya', letter: 'ada pertanyaan baru — jawab bareng yuk', happy: `dia lagi ${esc(p.mood)} — semoga harimu lembut`, idle: 'siap nemenin hari kalian' };
   const mPose = { sleep: 'love', letter: 'phone', happy: 'love', idle: 'wave' }[mMood];
   v.innerHTML = `<div class="home">
     <div class="mascot"><img class="msvg" src="${mascotFor(me.partner, mPose)}" alt=""><div class="mtxt"><span class="mascot-hi">Hai ${esc(me.user.name)}!</span>${greet[mMood]}</div></div>
@@ -1959,7 +1959,7 @@ function renderHomeBody(v, d) {
     ${bdayBanner}
     <div class="hcard pcard">
       ${avHtml(p, 'big')}
-      <div class="pinfo"><b>${esc(pname())} ${p.mood || ''}</b>
+      <div class="pinfo"><b>${esc(pname())} ${esc(p.mood || '')}</b>
         <span>${partnerOnline ? 'online' : (partnerSeen ? 'aktif ' + agoText(partnerSeen) : 'offline')}${distText() ? ' · ' + distText() : ''}</span>
         <span id="hplace" class="placeline"></span>
         <span id="hstatus" class="stag">${esc(p.status || '')}</span>
@@ -2027,7 +2027,7 @@ function renderHomeBody(v, d) {
     <div class="hcard">
       <div class="hlabel"><em class="ic">${icn('camera')}</em> Foto hari ini</div>
       <div class="hphotos" id="hphotos">` +
-        (d.photos?.length ? d.photos.map(ph => `<div class="hphoto ${ph.mine ? '' : 'theirs'}"><img alt="foto kenangan" src="${ph.img}"><span>${ph.mine ? 'Kamu' : esc(pname())}${ph.caption ? ' · ' + esc(ph.caption) : ''}</span>${ph.mine ? '' : reactRow('photo', ph.reacts, todayKey() + ':' + p.id)}</div>`).join('') : `<div class="uempty hempty"><img src="${mascotFor(me.user, 'phone')}" alt=""><span>belum ada foto — kirim momen harimu pertama</span></div>`) +
+        (d.photos?.length ? d.photos.map(ph => `<div class="hphoto ${ph.mine ? '' : 'theirs'}"><img alt="foto kenangan" src="${esc(ph.img)}"><span>${ph.mine ? 'Kamu' : esc(pname())}${ph.caption ? ' · ' + esc(ph.caption) : ''}</span>${ph.mine ? '' : reactRow('photo', ph.reacts, todayKey() + ':' + p.id)}</div>`).join('') : `<div class="uempty hempty"><img src="${mascotFor(me.user, 'phone')}" alt=""><span>belum ada foto — kirim momen harimu pertama</span></div>`) +
       `</div>
       <div class="hqin" style="gap:8px">
         <label class="hphotobtn" style="flex:1;margin:0">${icn('camera', 'inline')}Kamera<input type="file" id="hfile" accept="image/*" capture="environment" hidden></label>
@@ -2103,7 +2103,7 @@ function renderHomeBody(v, d) {
     const days = [];
     for (let i = 6; i >= 0; i--) { const dt = new Date(); dt.setDate(dt.getDate() - i); days.push(dt); }
     const row = (obj, who) => `<div class="mwrow"><span class="mwwho">${who}</span>` +
-      days.map(dt => `<i class="mwc ${dt.toDateString() === new Date().toDateString() ? 'today' : ''}">${obj[dt.toDateString()] || '·'}</i>`).join('') + '</div>';
+      days.map(dt => `<i class="mwc ${dt.toDateString() === new Date().toDateString() ? 'today' : ''}">${esc(obj[dt.toDateString()] || '·')}</i>`).join('') + '</div>';
     const html = row(mw.me, 'Kamu') + row(mw.them, esc(pname()));
     if (Object.keys(mw.me).length || Object.keys(mw.them).length) { box.innerHTML = html; card.style.display = ''; }
   }).catch(() => {});
@@ -2164,9 +2164,9 @@ function renderHomeBody(v, d) {
       const d = new Date(otd.ts);
       const mo = (tn.getFullYear() - d.getFullYear()) * 12 + (tn.getMonth() - d.getMonth());
       const label = mo >= 12 ? `${Math.floor(mo / 12)} tahun lalu hari ini` : `${mo} bulan lalu hari ini`;
-      return `<div class="hphoto otd"><img alt="foto" src="${otd.img}"><span>🕰️ ${label}${otd.caption ? ' · ' + esc(otd.caption) : ''}</span></div>`;
+      return `<div class="hphoto otd"><img alt="foto" src="${esc(otd.img)}"><span>🕰️ ${label}${otd.caption ? ' · ' + esc(otd.caption) : ''}</span></div>`;
     })() : '';
-    el.innerHTML = mems.length ? otdHtml + mems.filter(m => m !== otd).slice(0, otd ? 3 : 4).map(m => `<div class="hphoto"><img alt="foto chat" src="${m.img}"><span>${m.mine ? 'Kamu' : esc(m.from_name || '?')}${m.caption ? ' · ' + esc(m.caption) : ''}${m.mine ? `<b class="mdel" data-id="${m.id}">×</b>` : ''}</span></div>`).join('') + (mems.length > 4 ? `<div class="hphoto more"><span>+${mems.length - 4} lagi</span></div>` : '')
+    el.innerHTML = mems.length ? otdHtml + mems.filter(m => m !== otd).slice(0, otd ? 3 : 4).map(m => `<div class="hphoto"><img alt="foto chat" src="${esc(m.img)}"><span>${m.mine ? 'Kamu' : esc(m.from_name || '?')}${m.caption ? ' · ' + esc(m.caption) : ''}${m.mine ? `<b class="mdel" data-id="${m.id}">×</b>` : ''}</span></div>`).join('') + (mems.length > 4 ? `<div class="hphoto more"><span>+${mems.length - 4} lagi</span></div>` : '')
       : `<div class="uempty hempty"><img src="${mascotFor(me.user, 'love')}" alt=""><span>belum ada kenangan — abadikan momen pertama kalian</span></div>`;
     el.querySelectorAll('.mdel').forEach(x => x.onclick = async e => { e.stopPropagation(); await api('/memory/' + x.dataset.id, { method: 'DELETE' }); renderHome(v); });
     el.querySelectorAll('.hphoto img').forEach(img => { img.style.cursor = 'zoom-in'; img.onclick = () => photoViewer(img.src); });
@@ -2208,8 +2208,8 @@ const renderChatPrev = () => {
 const cmsgRow = (m) => {
   const mine = m.mine ?? (m.uid === me?.user?.id);
   if (m.uid === 'ai' || m.kind === 'ai') return `<div class="cmsg aimsg" ${m.id ? `data-mid="${m.id}"` : ''}><div class="aiava"><img src="/robot.png" alt=""></div><div class="cbub aibub"><b class="ainm">${esc(m.from || me?.user?.ai_name || 'Bestie')}</b>${esc(m.text)}<i>${msgTime(m.ts)}</i></div></div>`;
-  if (m.kind === 'stk') return `<div class="cmsg stk ${mine ? 'me' : ''}" ${m.id ? `data-mid="${m.id}"` : ''}><div class="cstikwrap"><img class="cstik" src="${m.text}"><i>${msgTime(m.ts)}</i>${mine && m.id ? `<b class="cmdel" data-id="${m.id}">×</b>` : ''}</div></div>`;
-  const body = m.kind === 'img' ? `<img class="cimg" src="${m.text}">` : esc(m.text);
+  if (m.kind === 'stk') return `<div class="cmsg stk ${mine ? 'me' : ''}" ${m.id ? `data-mid="${m.id}"` : ''}><div class="cstikwrap"><img class="cstik" src="${esc(m.text)}"><i>${msgTime(m.ts)}</i>${mine && m.id ? `<b class="cmdel" data-id="${m.id}">×</b>` : ''}</div></div>`;
+  const body = m.kind === 'img' ? `<img class="cimg" src="${esc(m.text)}">` : esc(m.text);
   return `<div class="cmsg ${mine ? 'me' : ''}" ${m.id ? `data-mid="${m.id}"` : ''}><div class="cbub">${body}<i>${msgTime(m.ts)}</i>${mine && m.id ? `<b class="cmdel" data-id="${m.id}">×</b>` : ''}</div></div>`;
 };
 // pemisah tanggal — "Hari ini / Kemarin / 25 Nov"
@@ -2403,7 +2403,7 @@ function ultaOpen() {
   el.querySelector('#ulRoll').disabled = !my || !!s.win;
   el.querySelector('#ulRoll').textContent = s.win ? '🏁 selesai' : my ? '🎲 Kocok! (giliran kamu)' : `⏳ giliran ${nm(s.turn)}…`;
   el.querySelector('#ulMsg').innerHTML = s.win
-    ? `🎉 <b>${nm(s.win)}</b> nyampe 100 — menang!${s.win === me.user.id ? ' 😼' : ''}`
+    ? `🎉 <b>${esc(nm(s.win))}</b> nyampe 100 — menang!${s.win === me.user.id ? ' 😼' : ''}`
     : s.last ? `${esc(s.last.name)} kocok <b>${s.last.dice}</b>${s.last.msg ? ' · ' + esc(s.last.msg) : ''}` : 'yang mulai game kocok duluan 🎲';
   ultaSync(s, el);
 }
@@ -2498,7 +2498,7 @@ function ultaAnimMove(tok, uid, from, dice, final) {
 }
 const avTok = (uid) => {
   const u = uid === me.user.id ? me.user : me.partner;
-  if (u?.avatar?.startsWith('data:')) return `<img src="${u.avatar}">`;
+  if (u?.avatar?.startsWith('data:')) return `<img src="${esc(u.avatar)}">`;
   if (u?.gender) return `<img class="ultamasc" src="/m-${u.gender}-wave.png" alt="">`;
   return esc(u?.avatar || (u?.name || '?')[0].toUpperCase());
 };
@@ -2506,7 +2506,7 @@ const avTok = (uid) => {
 function photoViewer(src) {
   const el = document.createElement('div'); el.className = 'wmodal';
   el.style.background = 'rgba(5,15,30,.94)';
-  el.innerHTML = `<div class="pvwrap"><img src="${src}" style="max-width:94vw;max-height:80vh;border-radius:14px;box-shadow:0 10px 60px rgba(0,0,0,.6)">
+  el.innerHTML = `<div class="pvwrap"><img src="${esc(src)}" style="max-width:94vw;max-height:80vh;border-radius:14px;box-shadow:0 10px 60px rgba(0,0,0,.6)">
     <div class="pvbar"><button id="pvDl" class="pvbtn">⬇️ Simpan</button><button id="pvX" class="pvbtn">✕ Tutup</button></div></div>`;
   el.onclick = (e) => { if (!e.target.closest('.pvbar')) el.remove(); };
   el.querySelector('#pvDl').onclick = () => {
@@ -2525,10 +2525,10 @@ const mascotFor = (u, pose = 'wave') => u?.gender ? `/m-${u.gender}-${pose}.png`
 const av = (u) => u?.avatar || (u?.name || '?')[0].toUpperCase();
 // avatar bisa emoji atau foto dari galeri (data URL)
 const avHtml = (u, cls = '') => u?.avatar?.startsWith('data:')
-  ? `<span class="avatar ${cls}"><img src="${u.avatar}" alt=""></span>`
+  ? `<span class="avatar ${cls}"><img src="${esc(u.avatar)}" alt=""></span>`
   : `<span class="avatar ${cls}">${esc(av(u))}</span>`;
 const avMarker = (u) => u?.avatar?.startsWith('data:')
-  ? `<img src="${u.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`
+  ? `<img src="${esc(u.avatar)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`
   : esc(av(u));
 
 // ---------- CROP AVATAR — geser & zoom sampai pas ----------
@@ -2715,7 +2715,7 @@ async function loadPins() {
   const chipsEl = $('#pinChips');
   if (chipsEl) {
     chipsEl.innerHTML = pins.length
-      ? pins.map(p => `<button class="pinchip" data-lat="${p.lat}" data-lng="${p.lng}">📌 ${esc(p.name)}<i>${p.mine ? 'kamu' : esc(p.by_name)}</i></button>`).join('')
+      ? pins.map(p => `<button class="pinchip" data-lat="${+p.lat}" data-lng="${+p.lng}">📌 ${esc(p.name)}<i>${p.mine ? 'kamu' : esc(p.by_name)}</i></button>`).join('')
       : `<span class="pinhint">📌 tandai tempat favorit kalian lewat tombol di atas</span>`;
     chipsEl.querySelectorAll('.pinchip').forEach(c => c.onclick = () => { map.flyTo([+c.dataset.lat, +c.dataset.lng], 16); });
   }
@@ -2733,7 +2733,7 @@ function pinModal(p) {
   el.innerHTML = `<div class="wbox card" style="width:min(88vw,340px);text-align:center">
     <b style="font-size:17px">📌 ${esc(p.name)}</b>
     <div class="muted" style="font-size:12px">ditandai ${p.mine ? 'kamu' : esc(p.by_name)}</div>
-    ${p.img ? `<img src="${p.img}" style="width:100%;border-radius:14px;margin:10px 0;cursor:zoom-in" class="pimg">` : '<div class="hsub" style="margin:12px 0">belum ada foto kenangan di sini — tempel satu yuk 📷</div>'}
+    ${p.img ? `<img src="${esc(p.img)}" style="width:100%;border-radius:14px;margin:10px 0;cursor:zoom-in" class="pimg">` : '<div class="hsub" style="margin:12px 0">belum ada foto kenangan di sini — tempel satu yuk 📷</div>'}
     <div class="hqin" style="gap:8px">
       <button id="pCam" class="mini ghost" style="flex:1">📷 Kamera</button>
       <button id="pGal" class="mini ghost" style="flex:1">🖼️ Galeri</button>
@@ -3254,7 +3254,7 @@ async function loadSecretBox(v) {
   el.innerHTML = `<div class="secopen">
     <div class="sechead"><span>🔓 terbuka — cuma kalian berdua</span><button id="spLock" class="mini">${icn('lock', 'inline')}Kunci</button></div>
     <div class="seclist">${items.length ? items.map(s => `
-      <div class="secitem ${s.mine ? 'mine' : ''}">${s.kind === 'img' ? `<img src="${s.text}">` : `<div class="secnote">“${esc(s.text)}”</div>`}<em>${s.mine ? 'Kamu' : esc(s.from_name || '?')} · ${agoText(s.ts)}</em>${s.mine ? `<b class="secdel" data-id="${s.id}">×</b>` : ''}</div>`).join('')
+      <div class="secitem ${s.mine ? 'mine' : ''}">${s.kind === 'img' ? `<img src="${esc(s.text)}">` : `<div class="secnote">“${esc(s.text)}”</div>`}<em>${s.mine ? 'Kamu' : esc(s.from_name || '?')} · ${agoText(s.ts)}</em>${s.mine ? `<b class="secdel" data-id="${s.id}">×</b>` : ''}</div>`).join('')
       : '<div class="hsub">kotak masih kosong — simpan rahasia pertama 💌</div>'}</div>
     <div class="secadd">
       <div class="hqin"><input id="stIn" placeholder="Tulis rahasia…" maxlength="500"><button id="stAdd" class="mini">💌</button></div>
@@ -3474,7 +3474,7 @@ function settings() {
       <div class="hqin"><input id="nameIn" placeholder="Nama kamu" maxlength="30" value="${esc(me.user.name)}"><button id="nameBtn" class="mini">Simpan</button></div>
       <div class="hqin"><input id="statusIn" placeholder="Status kamu (misal: lagi sibuk 💼)" maxlength="40" value="${esc(me.user.status || '')}"><button id="statusBtn" class="mini">Simpan</button></div>
       <div class="actpick">${[['😴','bobo'],['💼','kerja'],['🍽️','makan'],['📚','belajar'],['🎮','santai'],['🚗','jalan'],['✈️','traveling'],['🏠','di rumah'],['🏋️','olahraga'],['🛒','belanja']].map(([e,n])=>`<button class="actp ${(me.user.status||'')===e+' '+n?'on':''}" data-s="${e} ${n}">${e}<i>${n}</i></button>`).join('')}</div>
-      <div class="hqin"><input id="bdayIn" type="date" value="${me.user.bday || ''}"><button id="bdayBtn" class="mini">🎂</button></div>
+      <div class="hqin"><input id="bdayIn" type="date" value="${esc(me.user.bday || '')}"><button id="bdayBtn" class="mini">🎂</button></div>
       <div class="hsub" style="margin-top:-6px">↑ tanggal lahirmu — dia bakal diingetin pas ultahmu deket</div>
       <div class="hqin" style="margin-top:4px"><span style="align-self:center;font-size:13px;color:var(--dim)">kamu:</span>
         <button class="mini gpick ${me.user.gender !== 'cowo' ? 'on' : ''}" data-g="cewe" style="flex:1">🙋‍♀️ Cewe</button>
