@@ -50,6 +50,22 @@ const ICONS = {
   wheel: '<circle cx="12" cy="10" r="6.5"/><path d="M12 3.5v13M5.5 10h13M7.4 5.4l9.2 9.2M16.6 5.4l-9.2 9.2"/><path d="M12 16.5v4M8 20.5h8"/>'
 };
 const icn = (n, cls = '') => `<svg class="svgi ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+// ilustrasi taman authored — enam tahap tumbuh, bukan emoji OS
+const plantSvg = (stage = 0) => {
+  const leaf = '<path d="M27 31C20 29 17 24 17 19c6 1 9 5 10 12Z" fill="#5fae67"/><path d="M29 31c7-2 10-7 10-12-6 1-9 5-10 12Z" fill="#74c47b"/>';
+  const pot = '<path d="M17 38h22l-3 12H20Z" fill="#c9795f"/><path d="M15 35h26v6H15Z" fill="#de9072"/><path d="M22 43h12" stroke="#a85845" stroke-width="2" stroke-linecap="round"/>';
+  const stem = (h = 16) => `<path d="M28 35V${35 - h}" stroke="#4d8d57" stroke-width="3" stroke-linecap="round"/>`;
+  const bloom = '<circle cx="28" cy="15" r="5" fill="#e9567f"/><circle cx="23" cy="18" r="4.5" fill="#f2708f"/><circle cx="33" cy="18" r="4.5" fill="#f2708f"/><circle cx="28" cy="20" r="4" fill="#ffd1dd"/><circle cx="28" cy="18" r="2.2" fill="#f4b63f"/>';
+  const bodies = [
+    `${stem(8)}<path d="M28 29c-5-1-7-4-8-8 5 1 7 3 8 8Z" fill="#69b86f"/><path d="M28 29c5-1 7-4 8-8-5 1-7 3-8 8Z" fill="#82cc82"/>${pot}`,
+    `${stem(13)}${leaf}${pot}`,
+    `${stem(18)}${leaf}<path d="M28 24c-4-2-5-5-5-8 4 1 5 4 5 8Z" fill="#8ed08a"/><path d="M28 23c4-2 5-5 5-8-4 1-5 4-5 8Z" fill="#69b86f"/>${pot}`,
+    `${stem(20)}${leaf}<path d="M28 15c-4-4-2-9 0-10 2 1 4 6 0 10Z" fill="#e9567f"/><path d="M28 15c-2-3-1-6 0-7 1 1 2 4 0 7Z" fill="#ffd1dd"/>${pot}`,
+    `${stem(20)}${leaf}${bloom}${pot}`,
+    `<path d="M28 36V22" stroke="#7a5141" stroke-width="4" stroke-linecap="round"/><circle cx="28" cy="16" r="10" fill="#67b86e"/><circle cx="20" cy="20" r="7" fill="#7bc87e"/><circle cx="36" cy="20" r="7" fill="#7bc87e"/><circle cx="25" cy="13" r="2" fill="#e9567f"/><circle cx="33" cy="18" r="2" fill="#e9567f"/>${pot}`
+  ];
+  return `<svg viewBox="0 0 56 56" aria-hidden="true">${bodies[Math.max(0, Math.min(5, stage))]}</svg>`;
+};
 let token = localStorage.getItem('cw_token');
 let me = null, socket = null, map = null, markers = {}, trailLine = null, linkLine = null, midMark = null;
 let currentTab = 'home', remindTimer = null, tapCount = 0, tapTimer = null;
@@ -1396,7 +1412,7 @@ function _showTab(tab, skipFx) {
       </div>
       <div class="msect"><b><em class="ic icp">${icn('send')}</em> Kirim sesuatu</b>
         <div class="sendgrid">
-          <button id="vrec" class="sbtn" style="--c:#f37ba8"><em class="ic icp">${icn('mic')}</em><span>Voice — tahan rekam</span></button>
+          <button id="vrec" class="sbtn" style="--c:#f37ba8"><em class="ic icp">${icn('mic')}</em><span>Voice</span></button>
           <button id="lwrite" class="sbtn" style="--c:#f0b93c"><em class="ic icg">${icn('write')}</em><span>Surat</span></button>
           <button id="capBtn2" class="sbtn" style="--c:#9d7ff0"><em class="ic icv">${icn('gift')}</em><span>Kado</span></button>
         </div>
@@ -1470,7 +1486,7 @@ function _showTab(tab, skipFx) {
       <div class="segtoggle"><button id="segList" class="on">${icn('note', 'inline')}List</button><button id="segCal">${icn('cal', 'inline')}Kalender</button></div>
       <div class="hcard" style="gap:9px">
         <div class="hlabel"><em class="ic">${icn('plus')}</em> Jadwal baru</div>
-        <input id="st" placeholder="Judul (misal: ☕ Call yuk)" maxlength="80">
+        <input id="st" placeholder="Judul (misal: Call yuk)" maxlength="80">
         <div class="hqin"><input id="stime" type="datetime-local"><select id="srep"><option value="">sekali</option><option value="daily">🔁 harian</option><option value="weekly">🔁 mingguan</option></select></div>
         <button id="sadd">Tambah</button>
         <button id="sics" class="ghost" style="margin-top:4px">${icn('download', 'inline')}Sync ke kalender HP (.ics)</button>
@@ -1572,14 +1588,14 @@ function renderKita(v) {
       <div class="khmid">
         <img class="khheart" src="/doodle-heart.png" alt="">
         <div class="khday">${daysTogether()}</div>
-        <div class="khlbl">hari bareng ${me.partner ? '💕 ' + esc(me.partner.name) : ''}</div>
+        <div class="khlbl">hari bareng ${me.partner ? icn('heart', 'inline') + ' ' + esc(me.partner.name) : ''}</div>
       </div>
       <img class="khm asc-right" src="${mascotFor(me.partner, 'love')}" alt="">` : `
       <img class="khm-single" src="/couple-love.png" alt="">
       <div class="khmid">
         <img class="khheart" src="/doodle-heart.png" alt="">
         <div class="khday">${daysTogether()}</div>
-        <div class="khlbl">hari bareng ${me.partner ? '💕 ' + esc(me.partner.name) : ''}</div>
+        <div class="khlbl">hari bareng ${me.partner ? icn('heart', 'inline') + ' ' + esc(me.partner.name) : ''}</div>
       </div>`}
       <img class="khdood kd1" src="/doodle-heart.png" alt="">
       <img class="khdood kd2" src="/doodle-heart.png" alt="">
@@ -1715,10 +1731,10 @@ function renderKita(v) {
     const grid = q('#galGrid'), act = q('#galAct'); if (!grid) return;
     const g = await api('/gallery').catch(() => null);
     if (!grid.isConnected) return;
-    const srcIco = { mem: '🖼️', chat: '💬', foto: '📸', pin: '📌' };
+    const srcIco = { mem: icn('image', 'inline'), chat: icn('chat', 'inline'), foto: icn('camera', 'inline'), pin: icn('pin', 'inline') };
     const delUrl = { mem: '/memory/', chat: '/msg/', foto: '/photo/', pin: '/pin/' };
-    grid.innerHTML = (g?.list || []).length ? g.list.map(m => `<div class="galcell"><img alt="foto chat" src="${m.img}" loading="lazy" alt=""><span class="galsrc">${srcIco[m.src] || '🖼️'} ${esc(m.caption || m.by_name || '')}</span>${m.uid === me.user.id ? `<b class="galdel" data-src="${m.src}" data-id="${m.id}">×</b>` : ''}</div>`).join('')
-      : `<div class="uempty"><img src="${mascotFor(me.user, 'phone')}" alt=""><span>belum ada foto — kirim foto di chat atau momen di Home 📸</span></div>`;
+    grid.innerHTML = (g?.list || []).length ? g.list.map(m => `<div class="galcell"><img alt="foto chat" src="${m.img}" loading="lazy" alt=""><span class="galsrc">${srcIco[m.src] || icn('image', 'inline')} ${esc(m.caption || m.by_name || '')}</span>${m.uid === me.user.id ? `<b class="galdel" data-src="${m.src}" data-id="${m.id}">×</b>` : ''}</div>`).join('')
+      : `<div class="uempty"><img src="${mascotFor(me.user, 'phone')}" alt=""><span>belum ada foto — kirim foto di chat atau momen di Home</span></div>`;
     grid.querySelectorAll('.galcell img').forEach(im => im.onclick = () => photoViewer(im.src));
     grid.querySelectorAll('.galdel').forEach(b => b.onclick = async (e) => {
       e.stopPropagation();
@@ -1737,13 +1753,13 @@ function renderKita(v) {
     ]);
     const w = (g) => { const s = ss?.[g]; return s ? `${s.w}–${s.l}` : '0–0'; };
     grid.innerHTML = [
-      ['💓', (ms?.sent || 0) + (ms?.received || 0), 'kangen minggu ini'],
-      ['🔥', ms?.streak || 0, 'streak hari'],
-      ['🖼️', (mems || []).length, 'kenangan'],
-      ['📌', (pins || []).length, 'tempat favorit'],
-      ['✊', w('suit'), 'suit (kamu–dia)'],
-      ['⭕', w('ttt'), 'xoxo (kamu–dia)'],
-    ].map(([e, n, l]) => `<div class="statcell"><b><em class="se">${e}</em> <span class="sn">${n}</span></b><span>${l}</span></div>`).join('');
+      ['heart', (ms?.sent || 0) + (ms?.received || 0), 'kangen minggu ini'],
+      ['spark', ms?.streak || 0, 'streak hari'],
+      ['image', (mems || []).length, 'kenangan'],
+      ['pin', (pins || []).length, 'tempat favorit'],
+      ['game', w('suit'), 'suit (kamu–dia)'],
+      ['target', w('ttt'), 'xoxo (kamu–dia)'],
+    ].map(([e, n, l]) => `<div class="statcell"><b><em class="se">${icn(e)}</em> <span class="sn">${n}</span></b><span>${l}</span></div>`).join('');
   })();
   q('#bakBtn').onclick = () => { const b = q('#bakBox'); b.style.display = b.style.display === 'none' ? '' : 'none'; };
   q('#bakCopy').onclick = async () => {
@@ -1947,9 +1963,9 @@ function renderHomeBody(v, d) {
         <span>${partnerOnline ? 'online' : (partnerSeen ? 'aktif ' + agoText(partnerSeen) : 'offline')}${distText() ? ' · ' + distText() : ''}</span>
         <span id="hplace" class="placeline"></span>
         <span id="hstatus" class="stag">${esc(p.status || '')}</span>
-        ${me.pair.song ? `<span class="songline">🎵 ${esc(me.pair.song)}</span>` : ''}
+        ${me.pair.song ? `<span class="songline">${icn('music', 'inline')}${esc(me.pair.song)}</span>` : ''}
       </div>
-      <div class="hdays">💕<b>${daysTogether()}</b><span>hari</span></div>
+      <div class="hdays">${icn('heart')}<b>${daysTogether()}</b><span>hari</span></div>
     </div>
     <div class="hcard"><div class="garden"><div class="gstage" id="gStage">🌱</div>
       <div class="ginfo"><div class="gstage-t" id="gName">Taman kalian</div>
@@ -1957,34 +1973,34 @@ function renderHomeBody(v, d) {
       <div class="gbar"><i id="gBar" style="width:0%"></i></div></div></div></div>
     ${!partnerOnline && partnerSeen && (Date.now() - partnerSeen) > 24 * 3600e3 && localStorage.cw_nudge !== todayKey() ? `
     <div class="hcard nudge"><span>🥺 ${esc(pname())} udah <b>${agoText(partnerSeen)}</b> nggak mampir — kangenin yuk?</span>
-      <button id="nudgeBtn" class="mini">💓 Kangenin</button><b id="nudgeX" class="nx">×</b></div>` : ''}
+      <button id="nudgeBtn" class="mini">${icn('heart', 'inline')}Kangenin</button><b id="nudgeX" class="nx">×</b></div>` : ''}
     ${d.week && (d.week.msgs + d.week.miss + d.week.photos + d.week.habits + d.week.games) > 0 ? `
     <div class="hcard wkcard"><div class="hlabel"><em class="ic">${icn('chart')}</em> ${new Date().getDay() === 1 ? 'Rekap minggu lalu' : '7 hari terakhir'}</div>
-      <div class="wkrow">${[['💬', d.week.msgs], ['💓', d.week.miss], ['📸', d.week.photos], ['🎯', d.week.habits], ['🎮', d.week.games], ['💌', d.week.letters]].filter(x => x[1] > 0).map(([e, n]) => `<span>${e} ${n}</span>`).join('')}${d.week.saved ? `<span>🏦 +Rp${Math.round(d.week.saved / 1000)}rb</span>` : ''}${d.week.spent ? `<span>💸 −Rp${Math.round(d.week.spent / 1000)}rb</span>` : ''}</div></div>` : ''}
+      <div class="wkrow">${[['chat', d.week.msgs, 'chat'], ['heart', d.week.miss, 'kangen'], ['camera', d.week.photos, 'foto'], ['target', d.week.habits, 'habit'], ['game', d.week.games, 'game'], ['note', d.week.letters, 'surat']].filter(x => x[1] > 0).map(([e, n, l]) => `<span>${icn(e, 'inline')}${n} ${l}</span>`).join('')}${d.week.saved ? `<span>${icn('bank', 'inline')}+Rp${Math.round(d.week.saved / 1000)}rb nabung</span>` : ''}${d.week.spent ? `<span>${icn('money', 'inline')}−Rp${Math.round(d.week.spent / 1000)}rb keluar</span>` : ''}</div></div>` : ''}
     <div class="hmood"><span class="hsub">mood kamu</span><div class="moodrow">${['😊','🥰','😴','🥺','😤','🤒','🔥','🎉'].map(e => `<button class="mood ${me.user.mood === e ? 'on' : ''}" data-m="${e}">${e}</button>`).join('')}</div></div>
     ${(() => { const lv = d.love || {}, wm = lv.mine, wt = lv.theirs;
-      const heart = (v, cls) => `<div class="lmheart"><span class="lhdim">💗</span><div class="lhfill" style="height:${v ?? 0}%"><span class="lhf">💗</span></div><b>${v != null ? v + '%' : '–'}</b></div>`;
+      const heart = (v, cls) => `<div class="lmheart"><span class="lhdim">${icn('heart')}</span><div class="lhfill" style="height:${v ?? 0}%"><span class="lhf">${icn('heart')}</span></div><b>${v != null ? v + '%' : '–'}</b></div>`;
       const days = [...Array(7)].map((_, i) => new Date(Date.now() - (6 - i) * 86400000).toISOString().slice(0, 10));
       const lmap = {}; (d.loveWeek || []).forEach(r => { (lmap[r.day] = lmap[r.day] || {})[r.user_id === me.user.id ? 'm' : 't'] = r.value; });
       return `<div class="hcard lmcard">
-      <div class="hlabel"><em class="ic">💗</em> Love meter <span class="hsub">— kadar kangen hari ini</span></div>
+      <div class="hlabel"><em class="ic">${icn('heart')}</em> Love meter <span class="hsub">— kadar kangen hari ini</span></div>
       <div class="lmpair">
         <div class="lmslot">${heart(wm)}<em>kamu</em></div>
         <div class="lmslot">${heart(wt)}<em>${esc(pname())}</em></div>
         <div class="lmweek">${days.map(dy => { const r = lmap[dy] || {}; return `<div class="lmd"><span class="lmbars"><i class="lmdu" style="height:${r.m ? 4 + r.m * .16 : 3}px"></i><i class="lmdt" style="height:${r.t ? 4 + r.t * .16 : 3}px"></i></span><em>${new Date(dy).getDate()}</em></div>`; }).join('')}</div>
       </div>
-      <div class="hqin"><input type="range" id="lmIn" min="0" max="100" value="${wm ?? 70}" style="--v:${wm ?? 70}%"><b id="lmVal">${wm ?? 70}%</b><button id="lmBtn" class="mini">💗</button></div>
+      <div class="hqin"><input type="range" id="lmIn" min="0" max="100" value="${wm ?? 70}" style="--v:${wm ?? 70}%"><b id="lmVal">${wm ?? 70}%</b><button id="lmBtn" class="mini" aria-label="kirim love meter">${icn('heart')}</button></div>
       <div class="hsub">${wm == null ? 'seberapa kangen hari ini? geser & kirim — dia lihat live' : wt == null ? `menunggu ${esc(pname())} isi meter-nya…` : 'meter kalian hari ini 💕'}</div>
     </div>`; })()}
     <div class="hchips">
-      <div class="hchip">🔥 ${d.streak || 0} hari</div>
-      <div class="hchip" title="hari di mana dua-duanya aktif">💞 ${d.loveStreak || 0} bareng</div>
-      ${me.pair.next_meet ? `<div class="hchip" id="hNext">✈️ ${(() => { const dd = Math.ceil((me.pair.next_meet - Date.now()) / 86400000); return dd > 0 ? dd + ' hari lagi' : 'ketemu hari ini!'; })()}</div>`
-        : next ? `<div class="hchip" id="hNext">⏰ ${new Date(next.start_time).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} ${esc(next.title.slice(0, 10))}</div>`
-        : `<div class="hchip" id="hNext">🎂 ${nextMonthsary().days} hari → monthsary</div>`}
+      <div class="hchip">${icn('spark', 'inline')}${d.streak || 0} hari</div>
+      <div class="hchip" title="hari di mana dua-duanya aktif">${icn('heart', 'inline')}${d.loveStreak || 0} bareng</div>
+      ${me.pair.next_meet ? `<div class="hchip" id="hNext">${icn('send', 'inline')}${(() => { const dd = Math.ceil((me.pair.next_meet - Date.now()) / 86400000); return dd > 0 ? dd + ' hari lagi' : 'ketemu hari ini!'; })()}</div>`
+        : next ? `<div class="hchip" id="hNext">${icn('clock', 'inline')}${new Date(next.start_time).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} ${esc(next.title.slice(0, 10))}</div>`
+        : `<div class="hchip" id="hNext">${icn('gift', 'inline')}${nextMonthsary().days} hari → monthsary</div>`}
       ${bdayChip}
-      <div class="hchip" id="hAsk">📸 lagi apa?</div>
-      <div class="hchip" id="hWrap2">📊 rekap</div>
+      <div class="hchip" id="hAsk">${icn('camera', 'inline')}lagi apa?</div>
+      <div class="hchip" id="hWrap2">${icn('chart', 'inline')}rekap</div>
       <div class="hchip" id="hWx">🌦️…</div>
     </div>
     <div class="hcard" id="moodCard" style="display:none">
@@ -2130,9 +2146,9 @@ function renderHomeBody(v, d) {
   if (partnerLoc?.lat != null) placeName(partnerLoc.lat, partnerLoc.lng).then(n => { const e = $('#hplace'); if (e && n) e.textContent = '📍 ' + n; });
   api('/garden').then(g => {
     if (!g || !$('#gStage')) return;
-    const STAGES = [['🌱', 'Bibit cinta'], ['🌿', 'Kecambah'], ['🪴', 'Tanaman muda'], ['🌷', 'Kuncup'], ['🌸', 'Bunga mekar'], ['🌳', 'Pohon rindu']];
-    const [e, nm] = STAGES[g.stage] || STAGES[0];
-    $('#gStage').textContent = e;
+    const STAGES = ['Bibit cinta', 'Kecambah', 'Tanaman muda', 'Kuncup', 'Bunga mekar', 'Pohon rindu'];
+    const nm = STAGES[g.stage] || STAGES[0];
+    $('#gStage').innerHTML = plantSvg(g.stage);
     $('#gName').textContent = `${nm} — Lv ${g.level}`;
     $('#gSub').textContent = g.level >= 10 ? 'taman kalian subur banget! 💜' : `${g.xp} momen · terus berinteraksi biar tumbuh`;
     $('#gBar').style.width = g.pct + '%';
@@ -3210,7 +3226,7 @@ async function loadSecretBox(v) {
   if (!el.isConnected) return;
   if (r?.setup) {
     el.innerHTML = `<div class="secsetup">
-      <div class="seclogo">🎁</div><p class="hsub">Kotak rahasia belum punya PIN — bikin PIN dari <b>tanggal spesial kalian</b> (4-8 digit, misal 1402 = 14 Feb). Kasih tau dia PIN-nya ya!</p>
+      <div class="seclogo">${icn('gift')}</div><p class="hsub">Kotak rahasia belum punya PIN — bikin PIN dari <b>tanggal spesial kalian</b> (4-8 digit, misal 1402 = 14 Feb). Kasih tau dia PIN-nya ya!</p>
       <div class="hqin"><input id="spNew" type="tel" inputmode="numeric" maxlength="8" placeholder="PIN 4-8 digit"><button id="spMake" class="mini">${icn('lock', 'inline')}Buat</button></div></div>`;
     el.querySelector('#spMake').onclick = async () => {
       const pin = el.querySelector('#spNew').value.trim();
@@ -3282,7 +3298,7 @@ async function loadVoices() {
         <button class="vchip ${localStorage.cw_chipmunk === '1' ? 'on' : ''}" title="mode chipmunk">🐿️</button>
         ${v.mine ? `<button class="vdel" data-id="${v.id}">×</button>` : ''}
       </div>
-    </div>`).join('') : '<div class="muted">belum ada kaset — tahan 🎙️ buat rekam pesan suara</div>';
+    </div>`).join('') : `<div class="muted">belum ada kaset — tahan ${icn('mic', 'inline')} buat rekam pesan suara</div>`;
   el.querySelectorAll('.vplay').forEach(b => b.onclick = () => {
     const v = list.find(x => x.id === b.dataset.id);
     if (!v) return;
@@ -3393,9 +3409,9 @@ async function loadLetters() {
   const list = await api('/letters');
   const el = $('#llist'); if (!el) return;
   el.innerHTML = list.length ? list.map(l => `<div class="lrow" data-id="${l.id}">
-    <span class="licon">💌</span><div class="linfo"><b>${esc(l.title || 'Surat untukmu')}</b><span>${l.mine ? 'Kamu' : esc(l.from_name)} · ${agoText(l.ts)}</span></div>
+    <span class="licon">${icn('note')}</span><div class="linfo"><b>${esc(l.title || 'Surat untukmu')}</b><span>${l.mine ? 'Kamu' : esc(l.from_name)} · ${agoText(l.ts)}</span></div>
     ${l.mine ? `<button class="ldel" data-id="${l.id}">×</button>` : ''}</div>`).join('')
-    : '<div class="muted" style="font-size:12px">belum ada surat — tulis yang pertama 💌</div>';
+    : `<div class="muted" style="font-size:12px">belum ada surat — tulis yang pertama ${icn('note', 'inline')}</div>`;
   el.querySelectorAll('.lrow').forEach(r => r.onclick = e => {
     if (e.target.classList.contains('ldel')) return;
     const l = list.find(x => x.id === r.dataset.id);

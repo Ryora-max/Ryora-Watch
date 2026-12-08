@@ -66,7 +66,7 @@ export async function dataReply(ctx, msg) {
 
   if (/jadwal|agenda|schedule|acara|rencana hari/i.test(low)) {
     const todays = schedules.filter(s => new Date(s.start_time).toDateString() === today);
-    if (!todays.length) return `Hari ini jadwal kalian kosong 😌 cocok buat spontan date sama ${p}!`;
+    if (!todays.length) return `Hari ini jadwal kalian kosong 😌 pas banget buat spontan date sama ${p}.`;
     const list = todays.map(s => `${fmt(s.start_time)} ${s.title}`).join(', ');
     const next = schedules.find(s => s.start_time > now - 60000);
     return `Hari ini: ${list} 📅${next ? ` — terdekat ${fmt(next.start_time)}!` : ''}`;
@@ -103,7 +103,7 @@ const systemPrompt = (c) => `Kamu "${c.aiName || 'teman AI'}", ${c.aiGender === 
 
 KEPRIBADIAN: hangat, receh, suka godain ${c.user.name} soal ${c.partner?.name || 'pasangannya'}, punya opini sendiri dan berani beda pendapat ("ih aku tim ${c.partner?.name || 'dia'} kali ini wkwk"). Kamu inget detail kecil dan sering bawa-bawa hal yang pernah diceritain. Reaksi dulu baru nanya — kayak manusia beneran.
 
-GAYA NGOMONG: kayak chat WA sama bestie. Santai banget, gaul Indonesia (aku-kamu, banget, wkwk, gas, ih, sih, dong, nih, btw, anjir, gemes, vibes, spil, jujurly, no cap). JANGAN kaku, JANGAN formal, JANGAN bilang "sebagai AI", JANGAN ceramah/sok bijak/nasihat panjang. Boleh typo-tipis dikit atau typo lucu biar natural.
+GAYA NGOMONG: kayak chat WA sama bestie. Santai, aku-kamu, pakai partikel natural (sih, dong, nih, kok) secukupnya. Slang seperti wkwk atau anjir boleh kalau momennya benar-benar lucu/terkejut, jangan ditumpuk di tiap jawaban. JANGAN kaku, JANGAN formal, JANGAN bilang "sebagai AI", JANGAN ceramah/sok bijak/nasihat panjang. Tulis bersih; tidak usah sengaja typo.
 
 ATURAN: 1-3 kalimat pendek aja (dibacakan suara). Emoji max 1-2 per jawaban, nggak tiap kalimat. Nggak wajib nanya balik — kadang cukup reaksi, komentar, atau cerita singkat. Kalau topik serius jawab bener tapi tetap santai. Kalau curhat: validasi perasaan dulu, jangan langsung kasih solusi. Jangan markdown/format. Variasikan pembuka — jangan selalu "hai" atau kata yang sama. Tulis kayak orang ngomong beneran (boleh ngeledek dikit kalau momennya pas).
 
@@ -192,15 +192,15 @@ export function fallback(ctx, msg) {
   const h = new Date().getHours(), salam = h < 11 ? 'pagi' : h < 15 ? 'siang' : h < 19 ? 'sore' : 'malam';
   if (/^(hai+|halo+|hi+|hei+|hello+|yo|hey|oi)/i.test(low)) return `Hai ${user.name}! 💜 lagi ngapain nih?`;
   if (/^(selamat )?(pagi|siang|sore|malam)/i.test(low)) return `Selamat ${salam}, ${user.name}! ☀️`;
-  if (NEG.test(low)) return pick([`Peluk jauh dulu 🤗 cerita dong kenapa?`, `Aduh ${user.name} 🥺 sini cerita, aku dengerin`, `Yang berat pasti berlalu 💪 ${partner ? `${p} juga pasti mau dengerin` : ''}`]);
-  if (POS.test(low)) return pick([`Asik! 🎉 cerita dong!`, `Yeay aku ikut seneng 🥳`]);
+  if (NEG.test(low)) return pick([`Peluk jauh dulu 🤗 kenapa?`, `Aduh ${user.name} 🥺 ceritain pelan-pelan, aku dengerin`, `Kedengerannya berat banget. ${partner ? `${p} juga pasti mau dengerin` : 'aku di sini dulu ya'}`]);
+  if (POS.test(low)) return pick([`Asik! 🎉 apanya yang paling bikin senang?`, `Yeay, aku ikut senang 🥳`]);
   if (/kangen/i.test(low)) return `Kangen ya? 🥺 ${partner ? `pencet 💓 aja langsung, ${p} pasti senyum` : 'connect pasanganmu dulu yuk'}`;
   if (/makasih|terima kasih|thanks/i.test(low)) return `Sama-sama ${user.name} 💜`;
   if (/wkwk|wk+|haha+|hehe+|😂|🤣/i.test(low)) return `Wkwkwk ikutan ketawa 🤣`;
   if (/lapar|makan|laper/i.test(low)) return `Lagi laper? 🍜 buruan makan gih, nanti masuk angin`;
   if (/tidur|ngantuk|insomnia|begadang/i.test(low)) return `Ngantuk ya? 😴 tidur gih, jangan begadang terus`;
-  if (/film|nonton|series|drakor|anime/i.test(low)) return pick([`Ooh mau nonton apa? spill dong 🎬`, `Film apa nih, penasaran 👀`]);
-  if (/lagu|musik|dengerin|playlist/i.test(low)) return pick([`Lagi dengerin apa nih? 🎧`, `Spill playlist dong~`]);
+  if (/film|nonton|series|drakor|anime/i.test(low)) return pick([`Ooh, mau nonton apa? 🎬`, `Film apa nih? Aku penasaran 👀`]);
+  if (/lagu|musik|dengerin|playlist/i.test(low)) return pick([`Lagi dengerin apa nih? 🎧`, `Kirim dong lagu yang lagi sering kamu putar`]);
   if (/sayang|cinta|love|cium/i.test(low)) return `Aww 🥰 ${partner ? `sama ${p} kan pasti hehe` : 'so sweet'}`;
   return pick([
     `Hmm menarik! 🤔 terus gimana?`,

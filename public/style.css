@@ -86,7 +86,7 @@ header .who .muted { font-size:11px; text-align:left; }
 .hmood .moodrow { flex:1; justify-content:flex-start; gap:4px; }
 .hmood .moodrow { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
 .hmood .mood { padding:6px 6px; font-size:15px; flex-shrink:0; }
-.iconbtn { width:40px;height:40px;min-width:40px;border-radius:13px;background:var(--soft);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--soft);font-size:17px;padding:0; }
+.iconbtn { width:44px;height:44px;min-width:44px;border-radius:13px;background:var(--soft);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--soft);font-size:17px;padding:0; }
 #view { flex:1; position:relative; overflow:hidden; }
 /* transisi ganti tab — konten naik halus berurutan */
 #view.vfade > * { animation:vrise .34s cubic-bezier(.2,.7,.3,1) both; }
@@ -112,7 +112,7 @@ nav button.unread::after { content:''; position:absolute; top:4px; right:calc(50
 nav button.on span { color:#fff; }
 #missBtn { position:absolute; right:16px; bottom:calc(150px + env(safe-area-inset-bottom)); z-index:500; width:62px; height:62px; border-radius:50%; font-size:26px;
   background:var(--grad); box-shadow:0 6px 24px color-mix(in srgb,var(--accent) 47%,transparent); display:flex;align-items:center;justify-content:center; }
-#tapN { position:absolute; top:-8px; right:-4px; background:#fff; color:var(--accent); font-size:12px; font-weight:800; border-radius:10px; padding:2px 7px; }
+#tapN { position:absolute; top:-8px; right:-4px; background:#fff; color:var(--rose-deep); font-size:12px; font-weight:800; border-radius:10px; padding:2px 7px; }
 #tapN:empty { display:none; }
 .banner { background:#ffb300; color:#000; padding:10px 16px; font-size:13px; font-weight:600; text-align:center; flex-shrink:0; }
 
@@ -320,7 +320,7 @@ input[type=range]::-moz-range-track { height:6px; border-radius:99px;
 .hskel i:first-child { height:96px; }
 @keyframes sksh { 0% { background-position:200% 0; } 100% { background-position:-200% 0; } }
 /* tombol share lokasi di peta */
-.geotgl { position:absolute; top:12px; right:12px; z-index:600; width:42px; height:42px; border-radius:50%; border:1px solid var(--line); background:var(--card); font-size:18px; cursor:pointer; display:grid; place-items:center; padding:0; line-height:1; }
+.geotgl { position:absolute; top:12px; right:12px; z-index:600; width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:var(--card); font-size:18px; cursor:pointer; display:grid; place-items:center; padding:0; line-height:1; }
 .geotgl.off { opacity:.55; }
 /* mood reply prompt */
 .moodprompt { position:fixed; bottom:80px; left:50%; transform:translateX(-50%); z-index:900; display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:14px; font-size:13px; width:max-content; max-width:92vw; animation:rise .3s ease; }
@@ -363,7 +363,7 @@ select option { background:var(--card); color:var(--text); }
 .qopts { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
 .qopt { border:1px solid var(--line); background:var(--card); border-radius:10px; padding:8px 10px; font-family:'Quicksand',sans-serif; font-size:12px; font-weight:700; color:var(--ink); cursor:pointer; text-align:center; transition:all .15s; }
 .qopt:active { transform:scale(.95); }
-.qopt.on { border-color:var(--accent); background:var(--accent); color:#fff; box-shadow:0 4px 14px var(--shadow); }
+.qopt.on { border-color:var(--rose); background:var(--rose); color:#fff; box-shadow:0 4px 14px var(--shadow); }
 /* statistik kalian di tab Kita */
 .statgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
 .statcell { background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:10px 6px; text-align:center; }
@@ -635,7 +635,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .mday b{font-size:20px}
 .mday span{font-size:13px;color:var(--dim)}
 .hphoto.otd{outline:2px solid var(--accent);outline-offset:2px}
-#vmode.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 60%,transparent)}
+#vmode.on{background:var(--rose);color:#fff;border-color:var(--rose);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 60%,transparent)}
 .lrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:6px;cursor:pointer}
 .lrow .licon{font-size:20px}
 .lrow .linfo{flex:1;min-width:0}
@@ -999,7 +999,7 @@ header .who { flex:1; min-width:0; }
 .ptr-ind { position:fixed; top:calc(72px + env(safe-area-inset-top,0px)); left:50%; z-index:65; font-size:24px; pointer-events:none; opacity:0; }
 /* pill "pesan baru" — loncat ke bawah pas lagi baca chat lama */
 .chatpg { position:relative; }
-.newmsg { position:absolute; bottom:78px; left:50%; transform:translateX(-50%); z-index:6; background:var(--accent); color:#fff; border:none; border-radius:99px; padding:7px 14px; font-size:11px; font-weight:800; box-shadow:0 4px 14px rgba(0,0,0,.35); cursor:pointer; animation:pop .2s ease; }
+.newmsg { position:absolute; bottom:78px; left:50%; transform:translateX(-50%); z-index:6; background:var(--rose); color:#fff; border:none; border-radius:99px; padding:7px 14px; font-size:11px; font-weight:800; box-shadow:0 4px 14px rgba(0,0,0,.35); cursor:pointer; animation:pop .2s ease; }
 #cpStat.typing { color:var(--accent); font-weight:700; animation:blink 1.2s ease-in-out infinite; }
 @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:.55; } }
 .vdel { width:26px; height:26px; border-radius:50%; background:rgba(255,255,255,.35); border:none; color:#fff; font-size:15px; cursor:pointer; flex-shrink:0; }
@@ -1571,9 +1571,9 @@ button, input, textarea { font-weight:600; }
   --paper:#f6eddc;
   --paper2:#fffdf6;
   --ink:#43322e;
-  --inkdim:#97817a;
-  --rose:#e14d6e;
-  --rose-deep:#c23757;
+  --inkdim:#7f6a63;
+  --rose:#c93759;
+  --rose-deep:#a92e4b;
   --rose-soft:#f9d9e2;
   --tape:rgba(242,168,196,.5);
   --tape2:rgba(155,196,232,.45);
@@ -1597,7 +1597,7 @@ body {
   --soft:color-mix(in srgb, var(--ink) 5%, transparent);
   --line:color-mix(in srgb, var(--ink) 14%, transparent);
   --shadow:rgba(120,80,60,.18);
-  --grad:linear-gradient(135deg,#f2708f,#e14d6e);
+  --grad:linear-gradient(135deg,var(--rose),var(--rose-deep));
   --chip:linear-gradient(135deg,rgba(242,112,143,.14),rgba(225,77,110,.12));
   --bodybg:none;
 }
@@ -1758,10 +1758,11 @@ hr, .hlabel { border-color:var(--stitch) !important; }
   --paper:#2a211e;
   --paper2:#382b27;
   --ink:#f0e2d8;
-  --inkdim:#a89085;
+  --inkdim:#b9a29a;
   --shadow:rgba(0,0,0,.4);
   --inputbg:#44342d;
   --rose-soft:#54323e;
+  --accent:#f2708f;
   --stitch:#a0806b;
 }
 
@@ -2234,3 +2235,19 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 /* theme picker memakai sampel warna authored, bukan emoji OS */
 .tswatch .tsample { width:30px; height:30px; border-radius:11px 14px 12px 13px; display:block; background:linear-gradient(135deg,var(--sw1),var(--sw2)); border:2px solid rgba(255,255,255,.72); box-shadow:0 2px 6px color-mix(in srgb,var(--ink) 18%,transparent); position:relative; }
 .tswatch .tsample:after { content:''; position:absolute; inset:6px; border:1.5px dashed rgba(255,255,255,.68); border-radius:7px 10px 8px 9px; }
+/* target sentuh mobile: aksi kecil tetap 44px tanpa mengubah layout horizontal */
+button.mini { min-height:44px; }
+/* data chips & meter: glyph authored mengikuti tinta/rose, bukan emoji OS */
+.hdays .svgi { width:22px; height:22px; color:var(--rose); vertical-align:-5px; margin-right:3px; }
+.hchip .svgi.inline, .wkrow .svgi.inline { width:14px; height:14px; vertical-align:-2px; }
+.statcell .se .svgi { width:16px; height:16px; vertical-align:-3px; color:var(--rose-deep); }
+.lhdim .svgi, .lhf .svgi { width:54px; height:56px; display:block; }
+.lhdim { color:var(--inkdim); }
+.lhf { color:var(--rose); }
+/* glyph kecil di copy kosong/list mengikuti warna teks */
+.muted .svgi.inline, .galsrc .svgi.inline, .khlbl .svgi.inline { width:13px; height:13px; vertical-align:-2px; }
+.licon .svgi { width:20px; height:20px; }
+.seclogo .svgi { width:54px; height:54px; color:var(--rose); }
+.gstage svg { width:50px; height:50px; display:block; filter:drop-shadow(0 2px 2px rgba(90,60,45,.14)); }
+.songline .svgi.inline { width:13px; height:13px; vertical-align:-2px; margin-right:4px; }
+.seclogo { display:flex; justify-content:center; width:100%; }
