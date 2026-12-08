@@ -124,3 +124,14 @@ Server pernah crash-loop ratusan kali/hari (mati-hidup tiap 30-90d). Akar masala
 3. `restart()` harus tunggu exit event betulan, bukan tebak timeout.
 4. Watcher TIDAK pernah update dirinya sendiri — setelah edit watch.cjs, proses watcher harus dibunuh manual (loop.bat bangunkan dalam 10d). Cari pid: powershell Win32_Process filter CommandLine match watch.cjs. MSYS_NO_PATHCONV=1 untuk taskkill di Git Bash!
 5. `deploy/watch.log` di disk STALE (logging ke jendela cmd loop.bat, bukan file). Verifikasi stabilitas: netstat pid :3000 harus SAMA selama 5+ menit.
+
+## 🔥 Fix freeze total "terputus terus" (5ef9c89, 9 Des 2026) — akar masalah Windows console
+Server berulang kali beku total (proses hidup, 0 CPU, SEMUA request hang — HTTP+socket mati tapiSW cache bikin app tampak hidup). AKAR MASALAH: seluruh rantai server→watcher→loop.bat menulis stdout ke SATU jendela console interaktif. **Di Windows console-write itu SINKRON** — kalau jendela masuk mode select/mark (user klik tak sengaja) atau macet, console.log pertama membekukan proses SELAMANYA. Bukan crash → tak ada exit event → watcher buta. Bukti waktu kejadian: server 0 CPU (blocked syscall), tanpa anak git/cmd, backup child ikut nyangkut jam sama, loop.bat sendiri tak bisa lanjut.
+ATURAN BARU — JANGAN PERNAH tulis ke console interaktif:
+- watch.cjs log ke `deploy/watch.log` (wlog), server di-spawn stdio fd → `deploy/server.log`. Cek kesehatan server: `tail deploy/server.log`, BUKAN jendela console.
+- loop.bat redirect node ke `deploy/node-outer.log`.
+- Health watchdog: watcher ping `/healthz` tiap 30d — 3x gagal = restart paksa. Freeze penyebab APAPUN sekarang self-healing ≤±90d.
+- `execSync` tanpa timeout DILARANG di server runtime — gitHead dibaca murni dari file .git (lihat server/index.js). execSync git di Windows bisa hang (AV/lock) = freeze total.
+- Backup child yang nyangkut dibunuh parent setelah 4.5 mnt.
+- Client: connBar debounce 4d — reconnect singkat normal di HP tidak lagi menampilkan bar kuning. paintDot tetap jujur.
+- Kalau mau restart rantai deploy: kill watch.cjs saja, loop.bat bangkitkan 10d. Kalau loop.bat juga mati: `powershell Start-Process cmd -ArgumentList '/c','deploy\loop.bat' -WorkingDirectory 'C:\Invest' -WindowStyle Minimized`.
