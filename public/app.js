@@ -1223,6 +1223,12 @@ function heartsBurst() {
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2600);
 }
+const TAB_ORDER = ['home', 'chat', 'map', 'sched', 'uang', 'miss', 'ai', 'kita'];
+const tabDirection = (next) => {
+  const from = TAB_ORDER.indexOf(currentTab), to = TAB_ORDER.indexOf(next);
+  if (from < 0 || to < 0 || from === to) return null;
+  return to > from ? 'forward' : 'backward';
+};
 function goTab(t) {
   document.querySelectorAll('nav button,.dw-item').forEach(x => x.classList.toggle('on', x.dataset.t === t));
   if (t === 'chat') document.querySelectorAll('[data-t="chat"]').forEach(x => x.classList.remove('unread'));
@@ -1230,13 +1236,21 @@ function goTab(t) {
 }
 function show(tab) {
   const vt = document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let updated = false;
+  const update = () => { updated = true; _showTab(tab, true); };
   if (vt) {
+    const dir = tabDirection(tab);
+    let tr = null;
     try {
-      const tr = document.startViewTransition(() => _showTab(tab, true));
+      tr = dir ? document.startViewTransition({ update, types: [dir] }) : document.startViewTransition(update);
+    } catch {
+      try { tr = document.startViewTransition(update); } catch {}
+    }
+    if (tr) {
       tr.updateCallbackDone?.catch(() => {});
       tr.ready?.catch(() => {});
       tr.finished?.catch(() => {});
-    } catch { _showTab(tab, true); }
+    } else if (!updated) update();
   } else _showTab(tab);
   requestAnimationFrame(() => fxCards($('#view')));
 }
@@ -1551,7 +1565,7 @@ function _showTab(tab, skipFx) {
       </div>
       <div id="msgs"></div>
       <div id="chips"><button class="chip">Jadwal hari ini</button><button class="chip">Dia di mana?</button><button class="chip">Cuaca sekarang</button><button class="chip">Lagi kangen nih</button></div>
-      <div id="chatform"><input id="cin" placeholder="atau ketik di sini…" maxlength="500"><button id="csend" aria-label="kirim pesan AI">${icn('send')}</button></div></div>`;
+      <div id="chatform"><input id="cin" placeholder="atau ketik di sini…" maxlength="500" enterkeyhint="send"><button id="csend" aria-label="kirim pesan AI">${icn('send')}</button></div></div>`;
     if (!chatMsgs.length) chatMsgs.push({ role: 'ai', text: `Hai ${me.user.name}! Aku ${aiName()} ✦ ketuk robot di atas buat ngobrol langsung, atau ketik aja.`, ts: Date.now() });
     renderMsgs();
     document.querySelectorAll('#chips .chip').forEach(c => c.onclick = () => { $('#cin').value = c.textContent; sendChat(); });
@@ -2268,10 +2282,10 @@ function renderChatTab(v) {
   v.innerHTML = `<div class="chatpg">
     <div class="cphd">${avHtml(me.partner)}<div class="cpinfo"><b>${esc(pname())}</b><span id="cpStat">${partnerOnline ? 'online' : partnerSeen ? 'aktif ' + agoText(partnerSeen) : 'offline'}</span></div>
       <div class="cphd-btns"><button id="cmSrch" class="cpbtn" title="Cari pesan" aria-label="cari pesan">${icn('search')}</button><button id="cmBak" class="cpbtn" title="Backup chat" aria-label="backup chat">${icn('download')}</button></div></div>
-    <div id="csbar" class="csbar" style="display:none"><input id="csIn" placeholder="🔍 cari pesan…" maxlength="60" autocomplete="off"><div id="csres" class="csres"></div></div>
+    <div id="csbar" class="csbar" style="display:none"><input id="csIn" type="search" placeholder="🔍 cari pesan…" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><div id="csres" class="csres"></div></div>
     <div id="cmlist" class="cmlist">${withDates(chatCache) || `<div class="cpempty"><img class="emptyasc" src="/couple-phone.png" alt="">belum ada chat<br><i>sapa ${esc(pname())} duluan 👋</i><br><em style="font-size:11px;color:var(--rose);font-style:normal">✦ bestie bisa nimbrung di sini — awali pesan dengan /ai</em></div>`}</div>
     <div class="stkpanel" id="stkPanel" style="display:none">${me.user.gender ? ['wave','love','phone','cal'].map(p => `<img class="stkpick" src="${mascotFor(me.user, p)}" data-p="${p}">`).join('') + '<span class="stkdiv"></span>' : ''}${['love','wave','phone','cal'].map(p => `<img class="stkpick couple" src="/couple-${p}.png" data-p="${p}">`).join('')}</div>
-    <div class="cpin"><button id="cmStk" class="cpbtn cpsticker" title="Kirim stiker" aria-label="kirim stiker"><img src="${mascotFor(me.user, 'wave')}" alt=""></button><button id="cmImg" class="cpbtn" title="Kirim foto" aria-label="kirim foto">${icn('camera')}</button><input id="cmIn" placeholder="Ketik pesan…" maxlength="500" autocomplete="off"><button id="cmSend" class="cpsend" aria-label="kirim pesan">${icn('send')}</button><input type="file" id="cmFile" accept="image/*" capture="environment" hidden></div>
+    <div class="cpin"><button id="cmStk" class="cpbtn cpsticker" title="Kirim stiker" aria-label="kirim stiker"><img src="${mascotFor(me.user, 'wave')}" alt=""></button><button id="cmImg" class="cpbtn" title="Kirim foto" aria-label="kirim foto">${icn('camera')}</button><input id="cmIn" placeholder="Ketik pesan…" maxlength="500" autocomplete="off" enterkeyhint="send"><button id="cmSend" class="cpsend" aria-label="kirim pesan">${icn('send')}</button><input type="file" id="cmFile" accept="image/*" capture="environment" hidden></div>
   </div>`;
   const list = v.querySelector('#cmlist');
   list.scrollTop = list.scrollHeight;
@@ -3699,6 +3713,8 @@ const applyTheme = () => {
   const de = document.documentElement;
   const t = (night && localStorage.cw_themeauto !== '0') ? 'night' : (localStorage.cw_theme || '');
   de.dataset.theme = t;
+  de.style.colorScheme = t === 'night' ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'night' ? '#2a211e' : '#f6eddc');
   if (t === 'custom') {
     const c = JSON.parse(localStorage.cw_custom || '{}');
     if (c.acc) {

@@ -1,16 +1,19 @@
 // AI "SkySea" — teman hidup yang bisa diajak ngobrol apa aja.
 // Arsitektur: data faktual (jadwal/lokasi/kangen/cuaca) → jawaban lokal instan.
-// Semua obrolan lain → Gemini (dengan riwayat), fallback lokal kalau gagal/lambat.
-// load .env manual cuma buat GEMINI_* — server jalan `node server` tanpa --env-file
+// Semua obrolan lain → 9Router kalau dikonfigurasi, Gemini direct sebagai cadangan, lalu fallback lokal.
+// load .env manual cuma buat AI — server jalan `node server` tanpa --env-file
 // tetap bisa AI (TURSO dll sengaja nggak disentuh biar data lokal nggak pindah).
 import { readFileSync } from 'node:fs';
 try {
   for (const line of readFileSync('.env', 'utf8').split('\n')) {
-    const m = line.match(/^GEMINI_(API_KEY|MODEL)=(.+)$/);
-    if (m && !process.env['GEMINI_' + m[1]]) process.env['GEMINI_' + m[1]] = m[2].trim();
+    const m = line.match(/^\s*([A-Z][A-Z0-9_]*)\s*=\s*(.+?)\s*$/);
+    if (m && /^(GEMINI_(API_KEY|MODEL)|NINEROUTER_(URL|KEY|MODEL|ENABLED))$/.test(m[1]) && !process.env[m[1]]) process.env[m[1]] = m[2];
   }
 } catch {}
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
+const NINE_URL = (process.env.NINEROUTER_URL || 'http://localhost:20128').replace(/\/+$/, '');
+const NINE_MODEL = process.env.NINEROUTER_MODEL || 'gemini/gemini-3.1-flash-lite-preview';
+const nineOn = () => !!process.env.NINEROUTER_KEY && process.env.NINEROUTER_ENABLED !== '0';
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const fmt = (ts) => new Date(ts).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 const ago = (ts) => {
@@ -181,6 +184,73 @@ Jadwal hari ini: ${c.schedules.map(s => `${fmt(s.start_time)} ${s.title}`).join(
 ${c.facts?.length ? `YANG KAMU INGAT SOAL ${c.user.name.toUpperCase()}: ${c.facts.join('; ')}.` : ''}
 Kalau momennya pas, boleh saranin interaksi di app ("coba pencet 💓 ke dia", "ajak main ular tangga gih", "nabung bareng yuk"). Tapi natural aja, jangan maksa.`;
 
+// ========== 9ROUTER — gateway OpenAI-compatible, fallback provider otomatis ==========
+const aiMessages = (ctx, msg) => [
+  { role: 'system', content: systemPrompt(ctx) },
+  ...(ctx.history || []).map(h => ({ role: h.role === 'model' || h.role === 'assistant' ? 'assistant' : 'user', content: h.text })),
+  { role: 'user', content: msg },
+];
+const textOut = (c) => Array.isArray(c) ? c.map(x => x?.text || '').join('') : String(c || '');
+const nineHeaders = () => ({
+  'Content-Type': 'application/json',
+  Authorization: 'Bearer ' + process.env.NINEROUTER_KEY,
+});
+async function nineCall(ctx, msg) {
+  if (!nineOn()) return null;
+  try {
+    const res = await fetch(`${NINE_URL}/v1/chat/completions`, {
+      method: 'POST', headers: nineHeaders(),
+      body: JSON.stringify({ model: NINE_MODEL, messages: aiMessages(ctx, msg), max_tokens: 800, temperature: 1.0, stream: false }),
+      signal: AbortSignal.timeout(14000),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return textOut(data.choices?.[0]?.message?.content).trim() || null;
+  } catch { return null; }
+}
+async function* nineStream(ctx, msg) {
+  if (!nineOn()) return;
+  let res;
+  try {
+    res = await fetch(`${NINE_URL}/v1/chat/completions`, {
+      method: 'POST', headers: nineHeaders(),
+      body: JSON.stringify({ model: NINE_MODEL, messages: aiMessages(ctx, msg), max_tokens: 800, temperature: 1.0, stream: true }),
+      signal: AbortSignal.timeout(25000),
+    });
+  } catch { return; }
+  if (!res.ok || !res.body) return;
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+  const eat = (line, out) => {
+    if (!line.startsWith('data:')) return;
+    const payload = line.slice(5).trim();
+    if (!payload || payload === '[DONE]') return;
+    try {
+      const j = JSON.parse(payload);
+      const t = textOut(j.choices?.[0]?.delta?.content);
+      if (t) out.push(t);
+    } catch {}
+  };
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const lines = buf.split('\n');
+    buf = lines.pop();
+    for (const raw of lines) {
+      const out = [];
+      eat(raw.trimEnd(), out);
+      for (const t of out) yield t;
+    }
+  }
+  if (buf.trim()) {
+    const out = [];
+    eat(buf.trimEnd(), out);
+    for (const t of out) yield t;
+  }
+}
+
 const MODEL_FALLBACKS = [MODEL, 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
 async function geminiCall(key, ctx, contents, model) {
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
@@ -197,7 +267,7 @@ async function geminiCall(key, ctx, contents, model) {
   return data.candidates?.[0]?.content?.parts?.map(p => p.text).join('').trim() || null;
 }
 // streaming versi live — yield potongan teks begitu datang dari Gemini SSE
-export async function* geminiStream(ctx, msg) {
+async function* geminiRawStream(ctx, msg) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return;
   const contents = [
@@ -236,6 +306,24 @@ export async function* geminiStream(ctx, msg) {
   }
 }
 
+// streaming utama — 9Router dulu kalau aktif; kalau belum mulai yield lalu gagal, lanjut Gemini direct.
+// Kalau router sudah menghasilkan sebagian teks, jangan fallback: dobel jawaban lebih buruk daripada potongan pendek.
+export async function* bestieStream(ctx, msg) {
+  let yielded = false;
+  try {
+    for await (const chunk of nineStream(ctx, msg)) {
+      yielded = true;
+      yield chunk;
+    }
+  } catch {}
+  if (yielded) return;
+  yield* geminiRawStream(ctx, msg);
+}
+// alias lama — endpoint yang sudah ada tetap memakai nama ini tanpa perlu tahu backend di belakangnya.
+export async function* geminiStream(ctx, msg) {
+  yield* bestieStream(ctx, msg);
+}
+
 async function gemini(ctx, msg) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
@@ -250,6 +338,13 @@ async function gemini(ctx, msg) {
     } catch { /* coba model berikutnya */ }
   }
   return null;
+}
+
+async function brain(ctx, msg) {
+  const routed = await nineCall(ctx, msg);
+  if (routed) return { text: routed, source: '9router' };
+  const direct = await gemini(ctx, msg);
+  return direct ? { text: direct, source: 'gemini' } : null;
 }
 
 // ========== FALLBACK LOKAL — kalau Gemini mati/lambat ==========
@@ -284,13 +379,13 @@ export function fallback(ctx, msg) {
 // sapaan proaktif — langsung ke Gemini biar nggak ke-intercept dataReply
 export async function aiGreet(ctx, waktu, hint) {
   const msg = `Tulis sapaan selamat ${waktu} buat ${ctx.user.name} — 1-2 kalimat hangat kayak sahabat, tema kali ini: ${hint}. PENTING: lihat riwayat chat — JANGAN ngulang tema, kata pembuka, atau pola kalimat yang udah pernah kamu pakai. Kalau sebelumnya udah bahas jadwal/ngapain/rebahan, sekarang GANTI TOTAL topiknya. Jangan pakai asterisk atau tanda kurung. Jangan mulai dengan Sore/Siang/Pagi Rio dua kali berturut-turut.`;
-  return gemini(ctx, msg);
+  return (await brain(ctx, msg))?.text || null;
 }
 
 export async function aiChat(user, partner, schedules, ctx, message) {
   const local = await dataReply(ctx, message);
   if (local) return { reply: local, source: 'local' };
-  const g = await gemini(ctx, message);
-  if (g) return { reply: g, source: 'gemini' };
+  const r = await brain(ctx, message);
+  if (r?.text) return { reply: r.text, source: r.source };
   return { reply: fallback(ctx, message), source: 'fallback' };
 }
