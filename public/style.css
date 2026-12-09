@@ -2287,3 +2287,147 @@ button.mini { min-height:44px; }
 .prpanel .pl{font-size:11px;font-weight:600;color:color-mix(in srgb,var(--ink,#4a3540) 78%,transparent)}
 .prpanel .pt{font-size:11.5px;font-weight:600;color:color-mix(in srgb,var(--ink,#4a3540) 85%,transparent);text-align:center;font-variant-numeric:tabular-nums}
 .prpanel .on{color:var(--rose-deep,#b83a5c)}
+
+/* ================================================================
+   PIXEL-COZY WORLD — Minecraft x Harvest Moon (arah baru, ganti total)
+   Lapisan terakhir: menang cascade dari scrapbook di atasnya.
+   Siang: langit-rumput-kebun. Malam: langit indigo + bintang.
+   ================================================================ */
+body {
+  --grass: #7cc44c; --grass-d: #5aa438; --dirt: #96683f; --dirt-d: #764e2d;
+  --wood: #c89660; --wood-d: #a07644; --parch: #fff6e0; --parch2: #fdeec9;
+  --sky1: #a8ddf0; --sky2: #e2f4e4; --ink2: #6b5844;
+  --leaf: #4e9a42; --heart: #e04863;
+}
+/* dunia: langit bergradasi lembut, horizon hijau di bawah */
+body {
+  background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 46%, #cfeccf 62%, #b8e0a8 100%) fixed !important;
+  --paper: var(--parch); --paper2: var(--parch2);
+  --ink: #4a3a2c; --inksoft: var(--ink2);
+  --inputbg: #fffdf2;
+  --stitch: rgba(118, 78, 45, .38);
+  --rose: var(--heart); --rose-deep: #b8324f; --rose-soft: #f9d8de;
+  --accent: var(--heart); --accent2: #f0788d;
+  --grad: linear-gradient(135deg, #f0788d, var(--heart));
+  --line: rgba(118, 78, 45, .18);
+  --card: var(--parch);
+  --shadow: rgba(74, 58, 44, .16);
+}
+/* semua sprite pixel tajam */
+img[src*="pixel/"], img[src*="/m-"], img[src*="couple-"], img[src*="robot"], img[src*="mascot-"], img[src*="doodle-"] { image-rendering: pixelated; }
+
+/* --- panel perkamen chunky: kartu, bubble, input --- */
+.card, .crd, .sheet, .wcard, .modal-in, .gpick, .chatmodal > div, .npop {
+  border: 3px solid #6b4f30 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 0 rgba(74, 58, 44, .28), inset 0 2px 0 rgba(255,255,255,.55) !important;
+  background: var(--parch) !important;
+}
+/* --- tombol voxel ala minecraft: hard shadow, tekan = turun --- */
+button, .btn, .cta, input[type="submit"] {
+  border-radius: 7px;
+}
+.cpsend, #csend, .btnacc, button[class*="primary"], .kbtn {
+  border: 2.5px solid #5e3a24 !important;
+  box-shadow: 0 3.5px 0 rgba(74, 58, 44, .4), inset 0 2px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.18) !important;
+}
+.cpsend:active, #csend:active, .btnacc:active { transform: translateY(2.5px) !important; box-shadow: 0 1px 0 rgba(74,58,44,.4), inset 0 2px 0 rgba(255,255,255,.35) !important; }
+/* --- input: petak tanah kebun --- */
+input, textarea, select {
+  border: 2.5px solid #8a6a42 !important;
+  border-radius: 7px !important;
+  background: var(--inputbg) !important;
+  box-shadow: inset 0 2.5px 0 rgba(118, 78, 45, .12) !important;
+}
+input:focus, textarea:focus { border-color: var(--leaf) !important; outline: 3px solid rgba(124, 196, 76, .35) !important; outline-offset: 1px; }
+
+/* --- strip rumput di atas bottom nav: dunia kecil tumbuh di tepi layar --- */
+nav::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 14px;
+  background: url('/pixel/prop-grassblock.png') repeat-x left bottom / auto 14px;
+  image-rendering: pixelated; pointer-events: none;
+}
+nav {
+  border-top: none !important;
+  background: linear-gradient(180deg, #8a6a42, #764e2d) !important;
+  box-shadow: 0 -3px 0 rgba(74, 58, 44, .35) !important;
+}
+nav button { color: #ffe9c9 !important; }
+nav button.on { color: #fff !important; background: rgba(124, 196, 76, .3) !important; border-radius: 8px; }
+
+/* --- header home: awan melayang + matahari pixel --- */
+.hometop::after, .hhero::after {
+  content: ''; position: absolute; width: 64px; height: 48px; top: 6px; right: 12px;
+  background: url('/pixel/prop-cloud.png') no-repeat center / contain;
+  image-rendering: pixelated; opacity: .95; pointer-events: none;
+  animation: pxdrift 26s ease-in-out infinite alternate;
+}
+@keyframes pxdrift { from { transform: translateX(0) } to { transform: translateX(-34px) } }
+
+/* --- bubble chat: petak perkamen, punya user = petak daun --- */
+.cmsg .cbub {
+  border: 2.5px solid #6b4f30 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 2.5px 0 rgba(74, 58, 44, .2) !important;
+}
+.cmsg.me .cbub {
+  background: linear-gradient(180deg, #a5d977, #8bc454) !important;
+  border-color: #3f7030 !important;
+  color: #223a18 !important;
+}
+/* bubble AI bestie: perkamen dengan aksen hati */
+.cmsg.aimsg .aibub {
+  background: linear-gradient(135deg, #fff6e0, #fde4cd) !important;
+  color: #4a3a2c !important;
+}
+
+/* --- chip/pill jadi biji kebun --- */
+.chip {
+  border: 2px solid #8a6a42 !important;
+  border-radius: 999px !important;
+  background: #fdf3d0 !important;
+  box-shadow: 0 2px 0 rgba(74, 58, 44, .18) !important;
+}
+
+/* --- header/hero dalam app: judul tinta coklat --- */
+h1, h2, h3, .sc-display { color: var(--ink); }
+
+/* ============ NIGHT — kebun indigo berbintang ============ */
+[data-theme="night"] body {
+  background: linear-gradient(180deg, #151c38 0%, #1f2a4e 45%, #2a3a55 70%, #24384a 100%) fixed !important;
+  --paper: #3a3226; --paper2: #443b2c; --parch: #3f3628; --parch2: #4a4132;
+  --ink: #f0e4cc; --inksoft: #c9b797;
+  --inputbg: #332c20;
+  --card: #3f3628;
+  --stitch: rgba(240, 228, 204, .3);
+  --line: rgba(240, 228, 204, .16);
+}
+[data-theme="night"] .card, [data-theme="night"] .crd, [data-theme="night"] .sheet, [data-theme="night"] .wcard, [data-theme="night"] .modal-in, [data-theme="night"] .chatmodal > div {
+  background: #3f3628 !important; border-color: #8a6a42 !important;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 240, 200, .12) !important;
+}
+[data-theme="night"] input, [data-theme="night"] textarea, [data-theme="night"] select {
+  background: #332c20 !important; color: #f0e4cc !important; border-color: #6b4f30 !important;
+}
+/* bintang pixel di langit malam (body punya lapisan pseudo tetap) */
+[data-theme="night"] body::before {
+  content: ''; position: fixed; inset: 0 0 40vh 0; pointer-events: none; z-index: 0;
+  background:
+    url('/pixel/prop-star.png') 12% 18% / 18px no-repeat,
+    url('/pixel/prop-star.png') 68% 8% / 14px no-repeat,
+    url('/pixel/prop-star.png') 86% 30% / 20px no-repeat,
+    url('/pixel/prop-star.png') 38% 34% / 12px no-repeat,
+    url('/pixel/prop-star.png') 50% 12% / 16px no-repeat;
+  image-rendering: pixelated; opacity: .85;
+}
+[data-theme="night"] nav { background: linear-gradient(180deg, #4a3a28, #38291a) !important; }
+[data-theme="night"] .cmsg .cbub { border-color: #8a6a42 !important; }
+[data-theme="night"] .cmsg.me .cbub { background: linear-gradient(180deg, #527a34, #416028) !important; color: #e8f4d8 !important; border-color: #2c4a1e !important; }
+[data-theme="night"] .cmsg.aimsg .aibub { background: linear-gradient(135deg, #4a4132, #453a2e) !important; color: #f0e4cc !important; }
+[data-theme="night"] .chip { background: #4a4132 !important; color: #f0e4cc; border-color: #6b4f30 !important; }
+[data-theme="night"] .hometop::after, [data-theme="night"] .hhero::after { opacity: .35; }
+
+/* reduced motion: awan diam, tetap utuh secara makna */
+@media (prefers-reduced-motion: reduce) {
+  .hometop::after, .hhero::after { animation: none; }
+}
