@@ -37,7 +37,7 @@ impeccable, ui-ux-pro-max, unslop, humanizer, ponytail, frontend-design, web-des
 9. archify — diagram arsitektur app sbg dokumentasi.
 10. scroll-craft — OPSIONAL: landing page sinematik LYNX LIFE (terpisah dari app).
 11. daftar-api-lokal-indonesia (farizdotid) — referensi API: cuaca/sholat utk tab Map.
-12. graphify (safi-shamsi) — Python 3.14 + uv 0.13 terinstall. Invoke via `python -m uv` (user-site Scripts belum di PATH).
+12. graphify (safi-shamsi) — DONE (9 Des): knowledge graph di `graphify-out/` (graph.html interaktif + GRAPH_REPORT.md, 356 nodes/21 komunitas, code-only AST + label Gemini). venv di ~/graphify-venv (BUKAN di repo — uv trampoline patah kalau venv dipindah, panggil `<venv>/Scripts/python.exe -m graphify`). Exclude wajib: test/* android/* public/vendor/* .archify/* — tanpa itu graph penuh vendor/test junk. Refresh setelah ubah kode: `graphify update .` (gratis). Labeling butuh `pip install openai` di venv + GOOGLE_API_KEY env.
 
 ## 6 repo BELUM ketemu — user harus paste link:
 dsh free model, Hallmark, openmausbot, modern web guidance, design.md, 9 routerz
