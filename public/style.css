@@ -2549,12 +2549,7 @@ nav button.on {
   filter: drop-shadow(0 6px 0 rgba(74, 20, 40, .35));
   transition: transform .1s ease !important;
 }
-#missBig::before {
-  content: ''; position: absolute; inset: 0;
-  background: url('/pixel/prop-heart.png') no-repeat center / contain;
-  image-rendering: pixelated;
-  animation: heartpulse 1.6s ease-in-out infinite;
-}
+#missBig::before { display: none !important; content: none !important; }
 #missBig svg, #missBig i, #missBig em { display: none !important; }
 #missBig:active { transform: scale(.88) !important; filter: drop-shadow(0 2px 0 rgba(74,20,40,.35)); }
 @keyframes heartpulse {
@@ -2786,11 +2781,23 @@ nav button.on {
 }
 #missBig:active { transform: translateY(3px) !important; box-shadow: 0 1px 0 rgba(74,58,44,.4), inset 0 2px 0 rgba(255,255,255,.4) !important; }
 #missBig .hb svg { display: none !important; }
-#missBig .hb {
-  background: url('/pixel/prop-heart.png') center / 74px no-repeat !important;
-  image-rendering: pixelated;
-}
 #missBig .ripple { border-radius: 10px !important; border-color: rgba(201,79,109,.65) !important; }
+#missBig { outline: none !important; border-radius: 10px !important; border: 3px solid #5e3a24 !important; }
+#missBig .hb {
+  background: url('/pixel/prop-heart.png') no-repeat center / 78px !important;
+  image-rendering: pixelated;
+  animation: heartpulse 1.6s ease-in-out infinite !important;
+}
 [data-theme="night"] #missBig { background: linear-gradient(180deg,#5e4630,#4a3520) !important; }
 /* bingkai dalam putus-putus di sekitar hati → hilang */
 #missBig .hb::after { display: none !important; }
+
+/* touchbtn: tombol voxel solid, bukan dashed pink */
+.touchbtn {
+  border: 2.5px solid #a44a68 !important;
+  border-radius: 8px !important;
+  background: linear-gradient(180deg,#f5c9d8,#eeb3c6) !important;
+  box-shadow: 0 3px 0 rgba(74,58,44,.3), inset 0 2px 0 rgba(255,255,255,.45) !important;
+}
+.touchbtn:active { transform: translateY(2px) !important; }
+[data-theme="night"] .touchbtn { background: linear-gradient(180deg,#6e3a4e,#592c3e) !important; color: #f5d8e2 !important; }
