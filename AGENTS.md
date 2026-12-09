@@ -64,6 +64,7 @@ Kandidat repo: design-taste/hallmark/ui-ux-pro-max untuk push visual ke 8-9/10. 
 - Streaming AI (f6ca195): `ai:gchunk` akumulatif → `ai:done` final, privat+group.
 - Group chat AI: awali `/ai` atau sebut nama bestie di chat couple.
 - Strip cuaca map (105ea8f): `renderWxStrip` — butuh lokasi di-share, auto-hide kalau null.
+- Strip sholat map (b9d32e7): `renderPrStrip`+`prayerFor` (server/ai.js) — MyQuran API, chain coords→nominatim→cari kota (preferensi KOTA/KAB sesuai tipe nominatim!)→jadwal harian, semua di-cache. Countdown HANYA di kartu sendiri (tz kota dia tak diketahui). Tap strip = panel grid 6 waktu × 2 kota. Tombol pin/geo sekarang dalam flow flex `.strip-top`/`.mapbtns` — JANGAN kembalikan ke absolute top-right (overlap strip!).
 - Push contextual card (3c663bf): JANGAN auto-requestPermission saat load — harus gestur user.
 - created_at pair JANGAN dimanipulasi tanpa restore terverifikasi — test milestone lalu gagal restore diam-diam (counter hari salah berminggu).
 
