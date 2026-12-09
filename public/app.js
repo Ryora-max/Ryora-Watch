@@ -47,7 +47,8 @@ const ICONS = {
   mic: '<rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M6.5 10.5a5.5 5.5 0 0 0 11 0"/><path d="M12 16v4M8.8 20h6.4"/>',
   write: '<path d="m5 19 .9-3.7L15.5 5.7a2.1 2.1 0 0 1 3 3L8.9 18.1z"/><path d="m13.5 7.5 3 3"/>',
   dice: '<rect x="5" y="5" width="14" height="14" rx="3"/><circle cx="9" cy="9" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r=".9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r=".9" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r=".9" fill="currentColor" stroke="none"/>',
-  wheel: '<circle cx="12" cy="10" r="6.5"/><path d="M12 3.5v13M5.5 10h13M7.4 5.4l9.2 9.2M16.6 5.4l-9.2 9.2"/><path d="M12 16.5v4M8 20.5h8"/>'
+  wheel: '<circle cx="12" cy="10" r="6.5"/><path d="M12 3.5v13M5.5 10h13M7.4 5.4l9.2 9.2M16.6 5.4l-9.2 9.2"/><path d="M12 16.5v4M8 20.5h8"/>',
+  mosque: '<path d="M12 2.8v1.6"/><path d="M12 4.4c2.9 1.8 4.6 3.9 4.6 6.3H7.4c0-2.4 1.7-4.5 4.6-6.3Z"/><path d="M5.5 12.8v7.2h13v-7.2"/><path d="M9.5 20v-3.4a2.5 2.5 0 0 1 5 0V20"/><path d="M3.6 9.5V20M20.4 9.5V20M3 9.5h1.2M19.8 9.5H21"/>'
 };
 const icn = (n, cls = '') => `<svg class="svgi ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 // ilustrasi taman authored — enam tahap tumbuh, bukan emoji OS
@@ -1250,7 +1251,7 @@ function _showTab(tab, skipFx) {
   if (tab === 'home') return renderHome(v);
   if (tab === 'chat') return renderChatTab(v);
   if (tab === 'map') {
-    v.innerHTML = `<div id="map"></div><div class="geocard" id="geoCard" style="display:none"></div><button id="geoTgl" class="geotgl ${geoOff ? 'off' : ''}" title="Share lokasi" aria-label="share lokasi">${icn('pin')}</button><button id="pinBtn" class="geotgl" style="right:62px" title="Pin tempat favorit di sini" aria-label="pin tempat favorit">${icn('plus')}</button><div class="locpanel" id="locpanel"><img class="locmasc" src="${mascotFor(me.partner, 'phone')}" alt="">${avHtml(me.partner)}<div class="locinfo"><b>${esc(pname())}</b><span>menunggu lokasi…</span></div></div><div class="wxstrip" id="wxstrip"></div><div class="pinchips" id="pinChips"></div>`;
+    v.innerHTML = `<div id="map"></div><div class="geocard" id="geoCard" style="display:none"></div><div class="locpanel" id="locpanel"><img class="locmasc" src="${mascotFor(me.partner, 'phone')}" alt="">${avHtml(me.partner)}<div class="locinfo"><b>${esc(pname())}</b><span>menunggu lokasi…</span></div></div><div class="mapstrips"><div class="strip-top"><div class="wxstrip" id="wxstrip"></div><div class="mapbtns"><button id="pinBtn" class="geotgl" title="Pin tempat favorit di sini" aria-label="pin tempat favorit">${icn('plus')}</button><button id="geoTgl" class="geotgl ${geoOff ? 'off' : ''}" title="Share lokasi" aria-label="share lokasi">${icn('pin')}</button></div></div><div class="prstrip" id="prstrip"></div></div><div class="pinchips" id="pinChips"></div>`;
     $('#geoTgl').onclick = () => { toggleGeo(); show('map'); };
     $('#pinBtn').onclick = async () => {
       if (!myLoc) return toast('Lokasimu belum ada — nyalakan GPS dulu');
@@ -2787,6 +2788,7 @@ function initMap() {
   api('/partner/location').then(d => { if (d?.lat != null) { partnerLoc = d; lastSync = Date.now(); updatePartnerMarkers(d); if (d.trail?.length) { trailLine?.remove(); trailLine = L.polyline(d.trail.map(t => [t.lat, t.lng]), { color: '#5cc8ff', weight: 3, opacity: .5, dashArray: '6 8' }).addTo(map); } } });
   loadPins();
   renderWxStrip();
+  renderPrStrip();
 }
 // label WMO → Indonesia, cuaca berdua berdampingan — kerasa jaraknya
 function wxLabel(code) {
@@ -2811,6 +2813,42 @@ function renderWxStrip() {
       return '<div class="wxcard"><div class="wxbig">' + ic + '</div><div class="wxinfo"><b>' + x.t + '° ' + lbl + '</b><span>' + esc(nama) + ' · 💧' + x.hum + '%</span></div></div>';
     };
     el.innerHTML = card(w.me, 'kamu', 'kotamu') + card(w.partner, 'dia', 'kota ' + pname());
+  }).catch(() => { el.style.display = 'none'; });
+}
+
+// ---------- PRAYER STRIP — jadwal sholat berdua (MyQuran via server) ----------
+// Countdown cuma di kartu sendiri: jam HP == jam kota sendiri (tz auto-update pas travelling),
+// sedangkan tz kota dia tidak diketahui pasti — tampilkan jamnya saja biar nggak menyesatkan.
+let prTimer = null, prOpen = false;
+const PR_ORDER = [['subuh', 'Subuh'], ['terbit', 'Terbit'], ['dzuhur', 'Dzuhur'], ['ashar', 'Ashar'], ['maghrib', 'Maghrib'], ['isya', 'Isya']];
+const prMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + m; };
+function nextPrayer(times) {
+  const cur = new Date().getHours() * 60 + new Date().getMinutes();
+  for (const [k, label] of PR_ORDER) if (times[k] && prMin(times[k]) > cur) return { k, label, time: times[k], inMin: prMin(times[k]) - cur };
+  return { k: 'subuh', label: 'Subuh', time: times.subuh, inMin: (24 * 60 - cur) + prMin(times.subuh) };
+}
+const prAgo = m => m < 60 ? m + ' mnt lagi' : (m % 60 ? Math.floor(m / 60) + ' jam ' + (m % 60) + ' mnt lagi' : Math.floor(m / 60) + ' jam lagi');
+function renderPrStrip() {
+  const el = document.getElementById('prstrip'); if (!el) return;
+  clearTimeout(prTimer);
+  api('/prayer').then(d => {
+    if (!d || (!d.me && !d.partner)) { el.style.display = 'none'; return; }
+    el.style.display = '';
+    const card = (x, nama, mine) => {
+      if (!x) return '';
+      const nx = nextPrayer(x.times);
+      return '<button type="button" class="prcard"><span class="wxbig pric">' + icn('mosque') + '</span><span class="wxinfo"><b>' + nx.label + ' ' + nx.time.replace(':', '.') + '</b><span>' + esc(nama) + (mine ? ' · ' + prAgo(nx.inMin) : '') + '</span></span></button>';
+    };
+    // panel jadwal lengkap: baris waktu, kolom per kota — rata grid, tidak bertumpuk
+    const cols = [['me', 'kotamu'], ['partner', 'kota ' + pname()]].filter(([k]) => d[k]);
+    const nxKey = d.me ? nextPrayer(d.me.times).k : null;
+    const head = '<span class="ph"></span>' + cols.map(([, n]) => '<span class="ph">' + esc(n) + '</span>').join('');
+    const rows = PR_ORDER.map(([k, label]) => '<span class="pl' + (k === nxKey ? ' on' : '') + '">' + label + '</span>' + cols.map(([ck]) => '<span class="pt' + (k === nxKey ? ' on' : '') + '">' + (d[ck].times[k] || '-').replace(':', '.') + '</span>').join('')).join('');
+    el.innerHTML = '<div class="prcards">' + card(d.me, 'kotamu', true) + card(d.partner, 'kota ' + pname(), false) + '</div><div class="prpanel" style="grid-template-columns:auto ' + cols.map(() => '1fr').join(' ') + '">' + head + rows + '</div>';
+    el.classList.toggle('open', prOpen);
+    el.querySelector('.prcards').onclick = () => { prOpen = !prOpen; el.classList.toggle('open', prOpen); };
+    // refresh tiap menit selama strip masih nempel di DOM — countdown jalan terus
+    prTimer = setTimeout(() => { if (el.isConnected) renderPrStrip(); }, 60000);
   }).catch(() => { el.style.display = 'none'; });
 }
 

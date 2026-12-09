@@ -56,6 +56,75 @@ export async function weatherFor(lat, lng) {
   return w;
 }
 
+// ---- jadwal sholat: MyQuran (API lokal Indonesia, gaya Kemenag — ada imsak/dhuha) ----
+// Rantai: koordinat → reverse geocode (nominatim, addressdetails) → cari kode kota
+// → jadwal harian. Semua tahap di-cache: kota resolution statis, jadwal berlaku seharian.
+const MYQ = 'https://api.myquran.com/v2/sholat';
+const kotaCache = new Map();  // keyword -> id|null (statis — cache panjang)
+const jadwalCache = new Map(); // id+date -> jadwal (6 jam)
+const addrCache = new Map();  // lat,lng -> kandidat nama daerah (6 jam)
+const stripDaerah = s => String(s || '').toLowerCase().replace(/^(kota administrasi|daerah khusus ibukota|daerah istimewa|kota|kabupaten|kab\.?|dki|provinsi|propinsi|administrasi)\s+/i, '').trim();
+async function daerahKandidat(lat, lng) {
+  const k = lat.toFixed(2) + ',' + lng.toFixed(2), c = addrCache.get(k);
+  if (c && Date.now() - c.ts < 6 * 3600e3) return c.list;
+  let list = [];
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&zoom=10&format=jsonv2&accept-language=id&addressdetails=1`, { headers: { 'User-Agent': 'LYNXLIFE/1.0 (couple app; ryora.lyrebird-butterfly.ts.net)' }, signal: AbortSignal.timeout(4000) });
+    const j = await r.json();
+    const a = j.address || {};
+    // urutan dari yang paling mungkin ada di MyQuran (kota/kabupaten) ke fallback makro.
+    // entri { n, kota } — kota=true kalau sumbernya field urban (KOTA x vs KAB. x beda jadwal 1-3 mnt)
+    for (const [f, urban] of [['city', 1], ['town', 1], ['municipality', 1], ['county', 0], ['state_district', 0], ['city_district', 1], ['state', 0]]) {
+      if (a[f]) list.push({ n: a[f], kota: !!urban });
+    }
+  } catch {}
+  addrCache.set(k, { list, ts: Date.now() });
+  if (addrCache.size > 200) addrCache.clear();
+  return list;
+}
+async function cariKotaId(nama, preferKota) {
+  const kw = stripDaerah(nama);
+  if (!kw) return null;
+  const ck = kw + (preferKota ? ':k' : ':x');
+  if (kotaCache.has(ck)) return kotaCache.get(ck);
+  let id = null;
+  try {
+    const r = await fetch(`${MYQ}/kota/cari/${encodeURIComponent(kw)}`, { signal: AbortSignal.timeout(4000) });
+    const j = await r.json();
+    const arr = j?.data || [];
+    // kandidat yang nama bersihnya persis keyword — bisa ganda (KOTA BANDUNG vs KAB. BANDUNG)
+    const exacts = arr.filter(x => stripDaerah(x.lokasi) === kw);
+    const typed = exacts.find(x => preferKota ? /^kota/i.test(x.lokasi) : /^kab/i.test(x.lokasi));
+    id = (typed || exacts[0] || arr[0])?.id || null;
+  } catch {}
+  kotaCache.set(ck, id);
+  if (kotaCache.size > 300) kotaCache.clear();
+  return id;
+}
+export async function prayerFor(lat, lng) {
+  try {
+    const now = new Date();
+    for (const cand of await daerahKandidat(lat, lng)) {
+      const id = await cariKotaId(cand.n, cand.kota);
+      if (!id) continue;
+      const dk = id + ':' + now.toISOString().slice(0, 10), cj = jadwalCache.get(dk);
+      if (cj && Date.now() - cj.ts < 6 * 3600e3) return cj.j;
+      const r = await fetch(`${MYQ}/jadwal/${id}/${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`, { signal: AbortSignal.timeout(4000) });
+      const j = await r.json();
+      const d = j?.data;
+      if (!d?.jadwal) continue;
+      const out = {
+        lokasi: d.lokasi, date: d.jadwal.date,
+        times: { imsak: d.jadwal.imsak, subuh: d.jadwal.subuh, terbit: d.jadwal.terbit, dhuha: d.jadwal.dhuha, dzuhur: d.jadwal.dzuhur, ashar: d.jadwal.ashar, maghrib: d.jadwal.maghrib, isya: d.jadwal.isya },
+      };
+      jadwalCache.set(dk, { j: out, ts: Date.now() });
+      if (jadwalCache.size > 200) jadwalCache.clear();
+      return out;
+    }
+  } catch {}
+  return null;
+}
+
 // ========== DATA FAKTUAL — jawaban instan dari DB/GPS ==========
 export async function dataReply(ctx, msg) {
   const { user, partner, schedules, loc, myLoc, pairCreatedAt, missSent, missRecv } = ctx;

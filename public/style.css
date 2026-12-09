@@ -2251,3 +2251,27 @@ button.mini { min-height:44px; }
 .gstage svg { width:50px; height:50px; display:block; filter:drop-shadow(0 2px 2px rgba(90,60,45,.14)); }
 .songline .svgi.inline { width:13px; height:13px; vertical-align:-2px; margin-right:4px; }
 .seclogo { display:flex; justify-content:center; width:100%; }
+
+/* ---------- PRAYER STRIP — jadwal sholat berdua di tab Map (Des 2026) ---------- */
+/* mapstrips: kolom strip di atas peta. Baris pertama = cuaca + tombol aksi dalam satu flow flex
+   (tidak ada lagi absolute-overlap), baris kedua = strip sholat full width. */
+.mapstrips{position:absolute;top:12px;left:12px;right:12px;z-index:500;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.strip-top{display:flex;gap:8px;align-items:flex-start;justify-content:flex-end}
+.strip-top .wxstrip{position:static;left:auto;right:auto;top:auto;flex:1;min-width:0}
+.mapbtns{display:flex;gap:6px;pointer-events:auto;flex-shrink:0}
+.mapbtns .geotgl{position:static;width:40px;height:40px}
+.prstrip{display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.prcards{display:flex;gap:8px;cursor:pointer}
+.prcard{flex:1;display:flex;align-items:center;gap:8px;background:var(--paper,#fffaf4);border:2px solid color-mix(in srgb,var(--rose,#d95f7e) 26%,#fff);border-radius:14px;padding:7px 11px;box-shadow:0 6px 16px rgba(90,40,60,.14);transform:rotate(.5deg);pointer-events:auto;cursor:pointer;font-family:inherit;text-align:left}
+.prcard:first-child{transform:rotate(-.5deg)}
+.prcard:active{transform:scale(.98)}
+.prcard .wxbig{color:var(--rose,#d95f7e);display:flex}
+.prcard .wxbig .svgi{width:22px;height:22px}
+.prcard .wxinfo b em{font-style:normal;font-weight:400;color:color-mix(in srgb,var(--ink,#4a3540) 55%,transparent);font-size:10.5px}
+/* panel jadwal lengkap: grid baris-waktu × kolom-kota, satu panel rapi di bawah strip */
+.prpanel{display:none;pointer-events:auto;background:var(--paper,#fffaf4);border:2px solid color-mix(in srgb,var(--rose,#d95f7e) 26%,#fff);border-radius:14px;padding:9px 12px;box-shadow:0 10px 22px rgba(90,40,60,.2);grid-gap:3px 10px;align-items:center}
+.prstrip.open .prpanel{display:grid}
+.prpanel .ph{font-size:10px;font-weight:700;color:color-mix(in srgb,var(--ink,#4a3540) 55%,transparent);text-align:center;padding-bottom:2px;border-bottom:1px dashed color-mix(in srgb,var(--ink,#4a3540) 18%,transparent)}
+.prpanel .pl{font-size:11px;font-weight:600;color:color-mix(in srgb,var(--ink,#4a3540) 78%,transparent)}
+.prpanel .pt{font-size:11.5px;font-weight:600;color:color-mix(in srgb,var(--ink,#4a3540) 85%,transparent);text-align:center;font-variant-numeric:tabular-nums}
+.prpanel .on{color:var(--rose-deep,#b83a5c)}

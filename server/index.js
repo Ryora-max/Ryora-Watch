@@ -360,6 +360,21 @@ app.get('/api/weather', auth, async (req, res) => {
   res.json(out);
 });
 
+// Jadwal sholat berdua — MyQuran (API lokal Indonesia) via prayerFor, lokasi dari share-loc.
+// Null per sisi kalau lokasi belum di-share / daerah tidak ada di MyQuran — strip hide, bukan error.
+app.get('/api/prayer', auth, rateLimit('prayer', 30, 60000), async (req, res) => {
+  const myLoc = store.latestLoc(req.user.id);
+  const partner = req.user.pair_id ? store.partnerOf(req.user) : null;
+  const pLoc = partner ? store.latestLoc(partner.id) : null;
+  const out = { me: null, partner: null };
+  try {
+    const { prayerFor } = await import('./ai.js');
+    if (myLoc?.lat) out.me = await prayerFor(myLoc.lat, myLoc.lng);
+    if (pLoc?.lat) out.partner = await prayerFor(pLoc.lat, pLoc.lng);
+  } catch {}
+  res.json(out);
+});
+
 // --- tempat favorit ---
 app.get('/api/pins', auth, (req, res) => {
   if (!req.user.pair_id) return res.json([]);
