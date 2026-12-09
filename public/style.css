@@ -2801,3 +2801,49 @@ nav button.on {
 }
 .touchbtn:active { transform: translateY(2px) !important; }
 [data-theme="night"] .touchbtn { background: linear-gradient(180deg,#6e3a4e,#592c3e) !important; color: #f5d8e2 !important; }
+
+/* ================================================================
+   KONVERSI TOTAL — batch 5: sapu bersih scrapbook terakhir
+   ================================================================ */
+
+/* --- polaroid/foto miring → petak voxel lurus --- */
+.khm-single, .khm img {
+  border: 3px solid #6b4f30 !important; border-radius: 8px !important;
+  transform: none !important; box-shadow: 0 4px 0 rgba(74,58,44,.25) !important;
+  image-rendering: auto;
+}
+.hphoto { transform: none !important; border: 2.5px solid #6b4f30; border-radius: 8px; }
+.hphoto:nth-child(2n) { transform: none !important; }
+.hphotobtn { border: 2px solid #8a6a42 !important; border-radius: 8px !important; background: var(--parch,#f5e6c8) !important; }
+
+/* --- semua jahitan dashed dekoratif → garis tanah solid --- */
+.stkpanel { border-top: 2px solid #8a6a42 !important; }
+.feedrow { border-bottom: 1px solid rgba(118,78,45,.25) !important; }
+.code { border: 2px solid #8a6a42 !important; }
+.rstbox, .nudge { border: 2px solid #8a6a42 !important; }
+.lmweek { border-left: 2px solid rgba(118,78,45,.3) !important; }
+.pinhint { border: 2px solid #8a6a42 !important; }
+.league { border: 2.5px solid #6b4f30 !important; border-radius: 8px !important; }
+
+/* --- lettercard: surat di atas meja kayu, bukan kertas jahit --- */
+.lettercard textarea, .lettercard input {
+  border: 2px solid #8a6a42 !important; border-radius: 7px !important;
+  background: var(--parch,#f5e6c8) !important;
+}
+[data-theme="night"] .lettercard textarea, [data-theme="night"] .lettercard input { background: #3f3628 !important; color: #f0e2c8 !important; }
+
+/* --- stitch var apapun yang tersisa jadi solid --- */
+[style*="dashed"], .dashed { border-style: solid !important; }
+
+/* --- gamecard & playbox: voxel press --- */
+.gamecard, .playbox {
+  border: 2.5px solid #5e3a24 !important; border-radius: 8px !important;
+  box-shadow: 0 3px 0 rgba(74,58,44,.3), inset 0 2px 0 rgba(255,255,255,.25) !important;
+}
+.gamecard:active, .playbox:active { transform: translateY(2px) scale(.99) !important; rotate: none !important; }
+
+/* --- batch 6: peta masuk dunia — perkamen siang, indigo malam --- */
+.leaflet-tile-pane { filter: sepia(.28) saturate(.62) hue-rotate(-12deg) brightness(1.03) contrast(.92) !important; }
+[data-theme="night"] .leaflet-tile-pane { filter: sepia(.1) saturate(.4) hue-rotate(175deg) brightness(.62) contrast(1.05) !important; }
+.leaflet-container { background: #d8e6c8 !important; }
+[data-theme="night"] .leaflet-container { background: #1a2440 !important; }
