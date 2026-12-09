@@ -2431,3 +2431,78 @@ h1, h2, h3, .sc-display { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   .hometop::after, .hhero::after { animation: none; }
 }
+
+/* ================================================================
+   VOXEL-COZY DESIGN SYSTEM — ditulis dari nol, menggantikan identitas
+   scrapbook sepenuhnya. Bukan tambalan: semua artefact kertas
+   (washi, rotasi, jahitan putus-putus, dot-grid) dimatikan di sini.
+   Dunia: kebun voxel yang hidup. Siang langit-rumput, malam indigo.
+   ================================================================ */
+
+/* --- 0. BERSIHKAN SCRAPBOOK: tape, rotasi, jahitan --- */
+.hcard::before, .mfold::before, .screen .card::before, .altape { display: none !important; }
+.mfold:nth-of-type(odd), .hcard:nth-of-type(odd), .mfold:nth-of-type(even), .hcard:nth-of-type(even),
+.card, .cmsg .cbub, .cmsg.aimsg .aibub { transform: none !important; }
+.hcard, .mfold, .screen .card {
+  border: 3px solid #6b4f30 !important;
+  border-radius: 8px !important;
+  border-style: solid !important;
+  box-shadow: 0 4px 0 rgba(74, 58, 44, .28), inset 0 2px 0 rgba(255,255,255,.5) !important;
+}
+/* jahitan putus-putus → garis tanah solid */
+hr, .hlabel { border-style: solid !important; border-color: rgba(118, 78, 45, .3) !important; }
+/* kertas dot-grid scrapbook di semua surface dimatikan */
+body, .card, .hcard, .mfold { background-image: none !important; }
+body { background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 46%, #cfeccf 62%, #b8e0a8 100%) fixed !important; }
+
+/* --- 1. TOMBOL VOXEL FINAL: kayu/daun, tekan turun, radius konsisten --- */
+button:not(.iconbtn):not(.dw-item):not(nav button):not(.nx):not(.expdel) {
+  border-radius: 8px !important;
+}
+.sbtn, .care, .touchbtn, .tod, .mini, .gp, .qopt, .memo, .bucket-add, .suit {
+  border: 2.5px solid #5e3a24 !important;
+  box-shadow: 0 3px 0 rgba(74,58,44,.35), inset 0 2px 0 rgba(255,255,255,.3), inset 0 -3px 0 rgba(0,0,0,.14) !important;
+}
+.sbtn:active, .care:active, .touchbtn:active, .mini:active, .qopt:active, .suit:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 rgba(74,58,44,.35), inset 0 2px 0 rgba(255,255,255,.3) !important;
+}
+
+/* --- 2. DUNIA HIDUP DI HOME: kebun di footer view, awan bergerak --- */
+#view { position: relative; z-index: 1; }
+.hcard { position: relative; }
+/* bibit cinta sudah farming-native: beri bingkai petak kebun */
+.hcard:has(.hprog), .mfold:has(.hprog) {
+  border-color: #4e7a2e !important;
+}
+
+/* --- 3. NAV: tanah + rumput, item aktif = petak daun --- */
+nav button.on {
+  background: rgba(124, 196, 76, .34) !important;
+  box-shadow: inset 0 -3px 0 rgba(46, 94, 26, .55) !important;
+}
+
+/* --- 4. NIGHT polish: bintang tetap, panel hangat gelap --- */
+[data-theme="night"] .hcard, [data-theme="night"] .mfold, [data-theme="night"] .screen .card {
+  background: #3f3628 !important;
+  border-color: #8a6a42 !important;
+}
+[data-theme="night"] body { background: linear-gradient(180deg, #151c38 0%, #1f2a4e 45%, #2a3a55 70%, #24384a 100%) fixed !important; }
+
+/* --- 5. GAME BOARDS: petak voxel --- */
+.xoxo-cell, .memcard, .ulta-cell {
+  border: 2px solid #6b4f30 !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.25), 0 2px 0 rgba(74,58,44,.2) !important;
+}
+
+/* --- sweep final jahitan scrapbook: semua dashed stitch jadi petak solid --- */
+.hmood, .skhero, .cmsg.aimsg .aibub {
+  border: 3px solid #6b4f30 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 0 rgba(74, 58, 44, .22), inset 0 2px 0 rgba(255,255,255,.45) !important;
+}
+[data-theme="night"] .hmood, [data-theme="night"] .skhero, [data-theme="night"] .cmsg.aimsg .aibub {
+  border-color: #8a6a42 !important;
+  box-shadow: 0 4px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,240,200,.1) !important;
+}
