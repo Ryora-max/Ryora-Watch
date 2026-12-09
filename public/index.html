@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#f6eddc">
+<meta name="theme-color" content="#a8ddf0">
 <meta name="color-scheme" content="light dark">
 <title>LYNX LIFE by Ryora — aplikasi couple berdua</title>
 <meta name="description" content="LYNX LIFE — aplikasi couple buat kamu & dia: live lokasi, jadwal, keuangan bareng, habit, games, AI bestie.">
@@ -20,23 +20,25 @@
 <link rel="stylesheet" href="/vendor/fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
 <style>
-#splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#f6eddc;background-image:radial-gradient(#e7c9c5 1px,transparent 1px),radial-gradient(#bcd9cf 1px,transparent 1px);background-size:28px 28px,34px 34px;background-position:0 0,12px 18px;transition:opacity .45s ease,visibility .45s;color:#43322e}
+#splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#a8ddf0 0%,#e2f4e4 55%,#b8e0a8 100%);transition:opacity .45s ease,visibility .45s;color:#4a3a2c}
+#splash:before{content:'';position:absolute;left:0;right:0;bottom:0;height:22px;background:url('/pixel/prop-grassblock.png') repeat-x left bottom/auto 22px;image-rendering:pixelated}
+#splash:after{content:'';position:absolute;width:74px;height:52px;top:12%;right:14%;background:url('/pixel/prop-cloud.png') no-repeat center/contain;image-rendering:pixelated;animation:spcloud 5s ease-in-out infinite alternate}
+@keyframes spcloud{from{transform:translateX(0)}to{transform:translateX(-26px)}}
 #splash.gone{opacity:0;visibility:hidden}
-.sp-in{display:flex;flex-direction:column;align-items:center;gap:12px;animation:spin .5s ease both;padding:24px;text-align:center}
+.sp-in{display:flex;flex-direction:column;align-items:center;gap:12px;animation:spin .5s ease both;padding:24px;text-align:center;position:relative;z-index:1}
 @keyframes spin{from{opacity:0;transform:scale(.96) translateY(8px)}}
-.sp-card{position:relative;width:178px;height:168px;display:flex;align-items:center;justify-content:center;background:#fffaf0;border:1.5px solid #e6b7a9;border-radius:10px 22px 12px 20px;box-shadow:0 10px 24px rgba(103,70,53,.14)}
-.sp-card:before{content:'';position:absolute;inset:7px;border:1.5px dashed #e6b7a9;border-radius:7px 18px 9px 16px;pointer-events:none}
-.sp-card:after{content:'';position:absolute;top:8px;left:50%;width:58px;height:16px;transform:translateX(-50%) rotate(-2deg);background:rgba(244,183,170,.62);border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
-.sp-mark{position:relative;z-index:1;width:126px;height:126px;object-fit:contain;animation:spfloat 2.6s ease-in-out infinite;filter:drop-shadow(0 5px 0 rgba(255,255,255,.9)) drop-shadow(0 9px 14px rgba(103,70,53,.18))}
+.sp-card{position:relative;width:178px;height:168px;display:flex;align-items:center;justify-content:center;background:#fff6e0;border:3px solid #6b4f30;border-radius:10px;box-shadow:0 5px 0 rgba(74,58,44,.3),inset 0 2px 0 rgba(255,255,255,.55)}
+.sp-mark{position:relative;z-index:1;width:126px;height:126px;object-fit:contain;image-rendering:pixelated;animation:spfloat 2.6s ease-in-out infinite}
 @keyframes spfloat{50%{transform:translateY(-6px)}}
-.sp-name{font:700 32px 'Fredoka',system-ui,sans-serif;color:#43322e;letter-spacing:.8px}
-.sp-name b{color:#c23757;font-weight:700}
-.sp-tag{font:600 13px 'Quicksand',system-ui,sans-serif;color:#7a655d}
+.sp-name{font:400 22px 'Press Start 2P','Fredoka',system-ui,sans-serif;color:#4a3a2c;letter-spacing:1px}
+.sp-name b{color:#e04863;font-weight:400}
+.sp-tag{font:600 13px 'Quicksand',system-ui,sans-serif;color:#6b5844}
 .sp-dots{display:flex;gap:7px;margin-top:4px}
-.sp-dots i{width:8px;height:8px;border-radius:50%;background:#c23757;animation:spdot 1.1s ease-in-out infinite}
-.sp-dots i:nth-child(2){animation-delay:.15s;background:#e8a33d}
-.sp-dots i:nth-child(3){animation-delay:.3s;background:#76b79e}
+.sp-dots i{width:9px;height:9px;border-radius:2px;background:#e04863;animation:spdot 1.1s ease-in-out infinite}
+.sp-dots i:nth-child(2){animation-delay:.15s;background:#7cc44c}
+.sp-dots i:nth-child(3){animation-delay:.3s;background:#fcd056}
 @keyframes spdot{40%{transform:translateY(-6px);opacity:1}80%{transform:translateY(0);opacity:.4}}
+@media (prefers-reduced-motion:reduce){#splash:after,.sp-mark,.sp-dots i{animation:none}}
 </style>
 </head>
 <body>

@@ -2506,3 +2506,130 @@ nav button.on {
   border-color: #8a6a42 !important;
   box-shadow: 0 4px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,240,200,.1) !important;
 }
+
+/* ================================================================
+   KONVERSI TOTAL — batch 2: semua permukaan jadi voxel-cozy
+   ================================================================ */
+
+/* --- A. TOMBOL VOXEL MENYELURUH di semua konten --- */
+#view button:not(.iconbtn):not(.cpbtn):not(.tswatch):not(.nx):not(.expdel):not(.stkpick):not(.dw-item):not(.mood):not(.xoxo-cell):not(.memcard):not(nav button) {
+  border: 2.5px solid #5e3a24 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 3px 0 rgba(74,58,44,.35), inset 0 2px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.13) !important;
+  font-family: 'Fredoka', sans-serif;
+  transition: transform .08s ease, box-shadow .08s ease, filter .15s ease !important;
+}
+#view button:not(.iconbtn):not(.cpbtn):not(.tswatch):not(.nx):not(.expdel):not(.stkpick):not(.dw-item):not(.mood):not(.xoxo-cell):not(.memcard):active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 rgba(74,58,44,.35), inset 0 2px 0 rgba(255,255,255,.28) !important;
+}
+/* chip pil tetap pil tapi chunky */
+#view .chip:active { transform: translateY(2px) !important; }
+/* mood emoji: petak tanah kecil, aktif = petak daun */
+#view .mood {
+  border: 2px solid #8a6a42 !important;
+  border-radius: 7px !important;
+  box-shadow: 0 2px 0 rgba(74,58,44,.2) !important;
+}
+#view .mood.on {
+  background: linear-gradient(180deg,#a5d977,#8bc454) !important;
+  border-color: #3f7030 !important;
+  box-shadow: 0 2px 0 rgba(46,94,26,.4), inset 0 2px 0 rgba(255,255,255,.3) !important;
+}
+
+/* --- B. HATI RAKSASA MISS: sprite pixel, bukan lingkaran glossy --- */
+#missBig {
+  background: none !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: 140px; height: 130px;
+  font-size: 0 !important;
+  position: relative;
+  filter: drop-shadow(0 6px 0 rgba(74, 20, 40, .35));
+  transition: transform .1s ease !important;
+}
+#missBig::before {
+  content: ''; position: absolute; inset: 0;
+  background: url('/pixel/prop-heart.png') no-repeat center / contain;
+  image-rendering: pixelated;
+  animation: heartpulse 1.6s ease-in-out infinite;
+}
+#missBig svg, #missBig i, #missBig em { display: none !important; }
+#missBig:active { transform: scale(.88) !important; filter: drop-shadow(0 2px 0 rgba(74,20,40,.35)); }
+@keyframes heartpulse {
+  0%, 100% { transform: scale(1) }
+  12% { transform: scale(1.07) }
+  24% { transform: scale(1) }
+  36% { transform: scale(1.05) }
+  48% { transform: scale(1) }
+}
+#missBig .ripple { border-radius: 12px !important; }
+@media (prefers-reduced-motion: reduce) { #missBig::before { animation: none } }
+
+/* --- C. PETA: tile masuk dunia cozy --- */
+.leaflet-tile-pane { filter: saturate(.62) hue-rotate(-12deg) brightness(1.05) sepia(.22) !important; }
+[data-theme="night"] .leaflet-tile-pane { filter: saturate(.4) brightness(.62) hue-rotate(175deg) contrast(.92) !important; }
+.leaflet-container {
+  border: 3px solid #6b4f30 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 0 rgba(74,58,44,.3), inset 0 0 0 2px rgba(255,255,255,.2) !important;
+}
+[data-theme="night"] .leaflet-container { border-color: #8a6a42 !important; box-shadow: 0 4px 0 rgba(0,0,0,.45) !important; }
+
+/* --- D. FONT PIXEL untuk angka & label dunia --- */
+.mstat b, .khday b, .bignum, .uztotal, #uzTotal, .lmheart b {
+  font-family: 'Press Start 2P', 'Fredoka', monospace !important;
+  letter-spacing: 0 !important;
+}
+.msect > b, .hlabel, .hsub {
+  font-family: 'Press Start 2P', 'Fredoka', sans-serif !important;
+  font-size: 9px !important;
+  letter-spacing: .04em !important;
+  text-transform: uppercase;
+  color: #6b5844 !important;
+}
+[data-theme="night"] .msect > b, [data-theme="night"] .hlabel, [data-theme="night"] .hsub { color: #c9b797 !important; }
+/* angka besar hero hari */
+.khday, .bignum { font-family: 'Press Start 2P', 'Fredoka', sans-serif !important; }
+
+/* --- E. BUBBLE AI PRIVAT: konsisten petak di dua tema --- */
+.msg.ai {
+  background: #fff6e0 !important;
+  color: #4a3a2c !important;
+  border: 2.5px solid #6b4f30 !important;
+  border-radius: 8px !important;
+  border-bottom-left-radius: 3px !important;
+  box-shadow: 0 2.5px 0 rgba(74,58,44,.2) !important;
+}
+.msg.me {
+  background: linear-gradient(180deg,#a5d977,#8bc454) !important;
+  color: #223a18 !important;
+  border: 2.5px solid #3f7030 !important;
+  border-radius: 8px !important;
+  border-bottom-right-radius: 3px !important;
+  box-shadow: 0 2.5px 0 rgba(46,94,26,.3) !important;
+}
+.mavatar { border: 2px solid #6b4f30; border-radius: 6px !important; background: #fff6e0 !important; }
+[data-theme="night"] .msg.ai {
+  background: #4a4132 !important;
+  color: #f0e4cc !important;
+  border-color: #8a6a42 !important;
+}
+[data-theme="night"] .msg.me {
+  background: linear-gradient(180deg,#527a34,#416028) !important;
+  color: #e8f4d8 !important;
+  border-color: #2c4a1e !important;
+}
+[data-theme="night"] .mavatar { background: #4a4132 !important; border-color: #8a6a42; }
+
+/* --- F. INPUT AREA CHAT jadi petak tanah utuh --- */
+.cpin, #chatform {
+  border-top: 3px solid #6b4f30 !important;
+  background: linear-gradient(180deg,#c89660,#b8834f) !important;
+  box-shadow: 0 -3px 0 rgba(74,58,44,.3) !important;
+}
+[data-theme="night"] .cpin, [data-theme="night"] #chatform {
+  background: linear-gradient(180deg,#4a3a28,#38291a) !important;
+  border-top-color: #8a6a42 !important;
+}

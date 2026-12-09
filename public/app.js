@@ -3714,7 +3714,7 @@ const applyTheme = () => {
   const t = (night && localStorage.cw_themeauto !== '0') ? 'night' : (localStorage.cw_theme || '');
   de.dataset.theme = t;
   de.style.colorScheme = t === 'night' ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'night' ? '#2a211e' : '#f6eddc');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'night' ? '#151c38' : '#a8ddf0');
   if (t === 'custom') {
     const c = JSON.parse(localStorage.cw_custom || '{}');
     if (c.acc) {
