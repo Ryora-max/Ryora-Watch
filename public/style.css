@@ -2851,3 +2851,41 @@ nav button.on {
 /* --- tanaman cinta pixel: tumbuh per stage ala Harvest Moon --- */
 .gplant { width: 58px; height: 58px; image-rendering: pixelated; display: block; object-fit: contain; }
 #gStage { display: flex; align-items: flex-end; justify-content: center; min-height: 58px; }
+
+/* ================================================================
+   PRESISI LAYOUT — batch 7: ritme spacing seragam, napas komponen
+   ================================================================ */
+
+/* skala ritme tunggal: 8/12/16 — semua panel home mengikutinya */
+.home { gap: 14px !important; padding: 16px 14px 104px !important; }
+.hcard { padding: 16px !important; gap: 12px !important; }
+.hcard.pcard { padding: 14px 16px !important; }
+
+/* hero: maskot + bubble sejajar rapi, tidak saling tindih */
+.hhero, .hometop { display: flex; align-items: flex-end; gap: 10px; padding: 4px 6px 0; }
+.hhero img, .hometop img { flex-shrink: 0; margin-bottom: 0 !important; }
+.hhero .hbub, .hometop .hbub { margin-bottom: 14px; }
+
+/* kartu taman: tanaman punya petak tanah sendiri, teks napas */
+.hcard:has(#gStage) { flex-direction: row !important; align-items: center; gap: 14px !important; }
+.hcard:has(#gStage) > div:last-child { flex: 1; }
+#gStage {
+  background: linear-gradient(180deg,#a5d977 0%,#8bc454 55%,#96683c 56%,#7c5230 100%) !important;
+  border: 2.5px solid #5e3a24; border-radius: 8px;
+  width: 64px; height: 64px; flex-shrink: 0;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.3), 0 2px 0 rgba(74,58,44,.25);
+}
+[data-theme="night"] #gStage { background: linear-gradient(180deg,#3d5626 0%,#2e4219 55%,#54391f 56%,#3f2a15 100%) !important; }
+.gplant { width: 54px; height: 54px; margin-top: 6px; }
+#gName { font-size: 15px !important; }
+#gSub { margin-top: 2px; }
+
+/* nudge card: teks tidak mepet tombol */
+.nudge { gap: 12px !important; align-items: center; }
+.nudge button { flex-shrink: 0; width: auto !important; }
+
+/* mood grid: sel seragam, emoji center presisi */
+#view .mood { display: flex; align-items: center; justify-content: center; aspect-ratio: 1.7; padding: 0 !important; font-size: 22px; }
+
+/* header section: huruf pixel sejajar baseline label */
+.hlabel, .msect > b, .ssect > b { display: flex; align-items: center; gap: 7px; }
