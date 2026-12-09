@@ -1648,7 +1648,7 @@ function renderKita(v) {
       <div id="galAct" style="margin-top:8px"></div>
     </div>
     <div class="msect"><b><em class="ic">${icn('palette')}</em> Tampilan</b>
-      <div class="themrow">${[['', '#8b6fd8', '#cdbdf8', 'Lilac'], ['sakura', '#e989aa', '#ffd8e3', 'Sakura'], ['mint', '#60b894', '#d6f0df', 'Mint'], ['peach', '#eb9b67', '#ffdfc7', 'Peach'], ['night', '#2a2330', '#756985', 'Malam'], ['custom', '#8b6fd8', '#5aa7e0', 'Custom']].map(([t, c1, c2, n]) => `<button class="tswatch ${(document.documentElement.dataset.theme || '') === t ? 'on' : ''}" data-t="${t}"><span class="tsample" style="--sw1:${c1};--sw2:${c2}"></span><i>${n}</i></button>`).join('')}</div>
+      <div class="themrow">${[['', '#a8ddf0', '#7cc44c', 'Siang'], ['night', '#1f2a4e', '#4a5a8a', 'Malam']].map(([t, c1, c2, n]) => `<button class="tswatch ${(document.documentElement.dataset.theme || '') === t ? 'on' : ''}" data-t="${t}"><span class="tsample" style="--sw1:${c1};--sw2:${c2}"></span><i>${n}</i></button>`).join('')}</div>
       <div class="hqin tstudio" style="margin-top:8px">
         <input type="color" id="cAcc" value="${(JSON.parse(localStorage.cw_custom || '{}').acc) || '#8b6fd8'}" title="Warna utama">
         <input type="color" id="cAcc2" value="${(JSON.parse(localStorage.cw_custom || '{}').acc2) || '#5aa7e0'}" title="Warna gradasi">
@@ -3699,8 +3699,8 @@ async function loadCapsules() {
 
 // ---------- INIT ----------
 // migrasi tema lama → pastel (light/dark/lavender/forest → palet baru)
-const _tmap = { dark: 'night', light: '', lavender: '', forest: 'mint', '': '' };
-if (localStorage.cw_theme != null && !(localStorage.cw_theme in _tmap) && !['sakura', 'mint', 'peach', 'night'].includes(localStorage.cw_theme)) localStorage.cw_theme = '';
+const _tmap = { dark: 'night', light: '', lavender: '', forest: '', sakura: '', mint: '', peach: '', custom: '', '': '' };
+if (localStorage.cw_theme != null && !(localStorage.cw_theme in _tmap) && localStorage.cw_theme !== 'night') localStorage.cw_theme = '';
 if (localStorage.cw_theme in _tmap) localStorage.cw_theme = _tmap[localStorage.cw_theme];
 // tema otomatis — malem 19.00–05.00 → Cozy Night, siang → pastel pilihanmu.
 // cw_themeauto '0' = auto malam mati (bisa dimatiin di tab Kita → Tampilan).
