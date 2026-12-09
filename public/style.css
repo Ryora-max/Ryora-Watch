@@ -2707,3 +2707,90 @@ nav button.on {
 .card, .hcard, .mfold, .screen .card, .modal-in, .chatmodal > div, .npop, .gpick, .wcard {
   border-radius: 8px !important;
 }
+
+/* ================================================================
+   KONVERSI TOTAL — batch 4: games & dadu voxel (nama kelas asli)
+   ================================================================ */
+
+/* --- papan ular tangga: petak kebun bergantian --- */
+.ultacell {
+  border: 2px solid #6b4f30 !important;
+  border-radius: 4px !important;
+  background: linear-gradient(180deg,#b98a5a,#a57544) !important;
+  color: #f5e6c8 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25) !important;
+}
+.ultacell.alt { background: linear-gradient(180deg,#8bc454,#6da23a) !important; }
+.ultacell.lad { background: linear-gradient(180deg,#a5d977,#7cb44c) !important; }
+.ultacell.snk { background: linear-gradient(180deg,#c9855c,#a5643c) !important; }
+.ultacell.fin { background: linear-gradient(180deg,#ffd166,#e8a93c) !important; }
+.ultacell.lad i { color: #2e5e1a !important; }
+.ultacell.snk i { color: #5e2a14 !important; }
+[data-theme="night"] .ultacell { background: linear-gradient(180deg,#6b4f30,#54391f) !important; color: #e8d5b0 !important; }
+[data-theme="night"] .ultacell.alt { background: linear-gradient(180deg,#4a6e2e,#3a5622) !important; }
+[data-theme="night"] .ultacell.fin { background: linear-gradient(180deg,#c89b3c,#a07a28) !important; }
+
+/* --- dadu: blok kayu voxel, bukan glossy biru --- */
+.uldie {
+  border-radius: 8px !important;
+  background: linear-gradient(180deg,#f0dfb8,#d9c08c) !important;
+  border: 2.5px solid #5e3a24 !important;
+  color: #4a3a2c !important;
+  box-shadow: 0 3px 0 rgba(74,58,44,.4), inset 0 2px 0 rgba(255,255,255,.5) !important;
+}
+
+/* --- memory: kartu petak perkamen --- */
+.memcell {
+  border: 2px solid #6b4f30 !important;
+  border-radius: 7px !important;
+  background: linear-gradient(180deg,#e8d5b0,#d9c08c) !important;
+  box-shadow: 0 2px 0 rgba(74,58,44,.25), inset 0 1px 0 rgba(255,255,255,.4) !important;
+}
+.memcell.on { background: linear-gradient(180deg,#a5d977,#8bc454) !important; }
+.memcell.done { background: linear-gradient(180deg,#8bc454,#6da23a) !important; opacity:.85; }
+[data-theme="night"] .memcell { background: linear-gradient(180deg,#5e4630,#4a3520) !important; color:#f5e6c8 !important; }
+[data-theme="night"] .memcell.on, [data-theme="night"] .memcell.done { background: linear-gradient(180deg,#527a34,#416028) !important; }
+
+/* --- kalender: hari ini = petak daun --- */
+.calday.today {
+  background: linear-gradient(180deg,#a5d977,#8bc454) !important;
+  border: 2px solid #4e7a2e !important;
+  color: #243d12 !important;
+}
+.calday.has { background: color-mix(in srgb, var(--parch, #f5e6c8) 80%, #a5d977) !important; }
+[data-theme="night"] .calday.has { background: #4a3f2c !important; }
+
+/* --- credit: solid rose, bukan gradient text --- */
+.appcredit b {
+  background: none !important; -webkit-background-clip: unset !important; background-clip: unset !important;
+  color: #c94f6d !important; -webkit-text-fill-color: #c94f6d !important;
+  font-family: 'Press Start 2P', 'Fredoka', sans-serif; font-size: 11px;
+}
+[data-theme="night"] .appcredit b { color: #e87a96 !important; -webkit-text-fill-color: #e87a96 !important; }
+
+/* --- progress bars: daun bukan gradient pink --- */
+.gbar { background: rgba(74,58,44,.15) !important; border-radius: 4px !important; overflow: hidden; }
+.gbar i { background: linear-gradient(180deg,#a5d977,#6da23a) !important; border-radius: 0 !important; }
+
+/* --- batch 4b: layar miss — hati pixel voxel murni --- */
+.miss-mascot {
+  border: none !important; border-radius: 0 !important; box-shadow: none !important;
+  transform: none !important; margin: 2px auto 6px !important;
+  filter: none !important; image-rendering: pixelated;
+}
+#missBig {
+  border-radius: 10px !important;
+  background: linear-gradient(180deg,#f0dfb8,#dbc593) !important;
+  border: 3px solid #5e3a24 !important;
+  box-shadow: 0 5px 0 rgba(74,58,44,.4), inset 0 3px 0 rgba(255,255,255,.5), inset 0 -4px 0 rgba(0,0,0,.1) !important;
+}
+#missBig:active { transform: translateY(3px) !important; box-shadow: 0 1px 0 rgba(74,58,44,.4), inset 0 2px 0 rgba(255,255,255,.4) !important; }
+#missBig .hb svg { display: none !important; }
+#missBig .hb {
+  background: url('/pixel/prop-heart.png') center / 74px no-repeat !important;
+  image-rendering: pixelated;
+}
+#missBig .ripple { border-radius: 10px !important; border-color: rgba(201,79,109,.65) !important; }
+[data-theme="night"] #missBig { background: linear-gradient(180deg,#5e4630,#4a3520) !important; }
+/* bingkai dalam putus-putus di sekitar hati → hilang */
+#missBig .hb::after { display: none !important; }
