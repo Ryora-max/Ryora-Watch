@@ -2172,7 +2172,8 @@ function renderHomeBody(v, d) {
     if (!g || !$('#gStage')) return;
     const STAGES = ['Bibit cinta', 'Kecambah', 'Tanaman muda', 'Kuncup', 'Bunga mekar', 'Pohon rindu'];
     const nm = STAGES[g.stage] || STAGES[0];
-    $('#gStage').innerHTML = plantSvg(g.stage);
+    const st = Math.min(5, Math.max(0, g.stage || 0));
+    $('#gStage').innerHTML = `<img class="gplant" src="/pixel/plant-${st}.png" alt="${nm}">`;
     $('#gName').textContent = `${nm} — Lv ${g.level}`;
     $('#gSub').textContent = g.level >= 10 ? 'taman kalian subur banget! 💜' : `${g.xp} momen · terus berinteraksi biar tumbuh`;
     $('#gBar').style.width = g.pct + '%';

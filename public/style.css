@@ -2847,3 +2847,7 @@ nav button.on {
 [data-theme="night"] .leaflet-tile-pane { filter: sepia(.1) saturate(.4) hue-rotate(175deg) brightness(.62) contrast(1.05) !important; }
 .leaflet-container { background: #d8e6c8 !important; }
 [data-theme="night"] .leaflet-container { background: #1a2440 !important; }
+
+/* --- tanaman cinta pixel: tumbuh per stage ala Harvest Moon --- */
+.gplant { width: 58px; height: 58px; image-rendering: pixelated; display: block; object-fit: contain; }
+#gStage { display: flex; align-items: flex-end; justify-content: center; min-height: 58px; }
