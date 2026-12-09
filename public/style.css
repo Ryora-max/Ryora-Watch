@@ -2633,3 +2633,77 @@ nav button.on {
   background: linear-gradient(180deg,#4a3a28,#38291a) !important;
   border-top-color: #8a6a42 !important;
 }
+
+/* ================================================================
+   KONVERSI TOTAL — batch 3: login, dunia hidup, detail presisi
+   ================================================================ */
+
+/* --- LOGIN: pintu masuk dunia --- */
+.screen:has(.loginh1), .screen:has(.pairmascot) {
+  background: transparent !important;
+}
+.loginh1 {
+  font-family: 'Press Start 2P', 'Fredoka', sans-serif !important;
+  font-size: 26px !important;
+  color: #4a3a2c !important;
+  -webkit-text-fill-color: #4a3a2c !important;
+  text-shadow: 3px 3px 0 rgba(124, 196, 76, .55) !important;
+  letter-spacing: 2px;
+}
+.screen h1:not(.loginh1) {
+  font-family: 'Press Start 2P', 'Fredoka', sans-serif !important;
+  font-size: 20px !important;
+  color: #4a3a2c !important;
+  text-shadow: 2px 2px 0 rgba(124, 196, 76, .5);
+}
+.byryo { color: #6b5844 !important; font-weight: 700; }
+.lgart { image-rendering: pixelated; filter: none !important; }
+/* bunga & sprout tumbuh di tepi bawah layar login/pair */
+.screen:has(.loginh1)::after, .screen:has(.pairmascot)::after {
+  content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 44px; pointer-events: none;
+  background:
+    url('/pixel/prop-tulip.png') 6% 100% / 30px no-repeat,
+    url('/pixel/prop-flower.png') 22% 100% / 34px no-repeat,
+    url('/pixel/prop-grassblock.png') left bottom / auto 16px repeat-x,
+    url('/pixel/prop-flower.png') 78% 100% / 34px no-repeat,
+    url('/pixel/prop-tulip.png') 92% 100% / 30px no-repeat;
+  image-rendering: pixelated;
+}
+
+/* --- DUNIA HIDUP: bunga di pojok empty states, rumput di tepi view --- */
+.empty { position: relative; }
+.empty::after {
+  content: ''; position: absolute; left: 8%; right: 8%; bottom: -6px; height: 34px; pointer-events: none;
+  background:
+    url('/pixel/prop-sprout.png') 0% 100% / 24px no-repeat,
+    url('/pixel/prop-flower.png') 45% 100% / 28px no-repeat,
+    url('/pixel/prop-tulip.png') 100% 100% / 24px no-repeat;
+  image-rendering: pixelated; opacity: .9;
+}
+.empty div { filter: none !important; }
+
+/* --- baris uang harian: petak perkamen, bukan bubble pink --- */
+.txrow, .urow, .uhrow, [class*="txrow"] {
+  background: var(--parch) !important;
+  border: 2px solid #8a6a42 !important;
+  border-radius: 7px !important;
+  box-shadow: 0 2px 0 rgba(74,58,44,.18) !important;
+}
+[data-theme="night"] .txrow, [data-theme="night"] .urow, [data-theme="night"] .uhrow {
+  background: #3f3628 !important; border-color: #6b4f30 !important;
+}
+
+/* --- awan kedua lebih lambat di home: langit terasa dalam --- */
+.hometop::before, .hhero::before {
+  content: ''; position: absolute; width: 46px; height: 34px; top: 34px; left: 8%;
+  background: url('/pixel/prop-cloud.png') no-repeat center / contain;
+  image-rendering: pixelated; opacity: .75; pointer-events: none;
+  animation: pxdrift2 38s ease-in-out infinite alternate;
+}
+@keyframes pxdrift2 { from { transform: translateX(0) } to { transform: translateX(42px) } }
+@media (prefers-reduced-motion: reduce) { .hometop::before, .hhero::before { animation: none } }
+
+/* --- presisi: radius seragam skala satu --- */
+.card, .hcard, .mfold, .screen .card, .modal-in, .chatmodal > div, .npop, .gpick, .wcard {
+  border-radius: 8px !important;
+}
