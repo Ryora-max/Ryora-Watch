@@ -3193,3 +3193,46 @@ nav button.on {
 [data-theme="night"] .stkpanel, [data-theme="night"] .hphotobtn { border-color: rgba(240,228,204,.25) !important; }
 [data-theme="night"] .feedrow { border-bottom-color: rgba(240,228,204,.14) !important; }
 [data-theme="night"] .lmweek { border-left-color: rgba(240,228,204,.2) !important; }
+
+/* ============ BATCH 15 — presisi kita: msect jadi panel voxel, maskot berdiri di grass-block ============ */
+/* .msect selama ini transparan — konten kita/sched mengambang telanjang di atas langit.
+   sekarang tiap section = panel perkamen chunky ala menu Harvest Moon */
+.msect {
+  background: var(--parch);
+  border: 3px solid #6b4f30;
+  border-radius: 8px;
+  box-shadow: 0 4px 0 rgba(74,58,44,.28), inset 0 2px 0 rgba(255,255,255,.55);
+  padding: 14px 14px 16px;
+}
+[data-theme="night"] .msect {
+  background: #3f3628;
+  border-color: #8a6a42;
+  box-shadow: 0 4px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,240,200,.12);
+}
+/* mfold (details arsip) sudah punya kartu sendiri — serahkan ke panel msect, hindari bingkai ganda */
+.msect.mfold { padding: 10px 12px; }
+.mfold { border: none !important; background: transparent !important; padding: 0 !important; }
+.mfold summary {
+  background: var(--parch2) !important;
+  border: 2px solid rgba(118,78,45,.4) !important;
+  border-radius: 7px !important;
+  color: var(--ink) !important;
+}
+[data-theme="night"] .mfold summary { background: #4a4132 !important; border-color: rgba(240,228,204,.25) !important; color: #f0e4cc !important; }
+/* baris srow di dalam panel: petak inputbg biar berlapis rapi */
+.srow {
+  background: var(--inputbg) !important;
+  border: 2px solid rgba(118,78,45,.22) !important;
+  border-radius: 7px !important;
+}
+[data-theme="night"] .srow { background: #332c20 !important; border-color: rgba(240,228,204,.14) !important; }
+/* hero kita: maskot berdiri di atas petak grass-block, bukan blob pink transparan */
+.khground {
+  border-radius: 0 !important;
+  height: 26px !important; width: 104px !important;
+  background: url('/pixel/prop-grassblock.png') repeat-x center bottom / auto 26px !important;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 0 rgba(74,58,44,.25));
+}
+/* label hsub di dalam msect: font body kecil, tidak ikut pixel raksasa */
+.msect .hsub { font-family: 'Quicksand', sans-serif !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 11.5px !important; }
