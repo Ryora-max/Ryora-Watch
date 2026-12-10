@@ -162,6 +162,7 @@ User minta desain diubah jadi **perpaduan Minecraft × Harvest Moon** untuk LAND
 - Batch 14: SEMUA border dashed dekoratif di permukaan harian mati (league, stkpanel, nudge, pinhint, feedrow, rstbox, lmweek, code, hphotobtn) + night variant. Sisa `--grad` di base style.css (button/avatar/chat bubble) sudah termask dalam #view — aman.
 - SW cache otomatis di-rewrite deploy watcher jadi `ryora-<commithash>` — bump manual v### tetap dilakukan sebagai fallback konvensi.
 - Bucket list = section inline `.msect` di tab sched (BUKAN modal) — sudah kena voxel #view, tidak perlu kerjaan khusus.
+- Batch 15 (e3e3a34): PRESISI KITA SELESAI — `.msect` dulunya transparan polos (flex column), sekarang panel perkamen voxel + night; `.mfold` dedupe bingkai; `.khground` hero = petak grass-block repeat-x (maskot couple berdiri di tanah); `.srow` berlapis inputbg; `.hsub` dalam msect dikunci body-font. Efek samping positif: bucket list sched ikut ter-panel.
 - SISA ROADMAP: presisi chat/kita minor; dunia hidup deeper (cuaca/musim, hewan, kebun bisa disiram/interaksi); memory/xoxo/suit verifikasi night; landing scroll-craft pixel world; sprite pixel native untuk maskot.
 
 - Test harness: token dibaca LIVE dari DB (`SELECT token FROM users WHERE name='Sky' AND pair_id='577ffae0983e3370'`) — token hardcode 'testtoken-sky' BIKIN RELOAD LOOP (api() 401 → wipe localStorage). Script kerja: test/survey8.cjs, missverify.cjs, boardcheck.cjs, logincheck.cjs.
