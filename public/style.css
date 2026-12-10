@@ -2978,7 +2978,7 @@ nav button.on {
    ================================================================ */
 
 /* primary non-ghost: rose solid voxel dengan highlight atas — bukan glossy */
-#view button:not(.iconbtn):not(.cpbtn):not(.tswatch):not(.nx):not(.expdel):not(.stkpick):not(.dw-item):not(.mood):not(.xoxo-cell):not(.memcard):not(.ghost):not(.chip):not(nav button):not(.segtoggle button),
+#view button:not(.iconbtn):not(.cpbtn):not(.tswatch):not(.nx):not(.expdel):not(.stkpick):not(.dw-item):not(.mood):not(.xoxo-cell):not(.memcard):not(.ghost):not(.chip):not(nav button):not(.segtoggle button):not(.sbtn):not(.randbtn),
 .chatmodal button:not(.ghost):not(.iconbtn), .modal-in button:not(.ghost):not(.iconbtn) {
   background: linear-gradient(180deg,#e87a96 0%,#d45f7e 100%) !important;
   color: #fff !important;
@@ -3009,3 +3009,63 @@ nav button.on {
   border: 2px solid #8a6a42 !important;
   border-radius: 8px !important;
 }
+
+/* ================================================================
+   batch 10: tombol game voxel warna-identitas ala Harvest Moon
+   ================================================================ */
+#view .sbtn, #view .randbtn {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c,#c89660) 88%, #ffffff 12%), color-mix(in srgb, var(--c,#c89660) 82%, #000000 18%)) !important;
+  border: 2.5px solid color-mix(in srgb, var(--c,#8a6a42) 55%, #2e1c10) !important;
+  border-radius: 8px !important;
+  color: #fff !important;
+  text-shadow: 0 1px 0 rgba(40,20,10,.45) !important;
+  box-shadow: 0 3px 0 rgba(74,58,44,.4), inset 0 2px 0 rgba(255,255,255,.3), inset 0 -3px 0 rgba(0,0,0,.16) !important;
+}
+#view .sbtn:active, #view .randbtn:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 rgba(74,58,44,.4), inset 0 2px 0 rgba(255,255,255,.25) !important;
+}
+/* randbtn fallback --c emas koin */
+#view .randbtn:not(.coinflip) { --c: #c89660; }
+#view .randbtn.coinflip { --c: #c89660; }
+[data-theme="night"] #view .sbtn, [data-theme="night"] #view .randbtn {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c,#8a6a42) 62%, #1a120a), color-mix(in srgb, var(--c,#8a6a42) 48%, #0e0906)) !important;
+}
+
+/* --- batch 11: koreksi banjir pink — missBig & care kembali perkamen --- */
+#missBig {
+  background: linear-gradient(180deg,#f0dfb8,#dbc593) !important;
+  color: inherit !important; text-shadow: none !important;
+}
+[data-theme="night"] #missBig { background: linear-gradient(180deg,#5e4630,#4a3520) !important; }
+#view .care {
+  background: linear-gradient(180deg,#f0dfb8,#e0cb9d) !important;
+  color: #4a3a2c !important; text-shadow: none !important;
+}
+#view .care .ic, #view .care em { text-shadow: none !important; }
+[data-theme="night"] #view .care {
+  background: linear-gradient(180deg,#5e4630,#4a3520) !important;
+  color: #f0e2c8 !important;
+}
+
+/* --- batch 12: game inputs petak perkamen, bukan rose --- */
+#view .tttc, #view .suit, #view .tod, #view .memcell, #view .qopt {
+  background: linear-gradient(180deg,#f0dfb8,#e0cb9d) !important;
+  color: #4a3a2c !important; text-shadow: none !important;
+  border: 2.5px solid #5e3a24 !important;
+  box-shadow: 0 3px 0 rgba(74,58,44,.3), inset 0 2px 0 rgba(255,255,255,.4) !important;
+}
+#view .tttc:active, #view .suit:active, #view .tod:active, #view .memcell:active, #view .qopt:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 rgba(74,58,44,.3), inset 0 2px 0 rgba(255,255,255,.3) !important;
+}
+[data-theme="night"] #view .tttc, [data-theme="night"] #view .suit, [data-theme="night"] #view .tod,
+[data-theme="night"] #view .memcell, [data-theme="night"] #view .qopt {
+  background: linear-gradient(180deg,#5e4630,#4a3520) !important;
+  color: #f0e2c8 !important;
+}
+/* memory terbuka/cocok tetap daun */
+#view .memcell.on { background: linear-gradient(180deg,#a5d977,#8bc454) !important; }
+#view .memcell.done { background: linear-gradient(180deg,#8bc454,#6da23a) !important; opacity:.9; }
+/* quiz terpilih tetap daun */
+#view .qopt.sel, #view .qopt.on { background: linear-gradient(180deg,#a5d977,#8bc454) !important; color:#1e3d0c !important; }
