@@ -3069,3 +3069,111 @@ nav button.on {
 #view .memcell.done { background: linear-gradient(180deg,#8bc454,#6da23a) !important; opacity:.9; }
 /* quiz terpilih tetap daun */
 #view .qopt.sel, #view .qopt.on { background: linear-gradient(180deg,#a5d977,#8bc454) !important; color:#1e3d0c !important; }
+
+/* ============ BATCH 13 — modal & sheet masuk dunia voxel (kado/surat/gender/welcome) ============ */
+/* fix overflow sheet kado/settings: width:100% warisan .card over-constrained lawan left/right inset */
+.settings {
+  left: 0 !important; right: 0 !important;
+  width: min(400px, calc(100% - 32px)) !important;
+  margin-left: auto !important; margin-right: auto !important;
+}
+/* surat: frame voxel chunky — stripe airmail dipertahankan (tema surat), jahitan dashed mati */
+.lettercard {
+  border: 3px solid #6b4f30 !important;
+  border-radius: 8px !important;
+  background: var(--parch) !important;
+  box-shadow: 0 4px 0 rgba(74,58,44,.28), inset 0 2px 0 rgba(255,255,255,.55) !important;
+  color: var(--ink) !important;
+}
+.lettercard::before { border-radius: 5px 5px 0 0; height: 8px; }
+.lettercard::after { transform: none !important; }
+.lettercard h3 { color: var(--ink) !important; }
+.lettercard .lmeta { color: var(--inksoft, #8a7256) !important; }
+.lettercard .lbody {
+  background: var(--inputbg) !important;
+  border: 2px solid rgba(118,78,45,.3) !important;
+  border-radius: 7px !important;
+  color: var(--ink) !important;
+}
+[data-theme="night"] .lettercard {
+  background: #3f3628 !important;
+  border-color: #8a6a42 !important;
+  box-shadow: 0 4px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,240,200,.12) !important;
+  color: #f0e4cc !important;
+}
+[data-theme="night"] .lettercard h3, [data-theme="night"] .lettercard .lbody { color: #f0e4cc !important; }
+[data-theme="night"] .lettercard .lmeta { color: #c9b797 !important; }
+[data-theme="night"] .lettercard .lbody { background: #332c20 !important; border-color: rgba(240,228,204,.2) !important; }
+/* tombol di dalam modal (di luar #view — tidak kena rule voxel utama) */
+.wmodal button, .chatmodal button {
+  border: 2.5px solid #5e3a24 !important;
+  border-radius: 7px !important;
+  background: var(--parch2) !important;
+  color: var(--ink) !important;
+  box-shadow: 0 3.5px 0 rgba(74,58,44,.4), inset 0 2px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.14) !important;
+  font-weight: 700;
+}
+.wmodal button:active, .chatmodal button:active {
+  transform: translateY(2.5px) !important;
+  box-shadow: 0 1px 0 rgba(74,58,44,.4), inset 0 2px 0 rgba(255,255,255,.3) !important;
+}
+[data-theme="night"] .wmodal button, [data-theme="night"] .chatmodal button {
+  background: #4a4132 !important; color: #f0e4cc !important; border-color: #8a6a42 !important;
+}
+/* aksi cinta utama di modal: rose solid voxel */
+.wmodal #lsend, .chatmodal #lsend {
+  background: linear-gradient(180deg,#f0788d,#e04863) !important;
+  color: #fff !important;
+  border-color: #8a2c3e !important;
+  text-shadow: 0 1px 0 rgba(0,0,0,.25);
+}
+/* ghost button di modal tetap kelihatan petak */
+.wmodal button.ghost, .chatmodal button.ghost {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: rgba(118,78,45,.45) !important;
+}
+[data-theme="night"] .wmodal button.ghost, [data-theme="night"] .chatmodal button.ghost { border-color: rgba(240,228,204,.3) !important; }
+/* gender picker: judul solid, tombol voxel parchment */
+.gpickttl {
+  background: none !important; -webkit-background-clip: initial !important;
+  color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important;
+}
+.gpickbig {
+  background: var(--parch) !important;
+  border: 2.5px solid #6b4f30 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 3.5px 0 rgba(74,58,44,.35), inset 0 2px 0 rgba(255,255,255,.4) !important;
+  color: var(--ink) !important;
+}
+.gpickbig:active { transform: translateY(2.5px) !important; box-shadow: 0 1px 0 rgba(74,58,44,.35) !important; }
+[data-theme="night"] .gpickbig { background: #3f3628 !important; border-color: #8a6a42 !important; color: #f0e4cc !important; }
+[data-theme="night"] .gpickttl { color: #f0e4cc !important; -webkit-text-fill-color: #f0e4cc !important; }
+/* pill .gpick: terpilih = petak daun, bukan grad glossy */
+.gpick.on {
+  background: linear-gradient(180deg,#a5d977,#8bc454) !important;
+  color: #1e3d0c !important;
+  border: 2.5px solid #3f762e !important;
+  box-shadow: 0 3px 0 rgba(74,58,44,.35) !important;
+  border-radius: 7px !important;
+}
+.gpick:not(.on) {
+  background: var(--parch2) !important;
+  color: var(--ink) !important;
+  border: 2.5px solid #8a6a42 !important;
+  border-radius: 7px !important;
+}
+[data-theme="night"] .gpick:not(.on) { background: #4a4132 !important; color: #f0e4cc !important; }
+/* welcome/wrap modal: judul bulan jadi solid rose, bukan grad transparan */
+.wmonth {
+  background: none !important; -webkit-background-clip: initial !important;
+  color: var(--heart) !important; -webkit-text-fill-color: var(--heart) !important;
+}
+.wnames { color: var(--inksoft, #8a7256) !important; }
+[data-theme="night"] .wnames { color: #c9b797 !important; }
+.wgrid div { border-radius: 7px !important; }
+/* night panel untuk gpick container & npop yang tertinggal */
+[data-theme="night"] .gpick, [data-theme="night"] .npop {
+  background: #3f3628 !important; border-color: #8a6a42 !important;
+  box-shadow: 0 4px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,240,200,.12) !important;
+}
