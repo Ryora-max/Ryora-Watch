@@ -2978,7 +2978,7 @@ nav button.on {
    ================================================================ */
 
 /* primary non-ghost: rose solid voxel dengan highlight atas — bukan glossy */
-#view button:not(.iconbtn):not(.cpbtn):not(.tswatch):not(.nx):not(.expdel):not(.stkpick):not(.dw-item):not(.mood):not(.xoxo-cell):not(.memcard):not(.ghost):not(.chip):not(nav button):not(.segtoggle button):not(.sbtn):not(.randbtn),
+#view button:not(.iconbtn):not(.cpbtn):not(.tswatch):not(.nx):not(.expdel):not(.stkpick):not(.dw-item):not(.mood):not(.xoxo-cell):not(.memcard):not(.ghost):not(.chip):not(nav button):not(.segtoggle button):not(.sbtn):not(.randbtn):not(.tttc):not(.suit):not(.tod):not(.memcell):not(.qopt):not(.care):not(#missBig),
 .chatmodal button:not(.ghost):not(.iconbtn), .modal-in button:not(.ghost):not(.iconbtn) {
   background: linear-gradient(180deg,#e87a96 0%,#d45f7e 100%) !important;
   color: #fff !important;
