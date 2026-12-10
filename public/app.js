@@ -2168,16 +2168,49 @@ function renderHomeBody(v, d) {
   const nx = $('#nudgeX');
   if (nx) nx.onclick = () => { localStorage.cw_nudge = todayKey(); nx.closest('.nudge')?.remove(); };
   if (partnerLoc?.lat != null) placeName(partnerLoc.lat, partnerLoc.lng).then(n => { const e = $('#hplace'); if (e && n) e.textContent = '📍 ' + n; });
-  api('/garden').then(g => {
+
+// animasi tetesan air pixel jatuh ke tanaman
+function waterAnim(gs) {
+  const box = gs.closest('.garden') || gs;
+  for (let i = 0; i < 5; i++) {
+    const d = document.createElement('img');
+    d.src = '/pixel/prop-drop.png'; d.className = 'wdrop'; d.alt = '';
+    d.style.left = (18 + i * 15 + Math.random() * 8) + '%';
+    d.style.animationDelay = (i * 90) + 'ms';
+    box.appendChild(d);
+    setTimeout(() => d.remove(), 1400 + i * 90);
+  }
+  const pl = gs.querySelector('.gplant');
+  if (pl) { pl.classList.remove('gwatered'); void pl.offsetWidth; pl.classList.add('gwatered'); }
+}
+
+  const refreshGarden = () => api('/garden').then(g => {
     if (!g || !$('#gStage')) return;
     const STAGES = ['Bibit cinta', 'Kecambah', 'Tanaman muda', 'Kuncup', 'Bunga mekar', 'Pohon rindu'];
     const nm = STAGES[g.stage] || STAGES[0];
     const st = Math.min(5, Math.max(0, g.stage || 0));
-    $('#gStage').innerHTML = `<img class="gplant" src="/pixel/plant-${st}.png" alt="${nm}">`;
+    const gs = $('#gStage');
+    gs.innerHTML = `<img class="gplant" src="/pixel/plant-${st}.png" alt="${nm}">`;
     $('#gName').textContent = `${nm} — Lv ${g.level}`;
-    $('#gSub').textContent = g.level >= 10 ? 'taman kalian subur banget! 💜' : `${g.xp} momen · terus berinteraksi biar tumbuh`;
+    $('#gSub').textContent = g.level >= 10 ? 'taman kalian subur banget! 💜' : (g.wateredMe ? `${g.xp} momen · sudah disiram hari ini 🌱` : `${g.xp} momen · ketuk tanaman untuk menyiram 💧`);
     $('#gBar').style.width = g.pct + '%';
+    gs.style.cursor = 'pointer';
+    if (!gs._waterWired) {
+      gs._waterWired = 1;
+      gs.onclick = async () => {
+        if (gs._busy) return; gs._busy = 1;
+        const r = await api('/garden/water', { method: 'POST' });
+        gs._busy = 0;
+        if (r?.ok) {
+          waterAnim(gs);
+          toast('💧 disiram! tanaman kalian senang');
+          setTimeout(refreshGarden, 900);
+        } else if (r?.already) toast('sudah kamu siram hari ini — besok lagi ya 🌱');
+        else toast(r?.error || 'gagal menyiram');
+      };
+    }
   }).catch(() => {});
+  refreshGarden();
 
   api('/memories').then(mems => {
     const el = $('#hmems'); if (!el) return;

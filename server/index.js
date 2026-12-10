@@ -630,9 +630,27 @@ app.get('/api/expenses', auth, (req, res) => {
 app.get('/api/garden', auth, (req, res) => {
   if (!req.user.pair_id) return res.json({ xp: 0, level: 1, pct: 0, stage: 0 });
   const s = store.gardenXp(req.user.pair_id);
-  const xp = s.miss + s.msgs * 2 + s.photos * 6 + s.mems * 8 + s.pins * 5 + s.habits * 4 + s.letters * 10 + s.saves * 2 + s.games * 3 + s.answers * 4;
+  const w = gardenWaterState(req.user.pair_id);
+  const xp = s.miss + s.msgs * 2 + s.photos * 6 + s.mems * 8 + s.pins * 5 + s.habits * 4 + s.letters * 10 + s.saves * 2 + s.games * 3 + s.answers * 4 + (w.total || 0) * 4;
   const per = 80, level = Math.min(10, Math.floor(xp / per) + 1);
-  res.json({ xp, level, pct: level >= 10 ? 100 : Math.round(xp % per / per * 100), stage: Math.min(5, Math.floor((level - 1) / 2)) });
+  const today = new Date().toISOString().slice(0, 10);
+  const wateredMe = (w.log?.[req.user.id] || '').startsWith(today);
+  const partnerEntry = Object.entries(w.log || {}).find(([uid]) => uid !== req.user.id);
+  res.json({ xp, level, pct: level >= 10 ? 100 : Math.round(xp % per / per * 100), stage: Math.min(5, Math.floor((level - 1) / 2)), wateredMe, wateredPartner: !!(partnerEntry && partnerEntry[1].startsWith(today)), waters: w.total || 0 });
+});
+// siram tanaman — sekali sehari per orang, xp kecil tapi rutin ala Harvest Moon
+function gardenWaterState(pairId) {
+  try { const w = JSON.parse(store.kvGet('water:' + pairId) || 'null'); return w && typeof w === 'object' ? { total: w.total || 0, log: w.log || {} } : { total: 0, log: {} }; } catch { return { total: 0, log: {} }; }
+}
+app.post('/api/garden/water', auth, (req, res) => {
+  if (!req.user.pair_id) return res.status(400).json({ error: 'no pair' });
+  const w = gardenWaterState(req.user.pair_id);
+  const today = new Date().toISOString().slice(0, 10);
+  if ((w.log[req.user.id] || '').startsWith(today)) return res.json({ ok: false, already: true });
+  w.log[req.user.id] = new Date().toISOString();
+  w.total += 1;
+  store.kvSet('water:' + req.user.pair_id, JSON.stringify(w));
+  res.json({ ok: true, total: w.total });
 });
 // galeri — semua media kalian (memori, chat, foto harian, pin) satu tempat
 app.get('/api/gallery', auth, (req, res) => {
