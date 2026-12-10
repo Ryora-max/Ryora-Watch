@@ -2972,3 +2972,40 @@ nav button.on {
 .lgbar i { background: linear-gradient(180deg,#a5d977,#6da23a) !important; border-radius: 0 !important; }
 .lgpts { color: #a06a1c !important; }
 [data-theme="night"] .lgpts { color: #e8b45c !important; }
+
+/* ================================================================
+   PRESISI — batch 9: tombol primary solid voxel, toggle daun
+   ================================================================ */
+
+/* primary non-ghost: rose solid voxel dengan highlight atas — bukan glossy */
+#view button:not(.iconbtn):not(.cpbtn):not(.tswatch):not(.nx):not(.expdel):not(.stkpick):not(.dw-item):not(.mood):not(.xoxo-cell):not(.memcard):not(.ghost):not(.chip):not(nav button):not(.segtoggle button),
+.chatmodal button:not(.ghost):not(.iconbtn), .modal-in button:not(.ghost):not(.iconbtn) {
+  background: linear-gradient(180deg,#e87a96 0%,#d45f7e 100%) !important;
+  color: #fff !important;
+  text-shadow: 0 1px 0 rgba(120,20,50,.35);
+}
+#view .mini.ghost, #view button.ghost {
+  background: var(--parch,#f5e6c8) !important;
+  color: #6b5844 !important;
+  text-shadow: none !important;
+}
+[data-theme="night"] #view .mini.ghost, [data-theme="night"] #view button.ghost {
+  background: #3f3628 !important; color: #d8c5a0 !important;
+}
+
+/* segmented toggle: aktif = petak daun, bukan pink */
+.segtoggle button.on {
+  background: linear-gradient(180deg,#a5d977,#7cb44c) !important;
+  color: #1e3d0c !important;
+  border: 2.5px solid #4e7a2e !important;
+  box-shadow: 0 3px 0 rgba(46,94,26,.4), inset 0 2px 0 rgba(255,255,255,.35) !important;
+  text-shadow: none !important;
+}
+[data-theme="night"] .segtoggle button.on {
+  background: linear-gradient(180deg,#527a34,#416028) !important;
+  color: #d8f0b8 !important;
+}
+.segtoggle button {
+  border: 2px solid #8a6a42 !important;
+  border-radius: 8px !important;
+}
