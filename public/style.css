@@ -2889,3 +2889,86 @@ nav button.on {
 
 /* header section: huruf pixel sejajar baseline label */
 .hlabel, .msect > b, .ssect > b { display: flex; align-items: center; gap: 7px; }
+
+/* ================================================================
+   PRESISI — batch 8: header section bersih + petak statistik uang
+   ================================================================ */
+
+/* hlabel: header section bersih — judul pixel, deskripsi font body */
+.hlabel {
+  border: none !important;
+  font-family: 'Press Start 2P', 'Fredoka', sans-serif !important;
+  font-size: 10.5px !important;
+  letter-spacing: .4px !important;
+  color: #4a3a2c !important;
+  text-transform: uppercase;
+  padding-bottom: 8px;
+  border-bottom: 2px solid rgba(118, 78, 45, .25) !important;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+[data-theme="night"] .hlabel { color: #e8d5b0 !important; border-bottom-color: rgba(200, 160, 110, .2) !important; }
+.hlabel .hsub {
+  font-family: 'Quicksand', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--dim) !important;
+  width: 100%;
+  margin-top: 4px;
+}
+.ucard .hlabel { text-align: left !important; }
+
+/* tile statistik masuk/keluar/sisa: petak voxel dengan aksen warna */
+.ucard .stat, .ustat, .usplit > div, [class*="statbox"] {
+  border: 2px solid #8a6a42 !important;
+  border-radius: 7px !important;
+  box-shadow: 0 2px 0 rgba(74,58,44,.18) !important;
+}
+
+/* --- batch 8b: petak uang presisi --- */
+/* mascot uang: berdiri rapi di dalam kartu, bukan peek miring */
+.uangart {
+  position: static !important; transform: none !important;
+  width: 62px !important; height: 62px !important;
+  margin: 0 auto 2px; display: block;
+  filter: none !important; image-rendering: pixelated;
+}
+/* saldo tabungan: emas solid pixel, bukan gradient */
+.savbal {
+  background: none !important; -webkit-background-clip: unset !important; background-clip: unset !important;
+  color: #b8813c !important; -webkit-text-fill-color: #b8813c !important;
+  font-family: 'Press Start 2P', 'Fredoka', sans-serif !important;
+  font-size: 24px !important; letter-spacing: 1px;
+}
+[data-theme="night"] .savbal { color: #e8b45c !important; -webkit-text-fill-color: #e8b45c !important; }
+
+/* chip masuk/keluar/sisa: petak voxel + aksen solid terbaca di dua tema */
+.expchip {
+  background: var(--parch, #f5e6c8) !important;
+  border: 2px solid #8a6a42 !important;
+  border-radius: 7px !important;
+  box-shadow: 0 2px 0 rgba(74,58,44,.18), inset 0 1px 0 rgba(255,255,255,.4) !important;
+}
+.expchip.in b { color: #3f7a22 !important; }
+.expchip.out b { color: #b84362 !important; }
+.expchip.bal b { color: #a06a1c !important; }
+[data-theme="night"] .expchip { background: #3f3628 !important; border-color: #6b4f30 !important; }
+[data-theme="night"] .expchip.in b { color: #8bc454 !important; }
+[data-theme="night"] .expchip.out b { color: #e87a96 !important; }
+[data-theme="night"] .expchip.bal b { color: #e8b45c !important; }
+
+/* badge +/− di riwayat: petak solid */
+.expk.in { background: #8bc454 !important; color: #1e3d0c !important; }
+.expk.out { background: #e87a96 !important; color: #4d1024 !important; }
+.expamt.in { color: #3f7a22 !important; } .expamt.out { color: #b84362 !important; }
+[data-theme="night"] .expamt.in { color: #8bc454 !important; }
+[data-theme="night"] .expamt.out { color: #e87a96 !important; }
+.exprow { border-bottom: 1px solid rgba(118,78,45,.2) !important; }
+
+/* love league bar: daun bukan gradasi pink */
+.lgbar { background: rgba(74,58,44,.15) !important; border-radius: 4px !important; }
+.lgbar i { background: linear-gradient(180deg,#a5d977,#6da23a) !important; border-radius: 0 !important; }
+.lgpts { color: #a06a1c !important; }
+[data-theme="night"] .lgpts { color: #e8b45c !important; }
