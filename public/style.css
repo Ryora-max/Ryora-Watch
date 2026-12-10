@@ -3177,3 +3177,19 @@ nav button.on {
   background: #3f3628 !important; border-color: #8a6a42 !important;
   box-shadow: 0 4px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,240,200,.12) !important;
 }
+
+/* ============ BATCH 14 — sapu jahitan dashed terakhir di permukaan harian ============ */
+/* league games, panel stiker, nudge home, pinhint map, feed rows: jahitan → garis tanah solid */
+.league { border: 2.5px solid #6b4f30 !important; border-radius: 8px !important; }
+.stkpanel { border-top: 2px solid rgba(118,78,45,.3) !important; }
+.nudge { border: 2px solid rgba(118,78,45,.3) !important; border-radius: 8px !important; }
+.pinhint { border: 2px solid rgba(118,78,45,.35) !important; border-radius: 8px !important; }
+.feedrow { border-bottom: 1px solid rgba(118,78,45,.18) !important; }
+.rstbox { border: 2px solid rgba(118,78,45,.3) !important; border-radius: 8px !important; }
+.lmweek { border-left: 2px solid rgba(118,78,45,.25) !important; }
+.code { border: 2.5px solid #8a6a42 !important; border-radius: 8px !important; }
+.hphotobtn { border-style: solid !important; border-width: 2px !important; border-color: rgba(118,78,45,.4) !important; }
+[data-theme="night"] .nudge, [data-theme="night"] .pinhint, [data-theme="night"] .rstbox,
+[data-theme="night"] .stkpanel, [data-theme="night"] .hphotobtn { border-color: rgba(240,228,204,.25) !important; }
+[data-theme="night"] .feedrow { border-bottom-color: rgba(240,228,204,.14) !important; }
+[data-theme="night"] .lmweek { border-left-color: rgba(240,228,204,.2) !important; }
