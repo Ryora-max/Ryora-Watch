@@ -1009,8 +1009,9 @@ function heartRain(n) {
   if (G) {
     for (let i = 0; i < n; i++) {
       const h = document.createElement('div');
-      h.textContent = '❤';
-      h.style.cssText = 'position:fixed;top:-44px;left:' + (Math.random() * 100) + 'vw;font-size:' + (14 + Math.random() * 26) + 'px;z-index:99999;pointer-events:none;filter:drop-shadow(0 2px 6px rgba(230,80,140,.4))';
+      const hsz = Math.round(14 + Math.random() * 26);
+      h.innerHTML = '<img src="/pixel/prop-heart.png" alt="" style="width:100%;height:100%;image-rendering:pixelated;display:block">';
+      h.style.cssText = 'position:fixed;top:-44px;left:' + (Math.random() * 100) + 'vw;width:' + hsz + 'px;height:' + hsz + 'px;z-index:99999;pointer-events:none;filter:drop-shadow(0 2px 6px rgba(230,80,140,.4))';
       document.body.appendChild(h);
       G.to(h, { y: innerHeight + 90, x: '+=' + (Math.random() * 90 - 45), rotation: Math.random() * 100 - 50, duration: 2.3 + Math.random() * 1.7, delay: Math.random() * .8, ease: 'power1.in', onComplete: () => h.remove() });
       G.to(h, { opacity: 0, duration: .7, delay: 1.9 + Math.random() * 1.4 });
@@ -1019,10 +1020,12 @@ function heartRain(n) {
   }
   for (let i = 0; i < n; i++) {
     const h = document.createElement('div');
-    h.className = 'heartfall'; h.textContent = '❤';
+    h.className = 'heartfall';
+    const hsz = Math.round(14 + Math.random() * 26);
+    h.innerHTML = '<img src="/pixel/prop-heart.png" alt="" style="width:100%;height:100%;image-rendering:pixelated;display:block">';
     h.style.left = Math.random() * 100 + 'vw';
     h.style.animationDelay = Math.random() * 1.2 + 's';
-    h.style.fontSize = 14 + Math.random() * 26 + 'px';
+    h.style.width = hsz + 'px'; h.style.height = hsz + 'px';
     document.body.appendChild(h);
     setTimeout(() => h.remove(), 4500);
   }
@@ -2175,7 +2178,7 @@ function waterAnim(gs) {
   for (let i = 0; i < 5; i++) {
     const d = document.createElement('img');
     d.src = '/pixel/prop-drop.png'; d.className = 'wdrop'; d.alt = '';
-    d.style.left = (18 + i * 15 + Math.random() * 8) + '%';
+    d.style.left = (5 + i * 4.5 + Math.random() * 3) + '%';
     d.style.animationDelay = (i * 90) + 'ms';
     box.appendChild(d);
     setTimeout(() => d.remove(), 1400 + i * 90);

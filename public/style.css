@@ -3260,3 +3260,13 @@ nav button.on {
 }
 /* tanaman terlihat bisa diketuk: glow lembut petak saat hover/tekan */
 .gstage:active .gplant { transform: scale(.95); }
+
+/* ============ BATCH 16b — hujan hati pixel + presisi siram ============ */
+/* ❤ glyph teks hitam diganti hati pixel sungguhan — skala ikut font-size inline */
+.heartfall {
+  color: transparent !important;
+  background: url('/pixel/prop-heart.png') no-repeat center / 1em 1em;
+  image-rendering: pixelated;
+  min-width: 1em; min-height: 1em;
+}
+.gstage { position: relative; overflow: visible; }
