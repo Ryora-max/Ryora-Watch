@@ -2214,6 +2214,14 @@ function waterAnim(gs) {
     }
   }).catch(() => {});
   refreshGarden();
+  // critters — dunia kecil yang hidup: kupu & burung di siang, kunang-kunang di malam
+  if ($('.home') && !$('.critters')) {
+    const c = document.createElement('div');
+    c.className = 'critters';
+    c.setAttribute('aria-hidden', 'true');
+    c.innerHTML = '<img class="crt bf1" src="/pixel/crit-butterfly.png" alt=""><img class="crt bf2" src="/pixel/crit-butterfly.png" alt=""><img class="crt bd1" src="/pixel/crit-bird.png" alt=""><img class="crt ff1" src="/pixel/crit-firefly.png" alt=""><img class="crt ff2" src="/pixel/crit-firefly.png" alt=""><img class="crt ff3" src="/pixel/crit-firefly.png" alt="">';
+    $('.home').appendChild(c);
+  }
 
   api('/memories').then(mems => {
     const el = $('#hmems'); if (!el) return;

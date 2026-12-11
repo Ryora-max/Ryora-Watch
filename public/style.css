@@ -3270,3 +3270,40 @@ nav button.on {
   min-width: 1em; min-height: 1em;
 }
 .gstage { position: relative; overflow: visible; }
+
+/* ============ BATCH 17 — critters: dunia kecil yang hidup di home ============ */
+.critters { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.crt { position: absolute; image-rendering: pixelated; }
+/* kupu-kupu siang — flutter melintasi langit dengan goyang sayap */
+.bf1 { width: 22px; top: 14%; animation: bfcross 30s linear infinite, bfbob 2.2s ease-in-out infinite; }
+.bf2 { width: 17px; top: 30%; animation: bfcross 38s linear infinite -18s, bfbob 1.9s ease-in-out infinite -.7s; opacity: .85; }
+@keyframes bfcross {
+  0% { left: -8%; transform: scaleX(1); }
+  46% { left: 104%; transform: scaleX(1); }
+  50% { left: 104%; transform: scaleX(-1); }
+  96% { left: -8%; transform: scaleX(-1); }
+  100% { left: -8%; transform: scaleX(1); }
+}
+@keyframes bfbob { 0%,100% { margin-top: 0; } 50% { margin-top: -14px; } }
+/* burung kecil siang — melintas cepat sesekali */
+.bd1 { width: 26px; top: 9%; animation: bdcross 22s linear infinite -6s; opacity: .9; }
+@keyframes bdcross {
+  0%, 62% { left: -9%; margin-top: 0; }
+  78% { margin-top: -8px; }
+  92%, 100% { left: 105%; margin-top: 4px; }
+}
+/* kunang-kunang malam — mengambang dekat tanah, cahaya berdenyut */
+.ff1, .ff2, .ff3 { display: none; width: 13px; filter: drop-shadow(0 0 6px rgba(250, 230, 120, .9)) drop-shadow(0 0 14px rgba(250, 230, 120, .45)); }
+[data-theme="night"] .ff1, [data-theme="night"] .ff2, [data-theme="night"] .ff3 { display: block; }
+[data-theme="night"] .bf1, [data-theme="night"] .bf2, [data-theme="night"] .bd1 { display: none; }
+.ff1 { bottom: 18%; left: 12%; animation: ffdrift 7s ease-in-out infinite; }
+.ff2 { bottom: 26%; left: 74%; animation: ffdrift 9s ease-in-out infinite -3s; }
+.ff3 { bottom: 12%; left: 48%; animation: ffdrift 8s ease-in-out infinite -5.5s; }
+@keyframes ffdrift {
+  0%, 100% { transform: translate(0, 0); opacity: .25; }
+  30% { opacity: 1; }
+  50% { transform: translate(14px, -20px); opacity: .5; }
+  70% { opacity: .95; }
+}
+/* kritters tidak ikut menutup kartu — z-index rendah, home tetap interaktif */
+.home { position: relative; z-index: 2; }
