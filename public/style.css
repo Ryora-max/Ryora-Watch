@@ -3542,3 +3542,107 @@ nav button.on {
 [data-theme="night"] .rstgrid label { background: #332c20 !important; border-color: rgba(240,228,204,.16) !important; }
 [data-theme="night"] .rstgrid label:has(.rstc:checked) { background: linear-gradient(180deg,#527a34,#416028) !important; color: #e8f4d8 !important; border-color: #2c4a1e !important; }
 [data-theme="night"] .bakbox { background: #332c20 !important; border-color: rgba(240,228,204,.16); }
+
+/* ============ BATCH 19 — cuaca ambient: langit & kebun merespons cuaca nyata ============ */
+.wxsky {
+  position: absolute; top: 0; left: 0; right: 0; height: 310px;
+  width: auto !important; max-width: none !important; margin: 0 !important; flex: none;
+  overflow: hidden; pointer-events: none; z-index: 0;
+}
+.wxsky::before { content: ''; position: absolute; inset: 0; }
+.wxkind-clear::before { background: linear-gradient(180deg, rgba(255,226,116,.2), rgba(255,244,178,.08) 44%, transparent 86%); }
+.wxkind-cloud::before { background: linear-gradient(180deg, rgba(124,156,178,.18), rgba(176,204,208,.08) 48%, transparent 88%); }
+.wxkind-rain::before { background: linear-gradient(180deg, rgba(82,126,158,.24), rgba(126,164,178,.1) 50%, transparent 90%); }
+.wxkind-storm::before { background: linear-gradient(180deg, rgba(58,76,112,.34), rgba(82,104,132,.14) 52%, transparent 92%); }
+.wxkind-fog::before { background: linear-gradient(180deg, rgba(226,232,218,.28), rgba(226,232,218,.14) 54%, transparent 92%); }
+.wxkind-snow::before { background: linear-gradient(180deg, rgba(226,240,248,.26), rgba(240,248,252,.12) 52%, transparent 92%); }
+[data-theme="night"] .wxkind-clear::before { background: linear-gradient(180deg, rgba(60,78,140,.18), transparent 82%); }
+[data-theme="night"] .wxkind-cloud::before { background: linear-gradient(180deg, rgba(38,52,88,.26), transparent 86%); }
+[data-theme="night"] .wxkind-rain::before { background: linear-gradient(180deg, rgba(28,48,76,.34), rgba(38,58,82,.12) 52%, transparent 92%); }
+[data-theme="night"] .wxkind-storm::before { background: linear-gradient(180deg, rgba(18,28,54,.46), rgba(30,42,70,.16) 54%, transparent 94%); }
+[data-theme="night"] .wxkind-fog::before { background: linear-gradient(180deg, rgba(92,104,120,.24), rgba(92,104,120,.1) 56%, transparent 92%); }
+[data-theme="night"] .wxkind-snow::before { background: linear-gradient(180deg, rgba(110,132,158,.24), rgba(110,132,158,.1) 54%, transparent 92%); }
+.wxsp { position: absolute; z-index: 1; image-rendering: pixelated; pointer-events: none; }
+.wxsun { width: 32px; right: 22px; top: 4px; filter: drop-shadow(0 3px 0 rgba(184,128,32,.22)); }
+.wxmoon { width: 32px; right: 22px; top: 4px; display: none; filter: drop-shadow(0 0 5px rgba(250,214,90,.28)); }
+[data-theme="night"] .wxkind-clear .wxmoon { display: block; }
+.wxstar { width: 15px; display: none; filter: drop-shadow(0 0 4px rgba(255,244,180,.55)); }
+.wxstar.s1 { left: 7%; top: 14px; }
+.wxstar.s2 { right: 30%; top: 8px; width: 11px; opacity: .8; }
+.wxstar.s3 { right: 7%; top: 22px; width: 18px; opacity: .9; }
+[data-theme="night"] .wxkind-clear .wxstar { display: block; }
+[data-theme="night"] .wxkind-clear .wxsun, [data-theme="night"] .wxkind-clear .wxcloud { display: none; }
+.wxcloud { width: 72px; opacity: .9; }
+.wxcloud.c1 { left: 5%; top: 12px; }
+.wxcloud.c2 { right: 7%; top: 38px; width: 58px; opacity: .8; }
+.wxcloud.c3 { left: 43%; top: 4px; width: 48px; opacity: .64; }
+.wxcloud.soft { opacity: .56; }
+.wxkind-clear .wxcloud.c1 { width: 46px; top: 18px; opacity: .5; }
+.wxcloud.dim { opacity: .72; }
+.wxcloud.dark { opacity: .92; filter: brightness(.62) saturate(.72); }
+[data-theme="night"] .wxcloud { opacity: .58; }
+[data-theme="night"] .wxcloud.dim { opacity: .48; }
+[data-theme="night"] .wxcloud.dark { opacity: .78; filter: brightness(.5) saturate(.65); }
+.wxdrop { width: 14px; opacity: var(--dropop, .62); transform: rotate(8deg); --dropop: .62; }
+.wxdrop.d1 { left: 10%; top: 88px; }
+.wxdrop.d2 { left: 24%; top: 132px; width: 12px; --dropop: .5; }
+.wxdrop.d3 { left: 42%; top: 100px; }
+.wxdrop.d4 { right: 28%; top: 148px; width: 13px; --dropop: .55; }
+.wxdrop.d5 { right: 13%; top: 92px; }
+.wxdrop.d6 { right: 5%; top: 166px; width: 12px; --dropop: .48; }
+.wxkind-storm .wxdrop { --dropop: .78; }
+.wxflake { width: 13px; opacity: var(--dropop, .78); filter: brightness(0) invert(1); --dropop: .78; }
+.wxflake.d1 { left: 13%; top: 92px; }
+.wxflake.d2 { left: 34%; top: 142px; width: 10px; --dropop: .6; }
+.wxflake.d3 { right: 30%; top: 104px; }
+.wxflake.d4 { right: 12%; top: 154px; width: 11px; --dropop: .68; }
+.wxfog { position: absolute; z-index: 1; left: -4%; right: -4%; height: 18px; background: linear-gradient(90deg, transparent, rgba(238,244,232,.52) 12%, rgba(238,244,232,.52) 88%, transparent); }
+.wxfog.f1 { top: 76px; }
+.wxfog.f2 { top: 124px; opacity: .72; }
+.wxfog.f3 { top: 178px; opacity: .48; }
+[data-theme="night"] .wxfog { background: linear-gradient(90deg, transparent, rgba(142,154,166,.38) 12%, rgba(142,154,166,.38) 88%, transparent); }
+/* gerak cuaca hanya kejut singkat saat kartu dimuat (<5d), lalu berhenti statis */
+@media (prefers-reduced-motion: no-preference) {
+  .wxdrop, .wxflake { animation: wxprecip 3.8s linear both; }
+  .wxdrop.d2, .wxflake.d2 { animation-delay: -.55s; }
+  .wxdrop.d3, .wxflake.d3 { animation-delay: -1.05s; }
+  .wxdrop.d4, .wxflake.d4 { animation-delay: -.35s; }
+  .wxdrop.d5 { animation-delay: -1.35s; }
+  .wxdrop.d6 { animation-delay: -.8s; }
+}
+@keyframes wxprecip {
+  0% { transform: translateY(-28px) rotate(8deg); opacity: 0; }
+  18% { opacity: var(--dropop, .62); }
+  100% { transform: translateY(24px) rotate(8deg); opacity: var(--dropop, .62); }
+}
+/* bintang malam global ikut meredup saat langit tertutup */
+[data-theme="night"][data-wx="cloud"] body::before { opacity: .34; }
+[data-theme="night"][data-wx="fog"] body::before { opacity: .16; }
+[data-theme="night"][data-wx="rain"] body::before,
+[data-theme="night"][data-wx="snow"] body::before { opacity: .12; }
+[data-theme="night"][data-wx="storm"] body::before { opacity: .06; }
+/* petak kebun ikut basah/terang sesuai cuaca */
+.garden .gplant { position: relative; z-index: 2; }
+.garden.wxg-clear #gStage { background: linear-gradient(180deg,#b2e681 0%,#8bc454 55%,#9a6c3f 56%,#7c5230 100%) !important; }
+.garden.wxg-cloud #gStage, .garden.wxg-fog #gStage { background: linear-gradient(180deg,#96c76d 0%,#75aa4c 55%,#8a5f39 56%,#704929 100%) !important; }
+.garden.wxg-rain #gStage, .garden.wxg-storm #gStage { background: linear-gradient(180deg,#86b95f 0%,#639845 55%,#68472d 56%,#51331d 100%) !important; }
+.garden.wxg-rain #gStage::after, .garden.wxg-storm #gStage::after {
+  content: ''; position: absolute; z-index: 1; left: 8px; right: 8px; bottom: 5px; height: 7px;
+  background: linear-gradient(90deg, transparent 0 7%, rgba(100,164,220,.76) 7% 42%, transparent 42% 52%, rgba(100,164,220,.76) 52% 93%, transparent 93%);
+}
+.garden.wxg-snow #gStage::after {
+  content: ''; position: absolute; z-index: 1; left: 6px; right: 6px; bottom: 5px; height: 7px;
+  background: linear-gradient(90deg, rgba(248,252,252,.9) 0 38%, transparent 38% 48%, rgba(248,252,252,.9) 48% 100%);
+}
+[data-theme="night"] .garden.wxg-clear #gStage { background: linear-gradient(180deg,#48662c 0%,#354d1e 55%,#54391f 56%,#3f2a15 100%) !important; }
+[data-theme="night"] .garden.wxg-cloud #gStage, [data-theme="night"] .garden.wxg-fog #gStage { background: linear-gradient(180deg,#394f25 0%,#2c3f1b 55%,#4b331e 56%,#392414 100%) !important; }
+[data-theme="night"] .garden.wxg-rain #gStage, [data-theme="night"] .garden.wxg-storm #gStage { background: linear-gradient(180deg,#314722 0%,#263819 55%,#3d2919 56%,#2d1c10 100%) !important; }
+[data-theme="night"] .garden.wxg-rain #gStage::after, [data-theme="night"] .garden.wxg-storm #gStage::after { opacity: .58; }
+/* ikon cuaca di chip memakai sprite pixel, bukan emoji OS */
+#hWx { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 6px; }
+#hWx span { display: inline-flex; align-items: center; white-space: nowrap; }
+.wxico { width: 14px; height: 14px; object-fit: contain; vertical-align: -3px; margin-right: 2px; image-rendering: pixelated; }
+@media (prefers-reduced-motion: reduce) {
+  .wxsky *, .wxsky *::before, .wxsky *::after { animation: none !important; }
+  #gStage, .mascot, .mascot .msvg, .sleepy .mascot::after, .lmheart { animation: none !important; }
+}

@@ -1948,6 +1948,50 @@ function pushAskHtml() {
     '<div class="hqin" style="margin-top:6px"><button id="pushYes" class="mini">🔔 Nyalain</button><b id="pushNo" class="nx">×</b></div></div>';
 }
 
+// cuaca ambient di home — langit & petak kebun merespons cuaca nyata
+function wxKind(code) {
+  if (code == null) return '';
+  if (code >= 95) return 'storm';
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+  if (code === 45 || code === 48) return 'fog';
+  if (code >= 2) return 'cloud';
+  return 'clear';
+}
+function wxIcon(code) {
+  const k = wxKind(code);
+  return k === 'clear' ? '/pixel/prop-sun.png' : (k === 'cloud' || k === 'fog' ? '/pixel/prop-cloud.png' : '/pixel/prop-drop.png');
+}
+function wxSkyHtml(kind) {
+  const cloud = cls => `<img class="wxsp wxcloud ${cls}" src="/pixel/prop-cloud.png" alt="">`;
+  const drop = cls => `<img class="wxsp wxdrop ${cls}" src="/pixel/prop-drop.png" alt="">`;
+  const star = cls => `<img class="wxsp wxstar ${cls}" src="/pixel/prop-star.png" alt="">`;
+  const flake = cls => `<img class="wxsp wxflake ${cls}" src="/pixel/prop-star.png" alt="">`;
+  const raindrops = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'].map(drop).join('');
+  if (kind === 'clear') return '<img class="wxsp wxsun" src="/pixel/prop-sun.png" alt=""><img class="wxsp wxmoon" src="/pixel/prop-moon.png" alt="">' + star('s1') + star('s2') + star('s3') + cloud('c1 soft');
+  if (kind === 'cloud') return cloud('c1') + cloud('c2') + cloud('c3');
+  if (kind === 'fog') return cloud('c1 dim') + cloud('c3 dim') + '<i class="wxfog f1"></i><i class="wxfog f2"></i><i class="wxfog f3"></i>';
+  if (kind === 'snow') return cloud('c1 dim') + cloud('c2 dim') + ['d1', 'd2', 'd3', 'd4'].map(flake).join('');
+  if (kind === 'storm') return cloud('c1 dark') + cloud('c2 dark') + cloud('c3 dark') + raindrops;
+  return cloud('c1 dim') + cloud('c2 dim') + raindrops;
+}
+function mountWxHome(w) {
+  const home = $('.home'); if (!home || !w) return;
+  home.querySelector('.wxsky')?.remove();
+  const wx = w.me;
+  const kind = wxKind(wx?.code);
+  const garden = $('.garden');
+  garden?.classList.remove('wxg-clear', 'wxg-cloud', 'wxg-rain', 'wxg-storm', 'wxg-fog', 'wxg-snow');
+  if (kind) document.documentElement.dataset.wx = kind;
+  else { delete document.documentElement.dataset.wx; return; }
+  const layer = document.createElement('div');
+  layer.className = `wxsky wxkind-${kind}`;
+  layer.setAttribute('aria-hidden', 'true');
+  layer.innerHTML = wxSkyHtml(kind);
+  home.prepend(layer);
+  garden?.classList.add('wxg-' + kind);
+}
+
 async function renderHome(v) {
   if (homeLast) renderHomeBody(v, homeLast);
   else v.innerHTML = `<div class="home"><div class="hskel">
@@ -2097,11 +2141,12 @@ function renderHomeBody(v, d) {
   if (pushNo) pushNo.onclick = () => { localStorage.cw_pushask_snooze = Date.now(); pushNo.closest('.pushask')?.remove(); };
   api('/weather').then(w => {
     const el2 = $('#hWx'); if (!el2 || !w) return;
-    const wd = (x) => x ? (x.code >= 60 ? '🌧️' : x.code >= 50 ? '🌦️' : x.code >= 3 ? '☁️' : x.code ? '⛅' : '☀️') + x.t + '°' : null;
+    const wd = (x) => x ? `<img class="wxico" src="${wxIcon(x.code)}" alt="" aria-hidden="true">${esc(x.t)}°` : null;
     const a = wd(w.me), b = wd(w.partner);
-    el2.textContent = a && b ? `${a} kamu · ${b} dia` : a ? `${a} kamu` : b ? `${b} dia` : '';
+    el2.innerHTML = a && b ? `<span>${a} kamu </span><span>${b} dia</span>` : a ? `<span>${a} kamu</span>` : b ? `<span>${b} dia</span>` : '';
     if (!a && !b) el2.style.display = 'none';
-  }).catch(() => { const el2 = $('#hWx'); if (el2) el2.style.display = 'none'; });
+    mountWxHome(w);
+  }).catch(() => { const el2 = $('#hWx'); if (el2) el2.style.display = 'none'; delete document.documentElement.dataset.wx; });
   v.querySelectorAll('.hphoto img').forEach(img => { img.style.cursor = 'zoom-in'; img.onclick = () => photoViewer(img.src); });
   // streak celebration — sekali per milestone
   const MS = [7, 14, 21, 30, 50, 100, 200, 365];
