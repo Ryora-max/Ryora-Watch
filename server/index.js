@@ -82,6 +82,7 @@ app.get('/sw.js', (req, res) => {
   const sw = fs.readFileSync('public/sw.js', 'utf8').replace(/const CACHE = '[^']*'/, `const CACHE = 'ryora-${deployVer}'`);
   res.type('application/javascript').send(sw);
 });
+app.get('/landing', (req, res) => res.sendFile(process.cwd() + '/public/landing.html'));
 app.use(express.static('public'));
 
 const auth = (req, res, next) => {
