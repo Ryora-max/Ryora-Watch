@@ -1699,7 +1699,7 @@ function renderKita(v) {
       ${!deferredInstall && /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone ? '<button id="iosInstall" class="ghost">📲 Cara install di iPhone</button>' : ''}
       <button id="brk" class="ghost" style="border-color:var(--accent);color:var(--accent)">💔 Putus pair</button>
     </details>
-    <div class="appcredit">LYNX LIFE <b>by Ryora</b> 🐾<span>dibuat dengan <img class="txtheart" src="/doodle-heart.png" alt=""> buat kalian berdua</span></div>
+    <div class="appcredit">LYNX LIFE <b>by Ryora</b><span>dibuat dengan <img class="txtheart" src="/doodle-heart.png" alt=""> buat kalian berdua</span></div>
   </div>`;
   const q = (s) => v.querySelector(s);
   q('#petBtn').onclick = async () => {
