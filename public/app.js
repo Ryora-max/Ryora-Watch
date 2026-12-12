@@ -1949,6 +1949,10 @@ function pushAskHtml() {
 }
 
 // cuaca ambient di home — langit & petak kebun merespons cuaca nyata
+function wxSeasonKind(now = new Date()) {
+  const m = now.getMonth() + 1;
+  return (m >= 11 || m <= 4) ? 'wet' : 'dry';
+}
 function wxKind(code) {
   if (code == null) return '';
   if (code >= 95) return 'storm';
@@ -2020,11 +2024,12 @@ function renderHomeBody(v, d) {
     : myB != null && myB > 0 && myB <= 14 ? `<div class="hchip">🎂 ultahmu ${myB} hari lagi</div>` : '';
   // maskot lynx — ekspresi sesuai waktu & kondisi
   const hr = new Date().getHours(), darkT = document.documentElement.dataset.theme === 'night';
+  const season = wxSeasonKind(), seasonProp = season === 'wet' ? 'mushroom' : 'flower';
   const mMood = (hr >= 23 || hr < 6 || darkT) ? 'sleep' : (!answered ? 'letter' : (p.mood ? 'happy' : 'idle'));
   const greet = { sleep: 'udah larut — istirahat dulu ya', letter: 'ada pertanyaan baru — jawab bareng yuk', happy: `dia lagi ${esc(p.mood)} — semoga harimu lembut`, idle: 'siap nemenin hari kalian' };
   const mPose = { sleep: 'love', letter: 'phone', happy: 'love', idle: 'wave' }[mMood];
-  v.innerHTML = `<div class="home">
-    <div class="mascot"><img class="msvg" src="${mascotFor(me.partner, mPose)}" alt=""><div class="mtxt"><span class="mascot-hi">Hai ${esc(me.user.name)}!</span>${greet[mMood]}</div></div>
+  v.innerHTML = `<div class="home season-${season}">
+    <div class="mascot"><img class="seasonprop" src="/pixel/prop-${seasonProp}.png" alt="" aria-hidden="true"><img class="msvg" src="${mascotFor(me.partner, mPose)}" alt=""><div class="mtxt"><span class="mascot-hi">Hai ${esc(me.user.name)}!</span>${greet[mMood]}</div></div>
     ${pushAskHtml()}
     ${isMday ? `<div class="hcard mday">🎂 <b>Monthsary ke-${mNum}!</b><span>${mNum} bulan kalian bareng 💕</span></div>` : ''}
     ${bdayBanner}

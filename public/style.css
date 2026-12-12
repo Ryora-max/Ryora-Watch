@@ -3646,3 +3646,19 @@ nav button.on {
   .wxsky *, .wxsky *::before, .wxsky *::after { animation: none !important; }
   #gStage, .mascot, .mascot .msvg, .sleepy .mascot::after, .lmheart { animation: none !important; }
 }
+
+.home .mascot::before {
+  content: ''; position: absolute; z-index: 0; left: 6px; right: 6px; bottom: 0; height: 16px;
+  background: url('/pixel/prop-grassblock.png') repeat-x left bottom / 16px 16px;
+  image-rendering: pixelated;
+  filter: saturate(1.08);
+}
+.home.season-dry .mascot::before { filter: sepia(.24) saturate(.9) brightness(1.04); }
+[data-theme="night"] .home .mascot::before { filter: brightness(.62) saturate(.72); }
+[data-theme="night"] .home.season-dry .mascot::before { filter: sepia(.18) saturate(.68) brightness(.6); }
+.seasonprop {
+  position: absolute; z-index: 1; left: 4px; bottom: 1px; width: 48px;
+  image-rendering: pixelated; pointer-events: none;
+  filter: drop-shadow(0 1px 0 rgba(74,58,44,.2));
+}
+[data-theme="night"] .seasonprop { filter: brightness(.78) saturate(.82) drop-shadow(0 1px 0 rgba(0,0,0,.3)); }
