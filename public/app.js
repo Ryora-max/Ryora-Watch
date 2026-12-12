@@ -2219,8 +2219,15 @@ function waterAnim(gs) {
     const c = document.createElement('div');
     c.className = 'critters';
     c.setAttribute('aria-hidden', 'true');
-    c.innerHTML = '<img class="crt bf1" src="/pixel/crit-butterfly.png" alt=""><img class="crt bf2" src="/pixel/crit-butterfly.png" alt=""><img class="crt bd1" src="/pixel/crit-bird.png" alt=""><img class="crt ff1" src="/pixel/crit-firefly.png" alt=""><img class="crt ff2" src="/pixel/crit-firefly.png" alt=""><img class="crt ff3" src="/pixel/crit-firefly.png" alt="">';
+    c.innerHTML = '<img class="crt bf1" src="/pixel/crit-butterfly.png" alt=""><img class="crt bf2" src="/pixel/crit-butterfly.png" alt=""><img class="crt bd1" src="/pixel/crit-bird.png" alt="">';
     $('.home').appendChild(c);
+  }
+  if ($('.garden') && !$('.gardenflies')) {
+    const f = document.createElement('div');
+    f.className = 'gardenflies';
+    f.setAttribute('aria-hidden', 'true');
+    f.innerHTML = '<img class="crt ff1" src="/pixel/crit-firefly.png" alt=""><img class="crt ff2" src="/pixel/crit-firefly.png" alt=""><img class="crt ff3" src="/pixel/crit-firefly.png" alt="">';
+    $('.garden').appendChild(f);
   }
 
   api('/memories').then(mems => {

@@ -3272,38 +3272,50 @@ nav button.on {
 .gstage { position: relative; overflow: visible; }
 
 /* ============ BATCH 17 — critters: dunia kecil yang hidup di home ============ */
-.critters { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.critters { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
 .crt { position: absolute; image-rendering: pixelated; }
 /* kupu-kupu siang — flutter melintasi langit dengan goyang sayap */
-.bf1 { width: 22px; top: 14%; animation: bfcross 30s linear infinite, bfbob 2.2s ease-in-out infinite; }
-.bf2 { width: 17px; top: 30%; animation: bfcross 38s linear infinite -18s, bfbob 1.9s ease-in-out infinite -.7s; opacity: .85; }
+.bf1 { width: 22px; left: 0; top: 32px; animation: bfcross 30s linear infinite, bfbob 2.2s ease-in-out infinite; }
+.bf2 { width: 17px; left: 0; top: 84px; animation: bfcross 38s linear infinite -18s, bfbob 1.9s ease-in-out infinite -.7s; opacity: .85; }
 @keyframes bfcross {
-  0% { left: -8%; transform: scaleX(1); }
-  46% { left: 104%; transform: scaleX(1); }
-  50% { left: 104%; transform: scaleX(-1); }
-  96% { left: -8%; transform: scaleX(-1); }
-  100% { left: -8%; transform: scaleX(1); }
+  0% { transform: translateX(-10vw) scaleX(1); opacity: 0; }
+  4% { opacity: 1; }
+  40% { opacity: 1; }
+  44%, 52% { opacity: 0; }
+  46% { transform: translateX(108vw) scaleX(1); }
+  50% { transform: translateX(108vw) scaleX(-1); }
+  56% { opacity: 1; }
+  89% { opacity: 1; }
+  93% { opacity: 0; }
+  96% { transform: translateX(-10vw) scaleX(-1); }
+  100% { transform: translateX(-10vw) scaleX(1); opacity: 0; }
 }
-@keyframes bfbob { 0%,100% { margin-top: 0; } 50% { margin-top: -14px; } }
+@keyframes bfbob { 0%,100% { translate: 0 0; } 50% { translate: 0 -14px; } }
 /* burung kecil siang — melintas cepat sesekali */
-.bd1 { width: 26px; top: 9%; animation: bdcross 22s linear infinite -6s; opacity: .9; }
+.bd1 { width: 26px; left: 0; top: 4px; animation: bdcross 22s linear infinite -6s; opacity: .9; }
 @keyframes bdcross {
-  0%, 62% { left: -9%; margin-top: 0; }
-  78% { margin-top: -8px; }
-  92%, 100% { left: 105%; margin-top: 4px; }
+  0%, 62% { transform: translate(-12vw, 0); opacity: 0; }
+  68% { opacity: .9; }
+  78% { transform: translate(45vw, -8px); }
+  86% { opacity: .9; }
+  90% { opacity: 0; }
+  92% { transform: translate(112vw, 4px); opacity: 0; }
+  100% { transform: translate(112vw, 4px); opacity: 0; }
 }
-/* kunang-kunang malam — mengambang dekat tanah, cahaya berdenyut */
+/* kunang-kunang malam — mengambang di kebun, cahaya berdenyut */
+.gardenflies { position: absolute; left: -2px; top: 0; width: 68px; height: 76px; pointer-events: none; z-index: 6; }
 .ff1, .ff2, .ff3 { display: none; width: 13px; filter: drop-shadow(0 0 6px rgba(250, 230, 120, .9)) drop-shadow(0 0 14px rgba(250, 230, 120, .45)); }
 [data-theme="night"] .ff1, [data-theme="night"] .ff2, [data-theme="night"] .ff3 { display: block; }
 [data-theme="night"] .bf1, [data-theme="night"] .bf2, [data-theme="night"] .bd1 { display: none; }
-.ff1 { bottom: 18%; left: 12%; animation: ffdrift 7s ease-in-out infinite; }
-.ff2 { bottom: 26%; left: 74%; animation: ffdrift 9s ease-in-out infinite -3s; }
-.ff3 { bottom: 12%; left: 48%; animation: ffdrift 8s ease-in-out infinite -5.5s; }
+.ff1 { left: 2px; top: 48px; animation: ffdrift 7s ease-in-out infinite; }
+.ff2 { left: 34px; top: 18px; animation: ffdrift 9s ease-in-out infinite -3s; }
+.ff3 { left: 15px; top: 62px; animation: ffdrift 8s ease-in-out infinite -5.5s; }
 @keyframes ffdrift {
   0%, 100% { transform: translate(0, 0); opacity: .25; }
   30% { opacity: 1; }
-  50% { transform: translate(14px, -20px); opacity: .5; }
+  50% { transform: translate(10px, -14px); opacity: .5; }
   70% { opacity: .95; }
 }
-/* kritters tidak ikut menutup kartu — z-index rendah, home tetap interaktif */
+@media (prefers-reduced-motion: reduce) { .critters, .gardenflies { display: none; } }
+/* critters tinggal di langit home dan ikut scroll pergi — pointer-events none, kartu tetap interaktif */
 .home { position: relative; z-index: 2; }
