@@ -602,6 +602,17 @@ function connectSocket() {
       window._gwT = setTimeout(() => { try { renderHome($('#view')); } catch {} }, 1600);
     }
   });
+  // batch 30: peliharaan bareng — aksi pasangan (atau device lain) langsung kelihatan
+  socket.on('pet:update', (ev) => {
+    if (ev.uid !== me?.user?.id) {
+      if (ev.grew) { toast(`🎉 ${ev.by} ngasih makan — peliharaan kalian TUMBUH!`, 4500); heartRain(18); ding(); }
+      else if (ev.renamed) toast(`🐾 ${ev.by} menamai peliharaan kalian: ${ev.renamed}!`);
+      else toast(`🍖 ${ev.by} baru ngasih makan peliharaan kalian!`);
+    }
+    window._petCache = null;
+    refreshPet();
+    if ($('.petmodal')) renderPetModal();
+  });
   socket.on('home:changed', () => {
     homeLast = null;
     clearTimeout(hcT);
@@ -2082,7 +2093,8 @@ function renderHomeBody(v, d) {
     <div class="hcard"><div class="garden"><div class="gstage" id="gStage">🌱</div>
       <div class="ginfo"><div class="gstage-t" id="gName">Taman kalian</div>
       <div class="hsub" id="gSub">tumbuh bareng tiap interaksi 💜</div>
-      <div class="gbar"><i id="gBar" style="width:0%"></i></div></div></div></div>
+      <div class="gbar"><i id="gBar" style="width:0%"></i></div></div>
+      <div class="petspot" id="petSpot" role="button" aria-label="peliharaan kalian"></div></div></div>
     ${!partnerOnline && partnerSeen && (Date.now() - partnerSeen) > 24 * 3600e3 && localStorage.cw_nudge !== todayKey() ? `
     <div class="hcard nudge"><span>🥺 ${esc(pname())} udah <b>${agoText(partnerSeen)}</b> nggak mampir — kangenin yuk?</span>
       <button id="nudgeBtn" class="mini">${icn('heart', 'inline')}Kangenin</button><b id="nudgeX" class="nx">×</b></div>` : ''}
@@ -2301,6 +2313,91 @@ function waterAnim(gs) {
     }
   }).catch(() => {});
   refreshGarden();
+  // ---------- batch 30: peliharaan bareng ----------
+  const PETSIZES = [36, 42, 45, 48]; // 3x integer scaling dari tinggi sprite 12/14/15/16px — crisp + tumbuh terlihat // stage 0..3 — pixel upscale tetap integer-ish, pet tumbuh terlihat nyata
+  window.refreshPet = async function () {
+    const spot = $('#petSpot');
+    if (!spot) return;
+    const g = await api('/pet').catch(() => null);
+    if (!g || g.error) return;
+    window._petCache = g;
+    const sz = PETSIZES[Math.min(3, g.stage || 0)];
+    spot.innerHTML = `<img class="petimg" src="/pixel/pet-${Math.min(3, g.stage || 0)}.png" alt="${esc(g.name)}" style="width:${sz}px;height:auto">${g.hungry ? '<span class="pethungry" title="lapar">🍖</span>' : ''}`;
+    spot.title = `${g.name} — ${g.stageName}`;
+    if (!spot._wired) {
+      spot._wired = 1;
+      spot.onclick = () => openPetModal();
+    }
+  };
+  window.renderPetModal = function () {
+    const g = window._petCache; if (!g) return;
+    const nm = $('.petmodal'); if (!nm) return;
+    const cur = PET_STAGES_CL[Math.min(3, g.stage || 0)];
+    const nx = g.next;
+    const pct = nx == null ? 100 : Math.round((g.feeds - cur.min) / (nx - cur.min) * 100);
+    const body = nm.querySelector('.pmbody');
+    body.innerHTML = `
+      <img class="pmbig" src="/pixel/pet-${Math.min(3, g.stage || 0)}.png" alt="">
+      <div class="pmname"><b id="pmName">${esc(g.name)}</b><button class="pmren" id="pmRen" aria-label="ganti nama">✏️</button></div>
+      <div class="pmstage">${g.stageName}${g.stage >= 3 ? ' 💜' : ''}</div>
+      <div class="pmbar"><i style="width:${pct}%"></i></div>
+      <div class="hsub" style="text-align:center">${nx == null ? 'sudah dewasa penuh — peliharaan terawat! 🎉' : `${g.feeds}/${nx} makan menuju ${PET_STAGES_CL[Math.min(3, (g.stage || 0) + 1)].nm}`}</div>
+      <div class="pmfed">${g.fedMe ? '✅ kamu sudah kasih makan hari ini' : '🍖 kamu belum kasih makan hari ini'}${g.fedPartner ? `<br>💜 ${esc(pname())} sudah kasih makan` : ''}</div>
+      <button class="pmfeed" id="pmFeed" ${g.fedMe ? 'disabled' : ''}>${g.fedMe ? 'besok lagi ya 🌙' : '🍖 Kasih makan'}</button>`;
+    body.querySelector('#pmFeed').onclick = async () => {
+      if (body._busy) return; body._busy = 1;
+      const r = await api('/pet/feed', { method: 'POST' });
+      body._busy = 0;
+      if (r?.ok) {
+        window._petCache = null;
+        if (r.grew) { heartRain(28); ding(); toast('🎉 dia tumbuh besar!', 4000); }
+        else { toast('🍖 nyam! dia kenyang dan senang'); petFeedAnim(); }
+        await refreshPet();
+        renderPetModal();
+      } else if (r?.already) toast('kamu sudah kasih makan hari ini — besok lagi ya');
+      else toast(r?.error || 'gagal kasih makan');
+    };
+    body.querySelector('#pmRen').onclick = () => {
+      const cur2 = body.querySelector('#pmName');
+      if (body.querySelector('.pminput')) return;
+      const inp = document.createElement('span');
+      inp.className = 'pminput';
+      inp.innerHTML = `<input id="pmIn" maxlength="18" value="${esc(g.name)}" style="width:110px"><button class="mini" id="pmSave" style="width:auto;padding:4px 10px">ok</button>`;
+      cur2.replaceWith(inp);
+      inp.querySelector('#pmSave').onclick = async () => {
+        const v = inp.querySelector('#pmIn').value.trim();
+        if (!v) return;
+        const r = await api('/pet/name', { method: 'POST', body: JSON.stringify({ name: v }) });
+        if (r?.ok) { toast(`🐾 namanya sekarang ${v}!`); window._petCache = null; await refreshPet(); renderPetModal(); }
+      };
+      inp.querySelector('#pmIn').focus();
+    };
+  };
+  const PET_STAGES_CL = [{ min: 0, nm: 'Bayi lynx' }, { min: 5, nm: 'Anak lynx' }, { min: 12, nm: 'Lynx remaja' }, { min: 20, nm: 'Lynx dewasa' }];
+  window.openPetModal = function () {
+    $('.petmodal')?.remove();
+    const m = document.createElement('div');
+    m.className = 'petmodal';
+    m.innerHTML = `<div class="pmcard"><button class="pmx" aria-label="tutup">×</button><div class="pmbody"><div class="hsub" style="text-align:center">memuat…</div></div></div>`;
+    m.onclick = (e) => { if (e.target === m) m.remove(); };
+    m.querySelector('.pmx').onclick = () => m.remove();
+    document.body.appendChild(m);
+    renderPetModal();
+  };
+  function petFeedAnim() {
+    const spot = $('#petSpot'); if (!spot) return;
+    const img = spot.querySelector('.petimg');
+    if (img) { img.classList.remove('petjoy'); void img.offsetWidth; img.classList.add('petjoy'); }
+    for (let i = 0; i < 4; i++) {
+      const h = document.createElement('img');
+      h.src = '/pixel/prop-heart.png'; h.className = 'petheart'; h.alt = '';
+      h.style.left = (20 + i * 18) + '%';
+      h.style.animationDelay = (i * 110) + 'ms';
+      spot.appendChild(h);
+      setTimeout(() => h.remove(), 1300 + i * 110);
+    }
+  }
+  refreshPet();
   // critters — dunia kecil yang hidup: kupu & burung di siang, kunang-kunang di malam
   if ($('.home') && !$('.critters')) {
     const c = document.createElement('div');

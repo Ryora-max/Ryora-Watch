@@ -3880,3 +3880,41 @@ nav button.on {
 .gicon{width:44px;height:44px;image-rendering:pixelated;object-fit:contain;display:block;margin:0 auto}
 .tod{display:flex;align-items:center;justify-content:center;padding:6px}
 .ichip{width:16px;height:16px;image-rendering:pixelated;object-fit:contain;vertical-align:-3px}
+
+
+/* ============ batch 30: peliharaan bareng ============ */
+/* petspot: pet berdiri di dalam kartu kebun, kanan — disiplin frame: tak keluar kartu */
+.petspot{margin-left:auto;flex-shrink:0;width:64px;height:64px;display:flex;align-items:flex-end;justify-content:center;position:relative;cursor:pointer;border-radius:12px;transition:transform .15s}
+.petspot:active{transform:scale(.93)}
+.petimg{image-rendering:pixelated;display:block;animation:petbob 3.6s ease-in-out infinite}
+@keyframes petbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+.pethungry{position:absolute;top:-2px;right:0;font-size:11px;animation:petbob 1.8s ease-in-out infinite}
+.petjoy{animation:petjoy .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes petjoy{0%{transform:translateY(0)}35%{transform:translateY(-8px) scale(1.08)}70%{transform:translateY(1px)}100%{transform:translateY(0)}}
+.petheart{position:absolute;bottom:70%;width:12px;height:12px;image-rendering:pixelated;opacity:0;animation:petheartup 1.2s ease-out forwards;pointer-events:none}
+@keyframes petheartup{0%{opacity:0;transform:translateY(4px) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-22px) scale(1)}}
+
+/* modal pet — petak parchment voxel, pola sama seperti modal lain */
+.petmodal{position:fixed;inset:0;z-index:940;background:rgba(30,22,18,.45);display:flex;align-items:center;justify-content:center;padding:20px;animation:pmfade .2s ease}
+@keyframes pmfade{from{opacity:0}}
+.pmcard{background:var(--paper,#fdf7ea);border:2px solid color-mix(in srgb,var(--ink,#4a3b2e) 38%,transparent);border-radius:16px;box-shadow:4px 4px 0 color-mix(in srgb,var(--ink,#4a3b2e) 22%,transparent);padding:18px;width:min(86vw,300px);position:relative;animation:pmpop .3s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pmpop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+.pmx{position:absolute;top:8px;right:10px;width:26px;height:26px;border-radius:8px;border:none;background:transparent;color:var(--ink,#4a3b2e);font-size:18px;font-weight:700;cursor:pointer;line-height:1}
+.pmbody{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pmbig{width:96px;height:auto;image-rendering:pixelated;animation:petbob 3.6s ease-in-out infinite}
+.pmname{display:flex;align-items:center;gap:6px;font-size:17px}
+.pmname b{font-family:'Fredoka','Quicksand',sans-serif;color:var(--ink,#4a3b2e)}
+.pmren{border:none;background:transparent;font-size:13px;cursor:pointer;padding:2px;width:auto}
+.pmstage{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--rose,#e04863);letter-spacing:.5px}
+.pmbar{width:100%;height:10px;border-radius:99px;background:color-mix(in srgb,var(--ink,#4a3b2e) 12%,transparent);overflow:hidden}
+.pmbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8fcf6a,#6ab54e);transition:width .5s}
+.pmfed{font-size:12px;text-align:center;color:var(--ink,#4a3b2e);line-height:1.5}
+.pmfeed{width:100%;padding:11px;border-radius:12px;border:2px solid color-mix(in srgb,var(--ink,#4a3b2e) 38%,transparent);background:linear-gradient(180deg,#ff8fb1,#e04863);color:#fff;font-weight:700;font-size:14px;font-family:'Fredoka','Quicksand',sans-serif;cursor:pointer;box-shadow:0 3px 0 color-mix(in srgb,var(--ink,#4a3b2e) 30%,transparent)}
+.pmfeed:active{transform:translateY(2px);box-shadow:none}
+.pmfeed:disabled{opacity:.55;cursor:default;background:linear-gradient(180deg,#b8b2a8,#98928a)}
+.pminput{display:flex;gap:4px;align-items:center}
+.pminput input{padding:5px 8px;border-radius:8px;border:1.5px solid color-mix(in srgb,var(--ink,#4a3b2e) 30%,transparent);background:var(--inputbg,#fff);color:var(--ink,#4a3b2e);font-size:13px;font-family:inherit}
+[data-theme=night] .pmcard{background:#2a3352;border-color:rgba(232,228,216,.3);box-shadow:4px 4px 0 rgba(0,0,0,.45)}
+[data-theme=night] .pmname b,[data-theme=night] .pmfed,[data-theme=night] .pmx{color:#e8e4d8}
+[data-theme=night] .pminput input{background:#1c2440;color:#e8e4d8;border-color:rgba(232,228,216,.3)}
+@media (prefers-reduced-motion:reduce){.petimg,.pmbig,.pethungry{animation:none}}

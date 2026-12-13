@@ -693,6 +693,73 @@ app.post('/api/garden/water', auth, (req, res) => {
   pushPartner(req.user, { title: '🌱 LYNX LIFE', body: `${req.user.name} baru nyiram tanaman kalian 💧`, tag: 'water' });
   res.json({ ok: true, total: w.total });
 });
+// ---------- batch 30: peliharaan bareng — anak lynx di kebun ----------
+// state kv pet:<pairid>: { name, born, feeds, log:{uid:iso} } — stage murni fungsi feeds
+const PET_STAGES = [
+  { min: 0,  nm: 'Bayi lynx' },
+  { min: 5,  nm: 'Anak lynx' },
+  { min: 12, nm: 'Lynx remaja' },
+  { min: 20, nm: 'Lynx dewasa' },
+];
+function petState(pairId) {
+  try {
+    const p = JSON.parse(store.kvGet('pet:' + pairId) || 'null');
+    if (p && typeof p === 'object') return { name: p.name || 'Mochi', born: p.born, feeds: p.feeds || 0, log: p.log || {} };
+  } catch {}
+  return null;
+}
+function petEnsure(pairId) {
+  let p = petState(pairId);
+  if (!p) {
+    p = { name: 'Mochi', born: new Date().toISOString(), feeds: 0, log: {} };
+    store.kvSet('pet:' + pairId, JSON.stringify(p));
+  }
+  return p;
+}
+function petStage(feeds) {
+  let st = 0;
+  PET_STAGES.forEach((x, i) => { if (feeds >= x.min) st = i; });
+  return st;
+}
+function petNext(feeds) {
+  const nx = PET_STAGES.find(x => x.min > feeds);
+  return nx ? nx.min : null; // null = sudah dewasa penuh
+}
+app.get('/api/pet', auth, (req, res) => {
+  if (!req.user.pair_id) return res.status(400).json({ error: 'no pair' });
+  const p = petEnsure(req.user.pair_id);
+  const today = new Date().toISOString().slice(0, 10);
+  const partner = store.partnerOf(req.user);
+  const fedMe = (p.log[req.user.id] || '').startsWith(today);
+  const fedPartner = partner ? (p.log[partner.id] || '').startsWith(today) : false;
+  const stage = petStage(p.feeds), next = petNext(p.feeds);
+  res.json({ name: p.name, feeds: p.feeds, stage, stageName: PET_STAGES[stage].nm, next, fedMe, fedPartner, born: p.born, hungry: !fedMe && !fedPartner });
+});
+app.post('/api/pet/feed', auth, (req, res) => {
+  if (!req.user.pair_id) return res.status(400).json({ error: 'no pair' });
+  const p = petEnsure(req.user.pair_id);
+  const today = new Date().toISOString().slice(0, 10);
+  if ((p.log[req.user.id] || '').startsWith(today)) return res.json({ ok: false, already: true });
+  const before = petStage(p.feeds);
+  p.log[req.user.id] = new Date().toISOString();
+  p.feeds += 1;
+  store.kvSet('pet:' + req.user.pair_id, JSON.stringify(p));
+  const after = petStage(p.feeds);
+  const grew = after > before;
+  io.to(req.user.pair_id).emit('pet:update', { by: req.user.name, uid: req.user.id, feeds: p.feeds, grew, stage: after });
+  pushPartner(req.user, { title: '🐾 LYNX LIFE', body: grew ? `${req.user.name} ngasih makan ${p.name} — dia TUMBUH jadi ${PET_STAGES[after].nm}! 🎉` : `${req.user.name} baru ngasih makan ${p.name} 🍖`, tag: 'pet' });
+  res.json({ ok: true, feeds: p.feeds, grew, stage: after });
+});
+app.post('/api/pet/name', auth, (req, res) => {
+  if (!req.user.pair_id) return res.status(400).json({ error: 'no pair' });
+  const nm = String(req.body?.name || '').trim().slice(0, 18);
+  if (!nm) return res.json({ ok: false, error: 'nama kosong' });
+  const p = petEnsure(req.user.pair_id);
+  p.name = nm;
+  store.kvSet('pet:' + req.user.pair_id, JSON.stringify(p));
+  io.to(req.user.pair_id).emit('pet:update', { by: req.user.name, uid: req.user.id, feeds: p.feeds, renamed: nm });
+  res.json({ ok: true, name: nm });
+});
 // galeri — semua media kalian (memori, chat, foto harian, pin) satu tempat
 app.get('/api/gallery', auth, (req, res) => {
   if (!req.user.pair_id) return res.json({ list: [] });
