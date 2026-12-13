@@ -192,3 +192,18 @@ User minta desain diubah jadi **perpaduan Minecraft × Harvest Moon** untuk LAND
 - Audit+delight (13 Des malam): sweep.cjs/shots.cjs/duo.cjs harness reusable — multi-browser playwright langsung dari node_modules (BUKAN playwright-cli untuk flow kompleks — addInitScript token injection + 2 context). Memflip mismatch auto-tutup 950ms — ukur sync HARUS dalam jendela itu. Toast greeting AI pernah kepotong tengah kata (slice keras) — sekarang word-boundary + elipsis. Pet delight: zzz Press Start di malam (petsleep brightness), petlove hati pixel saat berdua fed, hop sebelum modal. PITFALL: nightNow di onclick petspot di-capture saat render, bukan saat klik — state tema bisa basi kalau applyTheme flip tanpa re-render.
 
 - Test harness: token dibaca LIVE dari DB (`SELECT token FROM users WHERE name='Sky' AND pair_id='577ffae0983e3370'`) — token hardcode 'testtoken-sky' BIKIN RELOAD LOOP (api() 401 → wipe localStorage). Script kerja: test/survey8.cjs, missverify.cjs, boardcheck.cjs, logincheck.cjs. Kalau playwright-cli open hang/ERR_ABORTED lalu session "not open": cek chrome.exe dari `ms-playwright` — zombie profile harus dibunuh dulu (taskkill PID keluarga chrome headless itu), lalu open fresh. Setelah bersih, c19 langsung berhasil.
+
+
+## 🚀 MIGRASI KE RAILWAY (13 Des 2026, commit 2d8465f+) — DEPLOYMENT BARU
+**Production BUKAN laptop lagi.** Server sekarang di Railway free plan (tanpa kartu):
+- URL produksi BARU: **https://ryora-watch-production.up.railway.app** — URL ts.net lama MATI permanen.
+- Deploy: push ke `main` → Railway auto-deploy dari GitHub. Tidak ada lagi watch.cjs/loop.bat (sudah dimatikan + autostart RyoraWatch.vbs dinonaktifkan → `.disabled-migrated`). JANGAN re-enable apapun di laptop — split-brain dua writer!
+- Arsitektur: SQLite lokal di **volume persisten `/app/data`** (500MB, free) = primary. Ephemeral disk tidak masalah — volume survive redeploy.
+- **restore-on-boot** (`server/restore.cjs`): kalau volume kosong (wipe/disaster) → tarik dari SEED_URL kalau ada, fallback mirror Turso. Teruji: 20k baris ~8-16 detik. Boot check no-op saat users terisi.
+- **SIGTERM/SIGINT flush** di index.js: push mirror terakhir sebelum mati (spin-down/deploy Railway graceful).
+- **/api/dbexport?key=DBEXPORT_KEY** (env): stream snapshot VACUUM INTO — transport migrasi + sumber backup puller. 404 tanpa key.
+- **Backup berlapis**: (1) `deploy/pull-backup.cjs` di laptop — tarik copy harian ke `data/backups-cloud/` rotasi 14 hari (jalankan tiap laptop hidup — task scheduler/manual); (2) mirror Turso fingerprint tiap 2 menit — WRITE MASIH DIBLOKIR kuota sampai reset 1 Jan, lalu pulih otomatis tanpa intervensi; (3) snapshot lokal harian di volume `data/backups/`.
+- **Railway free facts**: tidur setelah 5-10 menit tanpa trafik outbound — tapi websocket couple app MENAHANNYA tetap bangun (dok resmi). Bangun dari tidur ~2-5 detik. Biaya dihitung per-detik pemakaian; estimasi app ini ~$2-3/bulan vs kredit gratis $5 — PANTAU usage di dashboard. Volume max 500MB.
+- Region: US West (sfo) — free plan tidak bisa pilih region. Latency dari Indonesia ~280-350ms, acceptable.
+- SEED_URL masih terpasang di Railway vars menunjuk ke laptop — boleh dihapus manual dari dashboard (opsional, laptop mati pun fallback-nya aman).
+- Render account juga sudah dibuat (service lynx-life terkonfigurasi tapi TIDAK pernah deploy — mentok verifikasi kartu). Jangan dipakai kecuali suatu hari ada kartu.
