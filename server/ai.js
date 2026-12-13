@@ -77,7 +77,7 @@ async function daerahKandidat(lat, lng) {
     const a = j.address || {};
     // urutan dari yang paling mungkin ada di MyQuran (kota/kabupaten) ke fallback makro.
     // entri { n, kota } — kota=true kalau sumbernya field urban (KOTA x vs KAB. x beda jadwal 1-3 mnt)
-    for (const [f, urban] of [['city', 1], ['town', 1], ['municipality', 1], ['county', 0], ['state_district', 0], ['city_district', 1], ['state', 0]]) {
+    for (const [f, urban] of [['city', 1], ['town', 1], ['municipality', 1], ['regency', 0], ['county', 0], ['state_district', 0], ['city_district', 1], ['state', 0]]) {
       if (a[f]) list.push({ n: a[f], kota: !!urban });
     }
   } catch {}

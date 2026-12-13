@@ -4063,7 +4063,18 @@ const applyTheme = () => {
 applyTheme();
 setInterval(applyTheme, 60000);
 // izin notif diminta kontekstual lewat kartu di home (pushAskHtml) — prompt tanpa gestur diabaikan browser
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  // auto-reload SEKALI saat SW baru ambil alih — tanpa ini user menatap versi lama
+  // selamanya walau SW sudah update (kasus "blom ke update"). hadController membedakan
+  // update vs install pertama (install pertama tak perlu reload).
+  let refreshing = false;
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshing || !hadController) return;
+    refreshing = true; location.reload();
+  });
+  navigator.serviceWorker.register('/sw.js').then(reg => reg.update?.()).catch(() => {});
+}
 // viewport dinamis — keyboard iOS menyusutkan layar, input chat tetap kelihatan
 const setVH = () => document.documentElement.style.setProperty('--vh', (window.visualViewport?.height || innerHeight) + 'px');
 addEventListener('resize', setVH); window.visualViewport?.addEventListener('resize', setVH); setVH();
