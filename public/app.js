@@ -2996,6 +2996,9 @@ function renderMatch(g) {
 }
 
 // ---------- 🃏 MEMORY EMOJI ----------
+// batch 32: wajah kartu pixel — server tetap kirim emoji sebagai key, client render sprite
+const MEMPIX = { '💜': 'mem-heart', '🌙': 'prop-moon', '⭐': 'mem-star', '🍓': 'mem-strawberry', '🐱': 'mem-cat', '🎀': 'mem-ribbon', '🌈': 'mem-rainbow', '🍩': 'mem-donut' };
+const memFace = e => MEMPIX[e] ? `<img class="mempix" src="/pixel/${MEMPIX[e]}.png" alt="">` : (e || '');
 function renderMem(g) {
   window._memG = g;
   const box = $('#memBoard'), st = $('#memState'), btn = $('#memBtn'), sc = $('#memScore');
@@ -3003,7 +3006,7 @@ function renderMem(g) {
   box.style.display = 'grid';
   box.innerHTML = g.cells.map((e, i) => {
     const m = g.matched.includes(i);
-    return `<button class="memcell ${m ? 'done' : e ? 'on' : ''}" data-i="${i}" ${m ? 'data-done="1"' : ''}>${e || ''}</button>`;
+    return `<button class="memcell ${m ? 'done' : e ? 'on' : ''}" data-i="${i}" ${m ? 'data-done="1"' : ''}>${memFace(e)}</button>`;
   }).join('');
   const sa = g.scores?.[me.user.id] || 0, sb = g.scores?.[me.partner?.id] || 0;
   if (sc) sc.textContent = `kamu ${sa} · ${pname()} ${sb}`;

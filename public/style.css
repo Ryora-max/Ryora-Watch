@@ -3924,3 +3924,7 @@ nav button.on {
 .suitpix.big{width:64px;height:64px}
 .suit{display:flex;align-items:center;justify-content:center;padding:4px}
 .jhand{font-size:0;line-height:0}
+
+/* wajah kartu memory pixel */
+.mempix{width:78%;height:78%;margin:11%;image-rendering:pixelated;object-fit:contain;display:block}
+.memcell{display:flex;align-items:center;justify-content:center;padding:0}
