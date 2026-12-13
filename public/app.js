@@ -412,7 +412,8 @@ async function mainUI() {
     api('/ai/greeting', { method: 'POST' }).then(g => {
       if (g?.greeting) {
         chatMsgs.push({ role: 'ai', text: g.greeting, ts: Date.now() });
-        toast(`✦ ${aiName()}: ${g.greeting.slice(0, 80)}`, 5000);
+        const gt = g.greeting.length > 84 ? g.greeting.slice(0, 84).replace(/\s+\S*$/, '') + '…' : g.greeting; // potong di batas kata, bukan tengah kata
+        toast(`✦ ${aiName()}: ${gt}`, 5000);
       }
     }).catch(() => {});
   }
