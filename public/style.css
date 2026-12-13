@@ -2577,12 +2577,24 @@ nav button.on {
   font-family: 'Press Start 2P', 'Fredoka', monospace !important;
   letter-spacing: 0 !important;
 }
-.msect > b, .hlabel, .hsub {
+.msect > b, .hlabel {
   font-family: 'Press Start 2P', 'Fredoka', sans-serif !important;
   font-size: 9px !important;
   letter-spacing: .04em !important;
   text-transform: uppercase;
   color: #6b5844 !important;
+}
+/* .hsub SENGAJA dikeluarkan dari rule pixel — dia dipakai 48x untuk kalimat instruksi
+   panjang ("pot bareng buat target kalian", dll) yang tak terbaca di Press Start 9px.
+   Desain terdokumentasi: hlabel = judul pixel, hsub = font body. Patch per-kasus
+   (.msect .hsub, .hlabel .hsub) dulu gejala, ini akarnya. */
+.hsub {
+  font-family: 'Quicksand', sans-serif !important;
+  font-size: 11.5px !important;
+  letter-spacing: .02em !important;
+  text-transform: none !important;
+  color: #7a6a58 !important;
+  font-weight: 600;
 }
 [data-theme="night"] .msect > b, [data-theme="night"] .hlabel, [data-theme="night"] .hsub { color: #c9b797 !important; }
 /* angka besar hero hari */
@@ -3714,3 +3726,7 @@ nav button.on {
 .sendgrid .sbtn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
 /* sbtn umum: izinkan shrink biar tidak pernah meluber dari grid manapun */
 .sbtn { min-width:0; }
+
+/* batch 25: geocard pindah ke flow .mapstrips — tidak lagi absolute menimpa tombol geo.
+   Di dalam kolom strips dia static, full width, dan bisa di-tap (parent pointer-events:none). */
+.mapstrips .geocard { position: static !important; left: auto; right: auto; top: auto; max-width: none; margin: 0; pointer-events: auto; z-index: auto; }
