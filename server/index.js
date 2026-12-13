@@ -109,7 +109,9 @@ app.get('/api/dbexport', (req, res) => {
 app.get('/healthz', (req, res) => res.type('text/plain').send('ok'));
 app.get('/sw.js', (req, res) => {
   const sw = fs.readFileSync('public/sw.js', 'utf8').replace(/const CACHE = '[^']*'/, `const CACHE = 'ryora-${deployVer}'`);
-  res.type('application/javascript').send(sw);
+  // no-cache = revalidate tiap cek — tanpa ini browser boleh simpan sw.js lama sampai 24 jam
+  // (heuristic caching) dan update deploy tak pernah sampai ke HP user tepat waktu.
+  res.set('Cache-Control', 'no-cache').type('application/javascript').send(sw);
 });
 app.get('/landing', (req, res) => res.sendFile(process.cwd() + '/public/landing.html'));
 app.use(express.static('public'));
