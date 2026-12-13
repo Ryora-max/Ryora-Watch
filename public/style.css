@@ -2512,7 +2512,7 @@ nav button.on {
    ================================================================ */
 
 /* --- A. TOMBOL VOXEL MENYELURUH di semua konten --- */
-#view button:not(.iconbtn):not(.cpbtn):not(.tswatch):not(.nx):not(.expdel):not(.stkpick):not(.dw-item):not(.mood):not(.xoxo-cell):not(.memcard):not(.calday):not(nav button) {
+#view button:not(.iconbtn):not(.cpbtn):not(.tswatch):not(.nx):not(.expdel):not(.stkpick):not(.dw-item):not(.mood):not(.xoxo-cell):not(.memcard):not(.calday):not(.vplay):not(.vspd):not(.vchip):not(.vdel):not(nav button) {
   border: 2.5px solid #5e3a24 !important;
   border-radius: 8px !important;
   box-shadow: 0 3px 0 rgba(74,58,44,.35), inset 0 2px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.13) !important;
@@ -2990,7 +2990,7 @@ nav button.on {
    ================================================================ */
 
 /* primary non-ghost: rose solid voxel dengan highlight atas — bukan glossy */
-#view button:not(.iconbtn):not(.cpbtn):not(.tswatch):not(.nx):not(.expdel):not(.stkpick):not(.dw-item):not(.mood):not(.xoxo-cell):not(.memcard):not(.calday):not(.ghost):not(.chip):not(nav button):not(.segtoggle button):not(.sbtn):not(.randbtn):not(.tttc):not(.suit):not(.tod):not(.memcell):not(.qopt):not(.care):not(#missBig),
+#view button:not(.iconbtn):not(.cpbtn):not(.tswatch):not(.nx):not(.expdel):not(.stkpick):not(.dw-item):not(.mood):not(.xoxo-cell):not(.memcard):not(.calday):not(.vplay):not(.vspd):not(.vchip):not(.vdel):not(.ghost):not(.chip):not(nav button):not(.segtoggle button):not(.sbtn):not(.randbtn):not(.tttc):not(.suit):not(.tod):not(.memcell):not(.qopt):not(.care):not(#missBig),
 .chatmodal button:not(.ghost):not(.iconbtn), .modal-in button:not(.ghost):not(.iconbtn) {
   background: linear-gradient(180deg,#e87a96 0%,#d45f7e 100%) !important;
   color: #fff !important;
@@ -3769,4 +3769,32 @@ nav button.on {
 #view .randbtn i, #view .sbtn i, #view .randbtn span > i {
   color: rgba(255, 244, 220, .92) !important;
   text-shadow: 0 1px 0 rgba(40, 20, 10, .4) !important;
+}
+
+/* ================================================================
+   BATCH 27 — kaset voice + missBig malam
+   ================================================================ */
+/* tombol kaset kembali bulat kecil sesuai desain retro tape — border voxel dihapus */
+.cas .vplay, .cas .vspd, .cas .vchip, .cas .vdel {
+  border: none !important;
+  box-shadow: 0 3px 8px rgba(60, 30, 80, .25) !important;
+  min-width: 0 !important;
+}
+/* .vspd pil speed: base `button{width:100%}` bikin dia selebar kartu (akar overflow
+   kaset — vchip/vdel terdorong KELUAR kartu). Kelas lain punya width eksplisit, ini tidak. */
+.cas .vspd { width: auto !important; flex-shrink: 0; padding: 0 8px !important; }
+.cas .vplay, .cas .vchip, .cas .vdel { width: 32px !important; }
+.cas .vdel { width: 26px !important; }
+.cas .vchip { box-shadow: none !important; }
+.cas .vchip.on { box-shadow: 0 0 0 2px #ffd94d !important; }
+/* kaset sedikit diselaraskan ke dunia: border voxel halus di kartu, bulatkan tape window */
+.cas { border: 2.5px solid rgba(70, 40, 90, .4) !important; }
+/* missBig malam: tile terlalu gelap/mati — hangatkan + glow hati halus */
+[data-theme="night"] #missBig {
+  background: linear-gradient(180deg, #6b5138, #543e26) !important;
+  border-color: rgba(230, 180, 120, .5) !important;
+  box-shadow: 0 3px 0 rgba(20, 12, 6, .5), inset 0 2px 0 rgba(255, 220, 170, .14), 0 0 24px rgba(232, 122, 150, .12) !important;
+}
+[data-theme="night"] #missBig .hb, [data-theme="night"] #missBig img {
+  filter: drop-shadow(0 0 10px rgba(255, 120, 150, .45));
 }
