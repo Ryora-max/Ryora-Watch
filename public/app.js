@@ -1415,12 +1415,12 @@ function _showTab(tab, skipFx) {
             <div class="muted" id="suitScore" style="font-size:10px"></div>
           </div>
           <div class="playbox"><div class="pbt"><em class="ic">🎲</em> Truth / Dare</div>
-            <div class="todrow"><button class="tod" data-m="truth">😇</button><button class="tod" data-m="dare">😈</button></div>
+            <div class="todrow"><button class="tod" data-m="truth"><img class="gicon" src="/pixel/game-angel.png" alt="truth"></button><button class="tod" data-m="dare"><img class="gicon" src="/pixel/game-devil.png" alt="dare"></button></div>
             <div id="todState" class="todcard" style="display:none"></div>
           </div>
         </div>
         <div class="playbox" style="margin-top:8px">
-          <div class="pbt"><em class="ic">⭕</em> XOXO</div>
+          <div class="pbt"><em class="ic"><img class="ichip" src="/pixel/xoxo-o.png" alt=""></em> XOXO</div>
           <div id="tttState" class="hsub" style="min-height:16px;text-align:center"></div>
           <div id="tttBoard" class="tttboard" style="display:none"></div>
           <button id="tttBtn" class="mini ghost" style="width:100%">Ajak main</button>
@@ -1450,7 +1450,7 @@ function _showTab(tab, skipFx) {
             <button id="dnumBtn" class="mini" style="width:100%">Mulai</button>
           </div>
         </div>
-        <button id="ultaBtn" class="sbtn" style="--c:#ff8fb1;width:100%;margin-top:8px"><em class="ic icp">🐍</em><span>Ular Tangga — race ke 100 bareng!</span></button>
+        <button id="ultaBtn" class="sbtn" style="--c:#ff8fb1;width:100%;margin-top:8px"><em class="ic icp"><img class="ichip" src="/pixel/game-snake.png" alt=""></em><span>Ular Tangga — race ke 100 bareng!</span></button>
         <button id="quizBtn" class="sbtn" style="--c:#f0b93c;width:100%;margin-top:8px"><em class="ic icg">💘</em><span>Quiz "seberapa kenal"</span></button>
         <div class="league" id="league"></div>
         <button id="focusBtn" class="sbtn" style="--c:#4cbd95;width:100%;margin-top:8px"><em class="ic icm">⏱️</em><span>Fokus bareng — timer 25 mnt sinkron</span></button>
@@ -2845,9 +2845,9 @@ function renderTtt(g) {
   if (!box) return; // tab kangen belum kebuka — state tetap kesimpen di tttG
   box.style.display = 'grid';
   const prev = window._tttPrev || [];
-  box.innerHTML = g.board.map((v, i) => `<button class="tttc ${v}${v && v !== prev[i] ? ' tttp' : ''}" data-i="${i}">${v === 'x' ? '❌' : v === 'o' ? '⭕' : ''}</button>`).join('');
+  box.innerHTML = g.board.map((v, i) => `<button class="tttc ${v}${v && v !== prev[i] ? ' tttp' : ''}" data-i="${i}">${v ? `<img class="tttmark" src="/pixel/xoxo-${v}.png" alt="${v}">` : ''}</button>`).join('');
   window._tttPrev = g.board.slice();
-  box.querySelectorAll('.tttc').forEach(b => b.onclick = () => { if (!b.textContent) socket.emit('ttt:move', { cell: +b.dataset.i }); });
+  box.querySelectorAll('.tttc').forEach(b => b.onclick = () => { if (!g.board[+b.dataset.i]) socket.emit('ttt:move', { cell: +b.dataset.i }); }); // img tak punya textContent — cek board, bukan isi sel
   if (g.done) {
     st.textContent = g.winner === 'draw' ? '🤝 seri!' : g.winner === tttMark ? '🎉 KAMU MENANG!' : `😆 ${pname()} menang!`;
     btn.textContent = '🔁 Main lagi'; btn.style.display = '';
@@ -3920,6 +3920,9 @@ const applyTheme = () => {
   const de = document.documentElement;
   const t = (night && localStorage.cw_themeauto !== '0') ? 'night' : (localStorage.cw_theme || '');
   de.dataset.theme = t;
+  // golden hour: 15:30-18:29 saat tema terang — langit home jadi sore keemasan
+  const mins = h * 60 + new Date().getMinutes();
+  de.dataset.gold = (mins >= 930 && mins < 1110 && t !== 'night') ? '1' : '';
   de.style.colorScheme = t === 'night' ? 'dark' : 'light';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'night' ? '#151c38' : '#a8ddf0');
   if (t === 'custom') {
