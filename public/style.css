@@ -3703,3 +3703,14 @@ nav button.on {
 .cmsg.flash .cbub, .cmsg.flash .cstikwrap { animation:cflash 1.2s ease; border-radius:14px; }
 /* chip hint reply kecil di input row */
 .cmsg .cbub, .cmsg .cstikwrap { -webkit-tap-highlight-color:transparent; }
+
+/* === BATCH 24 — overflow precision sweep (audit semua tab) === */
+/* sched: datetime-local + select meluber 24px keluar viewport — flex items butuh min-width:0 */
+.hqin > input, .hqin > select { min-width:0 !important; }
+.hqin > select { flex:0 1 auto; max-width:112px; }
+/* miss sendgrid: tombol tidak shrink di bawah min-content → track grid meluber keluar kartu */
+.sendgrid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+.sendgrid .sbtn { min-width:0 !important; padding:12px 6px !important; gap:5px !important; }
+.sendgrid .sbtn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+/* sbtn umum: izinkan shrink biar tidak pernah meluber dari grid manapun */
+.sbtn { min-width:0; }
