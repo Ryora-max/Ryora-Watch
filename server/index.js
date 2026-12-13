@@ -417,6 +417,83 @@ app.get('/api/msgs/search', auth, (req, res) => {
   if (q.length < 2) return res.json([]);
   res.json(store.searchCmsgs(req.user.pair_id, q).map(m => ({ ...m, mine: m.user_id === req.user.id })));
 });
+// --- GROUP AI shared: parsing meta + responder persona-aware ---
+// Tiap user punya bestie sendiri (ai_name/ai_gender). Di grup, bestie yang dipanggil
+// adalah bestie dari user yang namanya disebut / yang punya pesan AI yg di-reply.
+const pmeta = (m) => { try { return m?.meta ? JSON.parse(m.meta) : null; } catch { return null; } };
+const aiNameOf = (u) => u?.ai_name || 'Bestie';
+const groupLogText = (pairId, n = 12) => store.cmsgs(pairId, n).map(m => {
+  const who = m.user_id === 'ai' ? (pmeta(m)?.ai || 'Bestie') + ' (bestie)' : (m.from_name || '?');
+  const txt = m.kind === 'img' ? '[foto]' : m.kind === 'stk' ? '[stiker]' : String(m.text || '').slice(0, 160);
+  return who + ': ' + txt;
+}).join('\n');
+
+// inti responder grup — bestie milik personaOwner yang bicara.
+// instr = framing giliran ini (siapa manggil, konteks reply/banter).
+async function groupAIReply(pairId, personaOwner, otherUser, instr, chain = 0) {
+  const nowC = Date.now();
+  const week = nowC - 7 * 86400000;
+  const ctx = {
+    user: personaOwner, partner: otherUser,
+    schedules: store.schedules(pairId),
+    loc: otherUser ? store.latestLoc(otherUser.id) : null,
+    myLoc: store.latestLoc(personaOwner.id),
+    pairCreatedAt: store.pairOf(personaOwner.id)?.created_at,
+    missSent: store.missCount(pairId, personaOwner.id, week),
+    missRecv: otherUser ? store.missCount(pairId, otherUser.id, week) : 0,
+    aiName: personaOwner.ai_name, aiGender: personaOwner.ai_gender,
+    facts: store.facts(personaOwner.id),
+    history: [],
+    mood: personaOwner.mood, partnerMood: otherUser?.mood,
+    partnerSeen: otherUser?.last_seen, partnerStatus: otherUser?.status,
+    feed: store.feed(pairId, 4).map(f => ({ mine: f.uid === personaOwner.id, who: f.uid === personaOwner.id ? personaOwner.name : otherUser?.name, text: f.text })),
+    group: true,
+  };
+  const who = aiNameOf(personaOwner);
+  const glog = groupLogText(pairId) || '(belum ada percakapan)';
+  io.to(pairId).emit('ai:typing', { who });
+  const { aiChat, geminiStream: gs } = await import('./ai.js');
+  const gmsg = '[mode group — percakapan grup terakhir:\n' + glog + '\n---\n' + instr + ']';
+  let acc = '', ok = false;
+  try {
+    for await (const chunk of gs(ctx, gmsg)) {
+      acc += chunk; ok = true;
+      io.to(pairId).emit('ai:gchunk', { text: acc, who });
+    }
+  } catch {}
+  if (!ok) {
+    try { const r = await aiChat(personaOwner, otherUser, ctx.schedules, ctx, gmsg); acc = r?.reply || ''; } catch {}
+  }
+  acc = String(acc || '').trim();
+  if (!acc) { io.to(pairId).emit('ai:typing', { who, stop: true }); return null; }
+  const meta = { ai: who, chain };
+  const aid = store.addCMsg(pairId, 'ai', acc, 'ai', meta);
+  io.to(pairId).emit('msg:new', { id: aid, from: who, text: acc, kind: 'ai', uid: 'ai', ts: Date.now(), meta });
+  return acc;
+}
+
+// banter AI↔AI: bestie satunya boleh nimpalin kalau disebut namanya (atau sesekali spontan).
+// cap keras chain 2 volley per trigger user — anti loop tanpa ujung + hemat API.
+async function banterLoop(pairId, firstOwner, firstText) {
+  let speakerOwner = firstOwner, text = firstText, chain = 0;
+  while (chain < 2) {
+    const otherOwner = store.partnerOf(speakerOwner);
+    if (!otherOwner) return;
+    const otherNm = aiNameOf(otherOwner).toLowerCase();
+    const mentioned = otherNm.length > 2 && text.toLowerCase().includes(otherNm);
+    const randomChime = chain === 0 && Math.random() < 0.22;
+    if (!mentioned && !randomChime) return;
+    await new Promise(r => setTimeout(r, 1100 + Math.random() * 1400));
+    const spkNm = aiNameOf(speakerOwner);
+    const instr = mentioned
+      ? spkNm + ' (bestie-nya ' + speakerOwner.name + ') baru aja nyebut kamu di grup. Tanggapi dia singkat 1-2 kalimat — boleh godain balik atau setuju, jangan ngulang omongan dia, jangan ceramah.'
+      : spkNm + ' (bestie-nya ' + speakerOwner.name + ') baru aja nimbrung di grup. Nimpalin singkat 1 kalimat aja sebagai bestie-nya ' + otherOwner.name + ' — reaksi natural kayak temen satu geng, jangan nasihat.';
+    const acc = await groupAIReply(pairId, otherOwner, speakerOwner, instr, chain + 1);
+    if (!acc) return;
+    speakerOwner = otherOwner; text = acc; chain++;
+  }
+}
+
 // --- bestie proaktif nimbrung group di momen spesial (bukan dipanggil) ---
 // cap keras: max 1x per 5 jam per pair biar nggak spam — milestone langka boleh nembus sekali
 const lastChime = new Map();
@@ -427,37 +504,8 @@ function groupChime(pairId, u, moment, breakthrough) {
   (async () => {
     try {
       const partner = store.partnerOf(u);
-      const week = nowC - 7 * 86400000;
-      const ctx = {
-        user: u, partner,
-        schedules: store.schedules(pairId),
-        loc: partner ? store.latestLoc(partner.id) : null,
-        myLoc: store.latestLoc(u.id),
-        pairCreatedAt: store.pairOf(u.id)?.created_at,
-        missSent: store.missCount(pairId, u.id, week),
-        missRecv: partner ? store.missCount(pairId, partner.id, week) : 0,
-        aiName: u.ai_name, aiGender: u.ai_gender,
-        facts: store.facts(u.id),
-        history: store.chatHistory(u.id, 8),
-        mood: u.mood, partnerMood: partner?.mood,
-        partnerSeen: partner?.last_seen, partnerStatus: partner?.status,
-        feed: store.feed(pairId, 4).map(f => ({ mine: f.uid === u.id, who: f.uid === u.id ? u.name : partner?.name, text: f.text })),
-        group: true,
-      };
-      io.to(pairId).emit('ai:typing', { who: u.ai_name || 'AI' });
-      const { geminiStream: gs } = await import('./ai.js');
-      const gmsg = '[mode group — kamu TIDAK dipanggil, ini momen spesial: ' + moment + '. Komen spontan 1 kalimat aja sebagai bestie mereka berdua — reaksi natural kayak temen yang kebetulan lihat, jangan nasihat, jangan panjang]';
-      let acc = '', ok = false;
-      try {
-        for await (const chunk of gs(ctx, gmsg)) {
-          acc += chunk; ok = true;
-          io.to(pairId).emit('ai:gchunk', { text: acc });
-        }
-      } catch {}
-      if (ok && acc) {
-        const aid = store.addCMsg(pairId, 'ai', acc, 'ai');
-        io.to(pairId).emit('msg:new', { id: aid, from: u.ai_name || 'Bestie', text: acc, kind: 'ai', uid: 'ai', ts: Date.now() });
-      }
+      const instr = 'kamu TIDAK dipanggil, ini momen spesial: ' + moment + '. Komen spontan 1 kalimat aja sebagai bestie mereka berdua — reaksi natural kayak temen yang kebetulan lihat, jangan nasihat, jangan panjang';
+      await groupAIReply(pairId, u, partner, instr, 0);
     } catch {}
   })();
 }
@@ -472,61 +520,50 @@ app.post('/api/msg', auth, rateLimit('msg',60,60000), (req, res) => {
   if (now - (lastMiss.get('m' + req.user.id) || 0) < 300) return res.json({ ok: true });
   lastMiss.set('m' + req.user.id, now);
   const prevTs = store.lastCmsgTs(req.user.pair_id);
-  const mid = store.addCMsg(req.user.pair_id, req.user.id, text, kind);
-  io.to(req.user.pair_id).emit('msg:new', { id: mid, from: req.user.name, text, kind, uid: req.user.id, ts: now });
+  // reply-to: validasi pesan target memang ada di pair ini
+  let meta = null;
+  const replyId = typeof req.body?.reply === 'string' ? req.body.reply.slice(0, 40) : null;
+  const replyRow = replyId ? store.cmsg(req.user.pair_id, replyId) : null;
+  if (replyRow) meta = { reply: replyRow.id };
+  const mid = store.addCMsg(req.user.pair_id, req.user.id, text, kind, meta);
+  io.to(req.user.pair_id).emit('msg:new', { id: mid, from: req.user.name, text, kind, uid: req.user.id, ts: now, meta });
   pushPartner(req.user, { title: '💬 ' + req.user.name, body: kind === 'img' ? '📷 kirim foto' : kind === 'stk' ? '😽 kirim stiker' : text.slice(0, 120), tag: 'chat' });
   res.json({ ok: true });
 
-  // --- GROUP AI: bestie ikut nimbrung di chat couple kalau dipanggil ---
-  // trigger: awali /ai, atau sebut nama bestie di mana aja dalam pesan
+  // --- GROUP AI conversational: bestie nimbrung kalau dipanggil ATAU pesannya di-reply ---
+  // trigger: /ai …, sebut nama bestie sendiri, sebut nama bestie pasangan, atau reply pesan bestie.
+  // responder = persona yang tepat; konteks = log grup asli (bukan history privat) — nyambung, bukan satu arah.
   if (kind === 'text') {
-    const aiNm = (req.user.ai_name || '').toLowerCase();
     const low = text.toLowerCase();
     const slash = low.startsWith('/ai');
-    const named = aiNm.length > 2 && low.includes(aiNm);
-    if ((slash || named) && now - (lastMiss.get('gai' + req.user.pair_id) || 0) > 4000) {
+    const partner0 = store.partnerOf(req.user);
+    const ownNm = (req.user.ai_name || '').toLowerCase();
+    const parNm = (partner0?.ai_name || '').toLowerCase();
+    const replyMeta = replyRow ? pmeta(replyRow) : null;
+    const replyAiNm = replyRow?.user_id === 'ai' ? (replyMeta?.ai || '').toLowerCase() : '';
+    let personaOwner = null;
+    if (slash || (ownNm.length > 2 && low.includes(ownNm))) personaOwner = req.user;
+    else if (parNm.length > 2 && low.includes(parNm)) personaOwner = partner0;
+    else if (replyAiNm) personaOwner = (parNm && replyAiNm === parNm) ? partner0 : req.user;
+    const clean = slash ? text.replace(/^\/ai[,:\s]*/i, '').trim() : text;
+    if (personaOwner && clean && now - (lastMiss.get('gai' + req.user.pair_id) || 0) > 4000) {
       lastMiss.set('gai' + req.user.pair_id, now);
-      const clean = slash ? text.replace(/^\/ai[,:\s]*/i, '').trim() : text;
-      if (clean) (async () => {
+      const pairId = req.user.pair_id;
+      (async () => {
         try {
-          const partner = store.partnerOf(req.user);
-          const week = now - 7 * 86400000;
-          const ctx = {
-            user: req.user, partner,
-            schedules: store.schedules(req.user.pair_id),
-            loc: partner ? store.latestLoc(partner.id) : null,
-            myLoc: store.latestLoc(req.user.id),
-            pairCreatedAt: store.pairOf(req.user.id)?.created_at,
-            missSent: store.missCount(req.user.pair_id, req.user.id, week),
-            missRecv: partner ? store.missCount(req.user.pair_id, partner.id, week) : 0,
-            aiName: req.user.ai_name, aiGender: req.user.ai_gender,
-            facts: store.facts(req.user.id),
-            history: store.chatHistory(req.user.id, 8),
-            mood: req.user.mood, partnerMood: partner?.mood,
-            partnerSeen: partner?.last_seen, partnerStatus: partner?.status,
-            feed: store.feed(req.user.pair_id, 4).map(f => ({ mine: f.uid === req.user.id, who: f.uid === req.user.id ? req.user.name : partner?.name, text: f.text })),
-            group: true,
-          };
-          // kasih tahu berdua: bestie lagi ngetik
-          io.to(req.user.pair_id).emit('ai:typing', { who: req.user.ai_name || 'AI' });
-          const { aiChat, geminiStream: gs } = await import('./ai.js');
-          const gmsg = '[mode group — ' + (partner?.name || 'pasangan') + ' juga baca chat ini] ' + clean;
-          let acc = '', ok = false;
-          try {
-            for await (const chunk of gs(ctx, gmsg)) {
-              acc += chunk; ok = true;
-              io.to(req.user.pair_id).emit('ai:gchunk', { text: acc });
-            }
-          } catch {}
-          if (!ok) {
-            const r = await aiChat(req.user, partner, ctx.schedules, ctx, gmsg);
-            acc = r?.reply || '';
+          const otherUser = personaOwner.id === req.user.id ? partner0 : req.user;
+          let instr = req.user.name + ' bilang ke kamu di grup: "' + clean.slice(0, 300) + '" — jawab natural sebagai bestie, ' + (otherUser?.name || 'pasangannya') + ' juga baca.';
+          if (personaOwner.id !== req.user.id) instr += ' (catatan: kamu sebenernya bestie-nya ' + personaOwner.name + ', tapi ' + req.user.name + ' manggil kamu — tetep jawab sebagai diri kamu)';
+          if (replyRow) {
+            const rtxt = replyRow.kind === 'text' || replyRow.kind === 'ai' ? String(replyRow.text).slice(0, 90) : '[' + replyRow.kind + ']';
+            const rwho = replyRow.user_id === 'ai' ? (replyMeta?.ai || 'bestie') + ' (bestie)' : (replyRow.user_id === req.user.id ? 'dirinya sendiri' : (partner0?.name || 'pasangan'));
+            instr = req.user.name + ' membalas pesan ' + rwho + ' "' + rtxt + '" dengan: "' + clean.slice(0, 300) + '" — jawab nyambung sama konteks yang di-reply, natural sebagai bestie di grup.';
           }
+          const acc = await groupAIReply(pairId, personaOwner, otherUser, instr, 0);
           if (acc) {
-            const aid = store.addCMsg(req.user.pair_id, 'ai', acc, 'ai');
-            io.to(req.user.pair_id).emit('msg:new', { id: aid, from: req.user.ai_name || 'Bestie', text: acc, kind: 'ai', uid: 'ai', ts: Date.now() });
-            store.addChatMsg(req.user.id, 'user', clean);
-            store.addChatMsg(req.user.id, 'model', acc);
+            store.addChatMsg(personaOwner.id, 'user', clean);
+            store.addChatMsg(personaOwner.id, 'model', acc);
+            await banterLoop(pairId, personaOwner, acc);
           }
         } catch {}
       })();

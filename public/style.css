@@ -3662,3 +3662,44 @@ nav button.on {
   filter: drop-shadow(0 1px 0 rgba(74,58,44,.2));
 }
 [data-theme="night"] .seasonprop { filter: brightness(.78) saturate(.82) drop-shadow(0 1px 0 rgba(0,0,0,.3)); }
+
+/* === BATCH 23 — precision game panel + care (user report) === */
+/* ROOT FIX memory 4px: grid board tidak punya width → shrink ke min-content */
+.memboard, .tttboard { width:100% !important; }
+.memboard { gap:7px !important; }
+.memcell { min-width:0; }
+/* suit: grid 3 kolom fluid — jangan fixed 64px yang meluber keluar playbox */
+.suitrow { display:grid !important; grid-template-columns:repeat(3,1fr); gap:8px; width:100%; justify-items:center; }
+.suit { width:100% !important; max-width:64px; height:auto !important; aspect-ratio:1; min-width:0;
+  padding:6px !important; display:grid; place-items:center; font-size:clamp(20px,6vw,31px) !important; }
+.suit.on { transform:scale(1.06); }
+/* playgrid: HP butuh kartu full-width — 2 kolom hanya kalau layar lebar */
+@media (max-width:560px) {
+  .playgrid { grid-template-columns:1fr !important; }
+}
+/* care: icon di petak fixed, label rata kiri konsisten — semua tombol sejajar */
+.care { display:flex !important; align-items:center; justify-content:flex-start !important;
+  gap:10px !important; padding:10px 12px !important; text-align:left; }
+.care > svg, .care > img, .care > .ic { width:22px; height:22px; flex:0 0 22px; display:inline-grid; place-items:center; margin:0; }
+.care span { flex:1; text-align:left !important; line-height:1.25; }
+/* quote reply di bubble chat */
+.cquote { display:block; border-left:3px solid var(--rose, #e0659a); background:color-mix(in srgb, var(--rose, #e0659a) 9%, transparent);
+  border-radius:8px; padding:4px 8px; margin-bottom:5px; font-size:11px; cursor:pointer; }
+.cquote b { display:block; font-size:10px; color:var(--rose, #e0659a); margin-bottom:1px; }
+.cquote span { opacity:.85; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
+.aimsg .cquote { border-left-color:#9d7ff0; background:color-mix(in srgb,#9d7ff0 10%,transparent); }
+.aimsg .cquote b { color:#9d7ff0; }
+/* reply bar di atas input */
+.creplybar { display:flex; align-items:center; gap:8px; padding:7px 10px; margin:0 8px;
+  background:color-mix(in srgb, var(--rose, #e0659a) 8%, var(--card2, #fff));
+  border:2px solid color-mix(in srgb, var(--rose, #e0659a) 30%, transparent); border-bottom:none;
+  border-radius:12px 12px 0 0; font-size:11.5px; }
+.creplybar .crb-t { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.creplybar .crb-t b { color:var(--rose, #e0659a); margin-right:5px; }
+.creplybar button { flex:0 0 auto; width:22px; height:22px; border-radius:7px; font-size:13px; line-height:1;
+  display:grid; place-items:center; background:transparent; border:none; cursor:pointer; color:inherit; }
+/* flash saat loncat ke pesan asli */
+@keyframes cflash { 0%,60% { background:color-mix(in srgb, var(--rose, #e0659a) 22%, transparent); } 100% { background:transparent; } }
+.cmsg.flash .cbub, .cmsg.flash .cstikwrap { animation:cflash 1.2s ease; border-radius:14px; }
+/* chip hint reply kecil di input row */
+.cmsg .cbub, .cmsg .cstikwrap { -webkit-tap-highlight-color:transparent; }

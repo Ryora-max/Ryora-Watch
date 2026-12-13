@@ -746,9 +746,20 @@ function connectSocket() {
   });
   socket.on('ai:typing', (d) => {
     const list = $('#cmlist'); if (!list) return;
-    if (!list.querySelector('.aitpx')) {
-      list.insertAdjacentHTML('beforeend', `<div class="cmsg aimsg aitpx"><div class="aiava">✦</div><div class="cbub aibub"><span class="dots"><i></i><i></i><i></i></span></div></div>`);
+    if (d.stop) { list.querySelector('.aitpx')?.remove(); return; }
+    const nm = `<b class="ainm">${esc(d.who || 'Bestie')}</b>`;
+    const ex = list.querySelector('.aitpx');
+    if (!ex) {
+      list.insertAdjacentHTML('beforeend', `<div class="cmsg aimsg aitpx"><div class="aiava"><img src="/robot.png" alt=""></div><div class="cbub aibub">${nm}<span class="dots"><i></i><i></i><i></i></span></div></div>`);
       list.scrollTop = list.scrollHeight;
+    } else {
+      // ganti persona yang ngetik (banter AI↔AI) — update nama + reset isi ke dots
+      const nmEl = ex.querySelector('.ainm');
+      if (nmEl && nmEl.textContent !== (d.who || 'Bestie')) {
+        nmEl.textContent = d.who || 'Bestie';
+        const bub = ex.querySelector('.aibub');
+        if (bub && !bub.querySelector('.dots')) bub.innerHTML = nm + '<span class="dots"><i></i><i></i><i></i></span>';
+      }
     }
     clearTimeout(window._aitpxT);
     window._aitpxT = setTimeout(() => document.querySelector('.aitpx')?.remove(), 12000);
@@ -2323,6 +2334,7 @@ function waterAnim(gs) {
 
 // ---------- MINI-CHAT ----------
 let chatCache = [];
+let replyToMsg = null; // pesan yang lagi di-reply di chat tab
 const renderChatPrev = () => {
   const el = $('#chatPrev'); if (!el) return;
   el.innerHTML = chatCache.slice(-3).map(m => {
@@ -2331,12 +2343,38 @@ const renderChatPrev = () => {
   }).join('') || '<div class="hsub">belum ada chat — mulai ngobrol 💬<br><span style="font-size:11px;color:var(--rose)">✦ panggil bestie di sini: awali pesan dengan /ai</span></div>';
   el.onclick = e => { if (e.target.classList.contains('cimg')) { e.stopPropagation(); photoViewer(e.target.src); } else goTab('chat'); };
 };
+// meta json di couple_msgs: { reply, ai, chain } — parse lazy sekali per pesan
+const cmeta = (m) => {
+  if (m._meta !== undefined) return m._meta;
+  let v = null;
+  if (m.meta) {
+    if (typeof m.meta === 'string') { try { v = JSON.parse(m.meta); } catch { v = null; } }
+    else if (typeof m.meta === 'object') v = m.meta;
+  }
+  return (m._meta = v);
+};
+// nama penulis pesan buat quote/reply bar
+const cmsgAuthor = (m) => {
+  if (!m) return '?';
+  const uid = m.uid ?? m.user_id;
+  if (uid === 'ai' || m.kind === 'ai') return cmeta(m)?.ai || m.from || me?.user?.ai_name || 'Bestie';
+  const mine = m.mine ?? (uid === me?.user?.id);
+  return mine ? 'Kamu' : (m.from_name || m.from || pname());
+};
+const cmsgSnippet = (m) => !m ? '' : m.kind === 'img' ? '📷 foto' : m.kind === 'stk' ? '😽 stiker' : String(m.text || '').slice(0, 90);
+const cquoteHtml = (m) => {
+  const mt = cmeta(m);
+  if (!mt?.reply) return '';
+  const qm = chatCache.find(x => x.id === mt.reply);
+  return `<div class="cquote" data-qid="${mt.reply}"><b>${esc(cmsgAuthor(qm))}</b><span>${esc(cmsgSnippet(qm) || 'pesan')}</span></div>`;
+};
 const cmsgRow = (m) => {
   const mine = m.mine ?? (m.uid === me?.user?.id);
-  if (m.uid === 'ai' || m.kind === 'ai') return `<div class="cmsg aimsg" ${m.id ? `data-mid="${m.id}"` : ''}><div class="aiava"><img src="/robot.png" alt=""></div><div class="cbub aibub"><b class="ainm">${esc(m.from || me?.user?.ai_name || 'Bestie')}</b>${esc(m.text)}<i>${msgTime(m.ts)}</i></div></div>`;
-  if (m.kind === 'stk') return `<div class="cmsg stk ${mine ? 'me' : ''}" ${m.id ? `data-mid="${m.id}"` : ''}><div class="cstikwrap"><img class="cstik" src="${esc(m.text)}"><i>${msgTime(m.ts)}</i>${mine && m.id ? `<b class="cmdel" data-id="${m.id}">×</b>` : ''}</div></div>`;
+  const q = cquoteHtml(m);
+  if (m.uid === 'ai' || m.kind === 'ai') return `<div class="cmsg aimsg" ${m.id ? `data-mid="${m.id}"` : ''}><div class="aiava"><img src="/robot.png" alt=""></div><div class="cbub aibub"><b class="ainm">${esc(cmsgAuthor(m))}</b>${q}${esc(m.text)}<i>${msgTime(m.ts)}</i></div></div>`;
+  if (m.kind === 'stk') return `<div class="cmsg stk ${mine ? 'me' : ''}" ${m.id ? `data-mid="${m.id}"` : ''}><div class="cstikwrap">${q}<img class="cstik" src="${esc(m.text)}"><i>${msgTime(m.ts)}</i>${mine && m.id ? `<b class="cmdel" data-id="${m.id}">×</b>` : ''}</div></div>`;
   const body = m.kind === 'img' ? `<img class="cimg" src="${esc(m.text)}">` : esc(m.text);
-  return `<div class="cmsg ${mine ? 'me' : ''}" ${m.id ? `data-mid="${m.id}"` : ''}><div class="cbub">${body}<i>${msgTime(m.ts)}</i>${mine && m.id ? `<b class="cmdel" data-id="${m.id}">×</b>` : ''}</div></div>`;
+  return `<div class="cmsg ${mine ? 'me' : ''}" ${m.id ? `data-mid="${m.id}"` : ''}><div class="cbub">${q}${body}<i>${msgTime(m.ts)}</i>${mine && m.id ? `<b class="cmdel" data-id="${m.id}">×</b>` : ''}</div></div>`;
 };
 // pemisah tanggal — "Hari ini / Kemarin / 25 Nov"
 const cdayLabel = ts => {
@@ -2385,17 +2423,58 @@ function renderChatTab(v) {
     <div class="cphd">${avHtml(me.partner)}<div class="cpinfo"><b>${esc(pname())}</b><span id="cpStat">${partnerOnline ? 'online' : partnerSeen ? 'aktif ' + agoText(partnerSeen) : 'offline'}</span></div>
       <div class="cphd-btns"><button id="cmSrch" class="cpbtn" title="Cari pesan" aria-label="cari pesan">${icn('search')}</button><button id="cmBak" class="cpbtn" title="Backup chat" aria-label="backup chat">${icn('download')}</button></div></div>
     <div id="csbar" class="csbar" style="display:none"><input id="csIn" type="search" placeholder="🔍 cari pesan…" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><div id="csres" class="csres"></div></div>
-    <div id="cmlist" class="cmlist">${withDates(chatCache) || `<div class="cpempty"><img class="emptyasc" src="/couple-phone.png" alt="">belum ada chat<br><i>sapa ${esc(pname())} duluan 👋</i><br><em style="font-size:11px;color:var(--rose);font-style:normal">✦ bestie bisa nimbrung di sini — awali pesan dengan /ai</em></div>`}</div>
+    <div id="cmlist" class="cmlist">${withDates(chatCache) || `<div class="cpempty"><img class="emptyasc" src="/couple-phone.png" alt="">belum ada chat<br><i>sapa ${esc(pname())} duluan 👋</i><br><em style="font-size:11px;color:var(--rose);font-style:normal">✦ bestie bisa nimbrung di sini — awali pesan dengan /ai · tahan pesan buat membalas</em></div>`}</div>
     <div class="stkpanel" id="stkPanel" style="display:none">${me.user.gender ? ['wave','love','phone','cal'].map(p => `<img class="stkpick" src="${mascotFor(me.user, p)}" data-p="${p}">`).join('') + '<span class="stkdiv"></span>' : ''}${['love','wave','phone','cal'].map(p => `<img class="stkpick couple" src="/couple-${p}.png" data-p="${p}">`).join('')}</div>
+    <div class="creplybar" id="cmRepBar" style="display:none"><span class="crb-t" id="cmRepTxt"></span><button id="cmRepX" aria-label="batal membalas">×</button></div>
     <div class="cpin"><button id="cmStk" class="cpbtn cpsticker" title="Kirim stiker" aria-label="kirim stiker"><img src="${mascotFor(me.user, 'wave')}" alt=""></button><button id="cmImg" class="cpbtn" title="Kirim foto" aria-label="kirim foto">${icn('camera')}</button><input id="cmIn" placeholder="Ketik pesan…" maxlength="500" autocomplete="off" enterkeyhint="send"><button id="cmSend" class="cpsend" aria-label="kirim pesan">${icn('send')}</button><input type="file" id="cmFile" accept="image/*" capture="environment" hidden></div>
   </div>`;
   const list = v.querySelector('#cmlist');
   list.scrollTop = list.scrollHeight;
+  // reply-to: tahan pesan → bar membalas muncul di atas input
+  const repBar = v.querySelector('#cmRepBar'), repTxt = v.querySelector('#cmRepTxt');
+  const setReply = (m) => {
+    replyToMsg = m;
+    if (!m) { repBar.style.display = 'none'; return; }
+    repTxt.innerHTML = `<b>↩ ${esc(cmsgAuthor(m))}</b>${esc(cmsgSnippet(m))}`;
+    repBar.style.display = 'flex';
+    v.querySelector('#cmIn').focus();
+  };
+  v.querySelector('#cmRepX').onclick = () => setReply(null);
+  if (replyToMsg) setReply(replyToMsg);
+  let lpT = null, lpOk = false;
+  list.addEventListener('pointerdown', e => {
+    if (e.target.closest('.cmdel, .cquote, .cimg, button')) return;
+    const row = e.target.closest('.cmsg[data-mid]');
+    if (!row) return;
+    lpOk = false;
+    clearTimeout(lpT);
+    lpT = setTimeout(() => {
+      lpOk = true;
+      const m = chatCache.find(x => x.id === row.dataset.mid);
+      if (m) { navigator.vibrate?.(25); setReply(m); }
+    }, 450);
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'pointermove']) list.addEventListener(ev, () => clearTimeout(lpT), { passive: true });
+  // tap quote → loncat ke pesan aslinya + flash
+  list.addEventListener('click', e => {
+    const qt = e.target.closest('.cquote');
+    if (!qt) return;
+    e.stopPropagation();
+    const target = list.querySelector(`.cmsg[data-mid="${qt.dataset.qid}"]`);
+    if (target) {
+      target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      target.classList.remove('flash');
+      requestAnimationFrame(() => { target.classList.add('flash'); setTimeout(() => target.classList.remove('flash'), 1300); });
+    } else toast('Pesan aslinya sudah di luar riwayat');
+  });
   const send = async () => {
     const inp = v.querySelector('#cmIn'), t = inp.value.trim();
     if (!t) return;
     inp.value = '';
-    const r = await api('/msg', { method: 'POST', body: { text: t } });
+    const body = { text: t };
+    if (replyToMsg?.id) body.reply = replyToMsg.id;
+    setReply(null);
+    const r = await api('/msg', { method: 'POST', body });
     if (r?.error) { inp.value = t; inp.focus(); toast('📴 Offline — pesan belum terkirim, coba lagi'); }
   };
   v.querySelector('#cmSend').onclick = send;

@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS quiz_guesses (
   quiz_id TEXT, user_id TEXT, guesses TEXT, ts INTEGER, PRIMARY KEY(quiz_id, user_id)
 );
 CREATE TABLE IF NOT EXISTS couple_msgs (
-  id TEXT PRIMARY KEY, pair_id TEXT, user_id TEXT, text TEXT, ts INTEGER
+  id TEXT PRIMARY KEY, pair_id TEXT, user_id TEXT, text TEXT, ts INTEGER, meta TEXT
 );
 CREATE TABLE IF NOT EXISTS habits (
   id TEXT PRIMARY KEY, pair_id TEXT, name TEXT, by TEXT, ts INTEGER
@@ -142,6 +142,7 @@ try { db.exec('ALTER TABLE schedules ADD COLUMN repeat TEXT'); } catch {}
 try { db.exec('ALTER TABLE users ADD COLUMN gender TEXT'); } catch {}
 try { db.exec('ALTER TABLE pins ADD COLUMN img TEXT'); } catch {}
 try { db.exec('ALTER TABLE couple_msgs ADD COLUMN kind TEXT DEFAULT "text"'); } catch {}
+try { db.exec('ALTER TABLE couple_msgs ADD COLUMN meta TEXT'); } catch {}
 
 // index — sebelumnya NOL: tiap query full scan. token di-scan per API call,
 // couple_msgs/chat_msgs tumbuh tiap hari selamanya. CREATE INDEX IF NOT EXISTS = idempotent.
@@ -256,7 +257,7 @@ export const store = {
     store.breakPairAll?.(pairId);
   },
   pairOf: (userId) => db.prepare('SELECT p.* FROM pairs p JOIN users u ON u.pair_id=p.id WHERE u.id=?').get(userId),
-  partnerOf: (user) => db.prepare('SELECT id,name,avatar,mood,last_seen,status,bday,gender FROM users WHERE pair_id=? AND id!=?').get(user.pair_id, user.id),
+  partnerOf: (user) => db.prepare('SELECT id,pair_id,name,avatar,mood,last_seen,status,bday,gender,ai_name,ai_gender,ai_enabled FROM users WHERE pair_id=? AND id!=?').get(user.pair_id, user.id),
 
   addSchedule: (s) => { db.prepare('INSERT INTO schedules (id,pair_id,title,note,start_time,end_time,notify,created_by,repeat) VALUES (?,?,?,?,?,?,?,?,?)')
     .run(s.id || id(), s.pair_id, s.title, s.note || null, s.start, s.end || null, s.notify ? 1 : 0, s.by || null, s.repeat || null); },
@@ -386,12 +387,14 @@ export const store = {
   pinPhoto: (pairId, pinId, img) => db.prepare('UPDATE pins SET img=? WHERE pair_id=? AND id=?').run(img, pairId, pinId),
 
   // --- mini-chat pasangan ---
-  addCMsg: (pairId, uid, text, kind = 'text') => {
+  addCMsg: (pairId, uid, text, kind = 'text', meta = null) => {
     const mid = id();
-    db.prepare('INSERT INTO couple_msgs (id,pair_id,user_id,text,kind,ts) VALUES (?,?,?,?,?,?)').run(mid, pairId, uid, text, kind, Date.now());
+    const mj = meta ? JSON.stringify(meta) : null;
+    db.prepare('INSERT INTO couple_msgs (id,pair_id,user_id,text,kind,ts,meta) VALUES (?,?,?,?,?,?,?)').run(mid, pairId, uid, text, kind, Date.now(), mj);
     db.prepare('DELETE FROM couple_msgs WHERE pair_id=? AND id NOT IN (SELECT id FROM couple_msgs WHERE pair_id=? ORDER BY ts DESC LIMIT 400)').run(pairId, pairId);
     return mid;
   },
+  cmsg: (pairId, msgId) => db.prepare('SELECT * FROM couple_msgs WHERE pair_id=? AND id=?').get(pairId, msgId),
   cmsgs: (pairId, n = 80) => db.prepare('SELECT m.*, u.name from_name FROM couple_msgs m LEFT JOIN users u ON u.id=m.user_id WHERE m.pair_id=? ORDER BY m.ts DESC LIMIT ?').all(pairId, n).reverse(),
   lastCmsgTs: (pairId) => db.prepare('SELECT ts FROM couple_msgs WHERE pair_id=? ORDER BY ts DESC LIMIT 1').get(pairId)?.ts || 0,
   delCMsg: (pairId, msgId, uid) => db.prepare('DELETE FROM couple_msgs WHERE pair_id=? AND id=? AND user_id=?').run(pairId, msgId, uid),
