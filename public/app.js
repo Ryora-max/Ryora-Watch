@@ -700,6 +700,9 @@ function connectSocket() {
     const el = $('#touchState'); if (el) el.textContent = '💞 NYENTUH BARENG!';
     toast('💞 Kalian nyentuh bareng!');
   });
+  // batch 31: tangan suit pixel — mapping key emoji (dipakai server) ke sprite
+  const suitSprite = h => h === '✊' ? 'rock' : h === '✋' ? 'paper' : 'scissors';
+  window.suitHandHtml = (h, cls = 'suitpix') => `<img class="${cls}" src="/pixel/suit-${suitSprite(h)}.png" alt="${h}">`;
   socket.on('suit:invite', ({ from }) => {
     suitWaiting = true;
     ding();
@@ -716,7 +719,7 @@ function connectSocket() {
     // janken overlay — tangan goyang 3x "yo-ko-sho!" baru reveal, dua HP lihat bersamaan
     const ov = document.createElement('div'); ov.className = 'nobarOv';
     ov.innerHTML = `<div class="nobx"><b>✊✋✌️ SUIT!</b>
-      <div class="janken"><span class="jside"><img class="jmasc" src="${mascotFor(me.user, 'love')}" alt=""><span class="jhand me" id="jme">✊</span></span><span class="jvs">VS</span><span class="jside"><span class="jhand them" id="jthem">✊</span><img class="jmasc" src="${mascotFor(me.partner, 'love')}" alt=""></span></div>
+      <div class="janken"><span class="jside"><img class="jmasc" src="${mascotFor(me.user, 'love')}" alt=""><span class="jhand me" id="jme"><img class="suitpix big" src="/pixel/suit-rock.png" alt=""></span></span><span class="jvs">VS</span><span class="jside"><span class="jhand them" id="jthem"><img class="suitpix big" src="/pixel/suit-rock.png" alt=""></span><img class="jmasc" src="${mascotFor(me.partner, 'love')}" alt=""></span></div>
       <span class="nbn nbsub" id="jtxt">satu… dua… tiga!</span></div>`;
     document.body.appendChild(ov);
     if (G) {
@@ -725,8 +728,8 @@ function connectSocket() {
     }
     setTimeout(() => {
       if (!document.body.contains(ov)) return;
-      ov.querySelector('#jme').textContent = myHand || '✊';
-      ov.querySelector('#jthem').textContent = theirHand || '✊';
+      ov.querySelector('#jme').innerHTML = suitHandHtml(myHand || '✊', 'suitpix big');
+      ov.querySelector('#jthem').innerHTML = suitHandHtml(theirHand || '✊', 'suitpix big');
       ov.querySelector('#jtxt').innerHTML = `<span class="nbfinal nmed">${esc(msg)}</span>`;
       fxPop(ov.querySelector('.nbfinal'));
       ding('win');
@@ -1421,7 +1424,7 @@ function _showTab(tab, skipFx) {
       <div class="msect"><b><em class="ic">${icn('game')}</em> Main bareng</b>
         <div class="playgrid">
           <div class="playbox"><div class="pbt"><em class="ic">✊</em> Suit</div>
-            <div class="suitrow"><button class="suit" data-h="✊">✊</button><button class="suit" data-h="✋">✋</button><button class="suit" data-h="✌️">✌️</button></div>
+            <div class="suitrow"><button class="suit" data-h="✊"><img class="suitpix" src="/pixel/suit-rock.png" alt="batu"></button><button class="suit" data-h="✋"><img class="suitpix" src="/pixel/suit-paper.png" alt="kertas"></button><button class="suit" data-h="✌️"><img class="suitpix" src="/pixel/suit-scissors.png" alt="gunting"></button></div>
             <div class="muted" id="suitState" style="min-height:16px;font-size:11px"></div>
             <div class="muted" id="suitScore" style="font-size:10px"></div>
           </div>

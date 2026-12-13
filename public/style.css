@@ -3918,3 +3918,9 @@ nav button.on {
 [data-theme=night] .pmname b,[data-theme=night] .pmfed,[data-theme=night] .pmx{color:#e8e4d8}
 [data-theme=night] .pminput input{background:#1c2440;color:#e8e4d8;border-color:rgba(232,228,216,.3)}
 @media (prefers-reduced-motion:reduce){.petimg,.pmbig,.pethungry{animation:none}}
+
+/* tangan suit pixel — integer scaling crisp */
+.suitpix{width:40px;height:40px;image-rendering:pixelated;object-fit:contain;display:block;margin:0 auto}
+.suitpix.big{width:64px;height:64px}
+.suit{display:flex;align-items:center;justify-content:center;padding:4px}
+.jhand{font-size:0;line-height:0}
