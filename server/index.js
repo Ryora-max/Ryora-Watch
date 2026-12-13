@@ -1,4 +1,5 @@
 import express from 'express';
+import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import { store } from './store.js';
@@ -7,6 +8,7 @@ import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const webpush = createRequire(import.meta.url)('web-push');
 
 // Safety net — error transien (sync Turso ngelag, socket race) jangan boleh banting server.
@@ -77,6 +79,31 @@ const gitHead = () => {
   } catch { return 'x'; }
 };
 const deployVer = gitHead();
+
+// dbexport — transport seed migrasi Render + backup puller laptop.
+// Digembok DBEXPORT_KEY (env, 128-bit); key salah/absen = 404 polos supaya endpoint
+// tidak terlihat ada. VACUUM INTO snapshot sementara dulu — menyalin file db yang
+// sedang live apa adanya bisa menghasilkan copy korup (WAL belum ter-checkpoint).
+app.get('/api/dbexport', (req, res) => {
+  const key = process.env.DBEXPORT_KEY;
+  if (!key || req.query.key !== key) return res.status(404).end();
+  const tmp = 'data/.dbexport-tmp.db';
+  try {
+    store.exportSnapshot(tmp);
+    res.setHeader('content-type', 'application/octet-stream');
+    const s = fs.createReadStream(tmp);
+    s.on('error', () => { try { res.end(); } catch {} });
+    s.on('close', () => { try { fs.unlinkSync(tmp); } catch {} });
+    res.on('close', () => { try { s.destroy(); fs.unlinkSync(tmp); } catch {} });
+    s.pipe(res);
+    console.log('[dbexport] snapshot dikirim (' + (fs.statSync(tmp).size / 1048576).toFixed(1) + 'MB)');
+  } catch (e) {
+    try { fs.unlinkSync(tmp); } catch {}
+    console.log('[dbexport] gagal:', String(e.message || e).slice(0, 100));
+    if (!res.headersSent) res.status(500).end();
+  }
+});
+
 app.get('/healthz', (req, res) => res.type('text/plain').send('ok'));
 app.get('/sw.js', (req, res) => {
   const sw = fs.readFileSync('public/sw.js', 'utf8').replace(/const CACHE = '[^']*'/, `const CACHE = 'ryora-${deployVer}'`);
@@ -1878,4 +1905,23 @@ io.on('connection', (socket) => {
 // Port konflik = server lain udah megang — mati bersih biar watcher yang ngatur,
 // jangan jadi zombie tanpa port yang tetep nulis DB barengan.
 http.on('error', e => { if (e.code === 'EADDRINUSE') { console.log('[server] port ' + PORT + ' dipake — exit, biar watcher ngatur'); process.exit(1); } });
+
+// SIGTERM flush (Render: spin-down/deploy/restart semuanya graceful = sinyal ini) —
+// push mirror terakhir ke Turso sebelum mati supaya data menit-menit terakhir ikut selamat.
+// execFileSync SENGAJA blocking: saat shutdown loop memang mau dimatikan, dan flush harus
+// selesai sebelum exit. Di Windows dev tidak pernah ke-trigger (taskkill = terminate paksa).
+let dying = false;
+const flushExit = (sig) => {
+  if (dying) return; dying = true;
+  console.log('[server] ' + sig + ' — flush mirror terakhir sebelum mati');
+  try {
+    execFileSync(process.execPath, [fileURLToPath(new URL('./backup.cjs', import.meta.url))], {
+      env: { ...process.env }, stdio: 'inherit', timeout: 25000,
+    });
+  } catch (e) { console.log('[server] flush akhir gagal/kepotong:', String(e.message || e).slice(0, 100)); }
+  process.exit(0);
+};
+process.on('SIGTERM', () => flushExit('SIGTERM'));
+process.on('SIGINT', () => flushExit('SIGINT'));
+
 http.listen(PORT, () => console.log(`LYNX LIFE → http://localhost:${PORT}`));

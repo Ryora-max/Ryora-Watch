@@ -2,6 +2,7 @@ import Database from 'libsql';
 import { randomBytes, randomInt } from 'node:crypto';
 import { fork } from 'node:child_process';
 import { mkdirSync, existsSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 mkdirSync('data', { recursive: true });
 // ARSITEKTUR: SQLite lokal (couple.db) = PRIMARY — instant, robust, nol konflik.
@@ -172,7 +173,7 @@ if (useTurso) {
   const backup = () => {
     if (running) return;
     running = true;
-    const child = fork('server/backup.cjs', [], {
+    const child = fork(fileURLToPath(new URL('./backup.cjs', import.meta.url)), [], {
       env: { ...process.env },
       stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
     });
@@ -183,7 +184,7 @@ if (useTurso) {
     child.on('error', () => { running = false; clearTimeout(stuck); });
   };
   setTimeout(backup, 45000); // boot dulu, backup nyusul
-  setInterval(backup, 5 * 60 * 1000);
+  setInterval(backup, 2 * 60 * 1000);
 }
 
 const id = () => randomBytes(8).toString('hex');
@@ -191,6 +192,8 @@ const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ';
 const code = () => Array.from({ length: 3 }, () => ALPHA[randomInt(ALPHA.length)]).join('') + '-' + Array.from({ length: 3 }, () => ALPHA[randomInt(ALPHA.length)]).join('');
 
 export const store = {
+  // VACUUM INTO = snapshot konsisten walau db sedang live — dipakai endpoint dbexport.
+  exportSnapshot: (p) => { db.exec(`VACUUM INTO '${p}'`); },
   kvGet: (k) => db.prepare('SELECT v FROM kv WHERE k=?').get(k)?.v,
   kvSet: (k, v) => db.prepare('INSERT INTO kv (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').run(k, v),
   createUser: (name) => {
