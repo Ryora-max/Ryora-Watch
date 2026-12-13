@@ -3928,3 +3928,10 @@ nav button.on {
 /* wajah kartu memory pixel */
 .mempix{width:78%;height:78%;margin:11%;image-rendering:pixelated;object-fit:contain;display:block}
 .memcell{display:flex;align-items:center;justify-content:center;padding:0}
+
+/* pet delight: hati berdua-fed, zzz malam, tidur */
+.petlove{position:absolute;top:-4px;right:2px;width:14px;height:14px;image-rendering:pixelated;animation:petheartup 2.2s ease-in-out infinite}
+.petzzz{position:absolute;top:0;right:6px;font-family:'Press Start 2P',monospace;font-size:8px;color:#cfd8ff;opacity:0;animation:zzzfloat 2.6s ease-in-out infinite;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+.petzzz.z2{animation-delay:1.3s;font-size:6px;right:12px}
+@keyframes zzzfloat{0%{opacity:0;transform:translateY(4px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-10px) translateX(3px)}}
+.petimg.petsleep{animation:none;filter:brightness(.82) saturate(.85)}

@@ -2326,11 +2326,18 @@ function waterAnim(gs) {
     if (!g || g.error) return;
     window._petCache = g;
     const sz = PETSIZES[Math.min(3, g.stage || 0)];
-    spot.innerHTML = `<img class="petimg" src="/pixel/pet-${Math.min(3, g.stage || 0)}.png" alt="${esc(g.name)}" style="width:${sz}px;height:auto">${g.hungry ? '<span class="pethungry" title="lapar">🍖</span>' : ''}`;
+    const nightNow = document.documentElement.dataset.theme === 'night';
+    const bothFed = g.fedMe && g.fedPartner;
+    spot.innerHTML = `<img class="petimg${nightNow ? ' petsleep' : ''}" src="/pixel/pet-${Math.min(3, g.stage || 0)}.png" alt="${esc(g.name)}" style="width:${sz}px;height:auto">${g.hungry ? '<span class="pethungry" title="lapar">🍖</span>' : ''}${bothFed ? '<img class="petlove" src="/pixel/prop-heart.png" alt="" title="berdua sudah kasih makan hari ini">' : ''}${nightNow ? '<span class="petzzz" aria-hidden="true">z</span><span class="petzzz z2" aria-hidden="true">z</span>' : ''}`;
     spot.title = `${g.name} — ${g.stageName}`;
     if (!spot._wired) {
       spot._wired = 1;
-      spot.onclick = () => openPetModal();
+      spot.onclick = () => {
+        // hop senang dulu baru buka panel — terasa hidup
+        const im = spot.querySelector('.petimg');
+        if (im && !nightNow) { im.classList.remove('petjoy'); void im.offsetWidth; im.classList.add('petjoy'); }
+        setTimeout(openPetModal, nightNow ? 0 : 240);
+      };
     }
   };
   window.renderPetModal = function () {
