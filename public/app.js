@@ -590,6 +590,18 @@ function connectSocket() {
   socket.on('miss:sent', () => { navigator.vibrate?.(80); toast('💓 terkirim!'); refreshMissStat(); if (currentTab === 'miss') loadMissTab(); });
   // debounce — 5 write beruntun cuma 1 refresh, nggak fetch/render 5x
   let hcT = null;
+  // batch 28: pasangan nyiram tanaman — kebun terasa hidup dua arah
+  socket.on('garden:watered', (ev) => {
+    if (!ev || ev.uid === me?.user?.id) return; // siramanku sendiri (dari device lain) — diam saja
+    toast(`💧 ${esc(ev.by || 'dia')} baru nyiram tanaman kalian!`, 3600);
+    homeLast = null;
+    if (currentTab === 'home') {
+      const gs = document.getElementById('gStage');
+      if (gs) { try { waterAnim(gs); } catch {} }
+      clearTimeout(window._gwT);
+      window._gwT = setTimeout(() => { try { renderHome($('#view')); } catch {} }, 1600);
+    }
+  });
   socket.on('home:changed', () => {
     homeLast = null;
     clearTimeout(hcT);
@@ -2054,6 +2066,19 @@ function renderHomeBody(v, d) {
       </div>
       <div class="hdays">${icn('heart')}<b>${daysTogether()}</b><span>hari</span></div>
     </div>
+    ${(() => {
+      if (!me.pair.next_meet) return '';
+      const dd = Math.ceil((me.pair.next_meet - Date.now()) / 86400000);
+      if (dd < -1) return ''; // sudah lewat — anggap sudah ketemu, panel pensiun
+      const big = dd <= 0 ? 'HARI INI' : dd === 1 ? 'BESOK' : dd;
+      const sub = dd <= 0 ? 'ketemuannya hari ini — have fun kalian! 🤍' : dd === 1 ? 'hari lagi sampai kalian ketemu!' : 'hari lagi sampai kalian ketemu';
+      const dt = new Date(me.pair.next_meet).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+      return `<div class="hcard meetcard">
+        <img class="meetmasc" src="/couple-love.png" alt="">
+        <div class="meetinfo"><b class="meetnum">${big}</b><span class="meetsub">${sub}</span><span class="meetdate">${icn('pin', 'inline')}${dt}</span></div>
+        <span class="meetground" aria-hidden="true"></span>
+      </div>`;
+    })()}
     <div class="hcard"><div class="garden"><div class="gstage" id="gStage">🌱</div>
       <div class="ginfo"><div class="gstage-t" id="gName">Taman kalian</div>
       <div class="hsub" id="gSub">tumbuh bareng tiap interaksi 💜</div>
@@ -2082,9 +2107,10 @@ function renderHomeBody(v, d) {
     <div class="hchips">
       <div class="hchip">${icn('spark', 'inline')}${d.streak || 0} hari</div>
       <div class="hchip" title="hari di mana dua-duanya aktif">${icn('heart', 'inline')}${d.loveStreak || 0} bareng</div>
-      ${me.pair.next_meet ? `<div class="hchip" id="hNext">${icn('send', 'inline')}${(() => { const dd = Math.ceil((me.pair.next_meet - Date.now()) / 86400000); return dd > 0 ? dd + ' hari lagi' : 'ketemu hari ini!'; })()}</div>`
+      ${me.pair.next_meet ? '' // countdown sudah tampil besar di meetcard atas — slot chip dipakai fallback
         : next ? `<div class="hchip" id="hNext">${icn('clock', 'inline')}${new Date(next.start_time).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} ${esc(next.title.slice(0, 10))}</div>`
         : `<div class="hchip" id="hNext">${icn('gift', 'inline')}${nextMonthsary().days} hari → monthsary</div>`}
+      ${me.pair.next_meet ? `<div class="hchip" id="hNext">${icn('gift', 'inline')}${nextMonthsary().days} hari → monthsary</div>` : ''}
       ${bdayChip}
       <div class="hchip" id="hAsk">${icn('camera', 'inline')}lagi apa?</div>
       <div class="hchip" id="hWrap2">${icn('chart', 'inline')}rekap</div>
@@ -2202,7 +2228,7 @@ function renderHomeBody(v, d) {
     await api('/react', { method: 'POST', body: { type: row.dataset.t, tid, emoji: on ? b.dataset.e : null } });
     renderHome(v);
   });
-  $('#hNext').onclick = () => { document.querySelectorAll('nav button').forEach(x => x.classList.remove('on')); document.querySelector('[data-t="sched"]').classList.add('on'); show('sched'); };
+  const hNx = $('#hNext'); if (hNx) hNx.onclick = () => { document.querySelectorAll('nav button').forEach(x => x.classList.remove('on')); document.querySelector('[data-t="sched"]').classList.add('on'); show('sched'); };
 
   const ansBtn = $('#hansBtn');
   if (ansBtn) {

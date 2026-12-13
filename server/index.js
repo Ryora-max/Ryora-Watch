@@ -688,6 +688,9 @@ app.post('/api/garden/water', auth, (req, res) => {
   w.log[req.user.id] = new Date().toISOString();
   w.total += 1;
   store.kvSet('water:' + req.user.pair_id, JSON.stringify(w));
+  // batch 28: kebun terasa hidup — pasangan TAHU kamu baru nyiram (socket live + push)
+  io.to(req.user.pair_id).emit('garden:watered', { by: req.user.name, uid: req.user.id, total: w.total });
+  pushPartner(req.user, { title: '🌱 LYNX LIFE', body: `${req.user.name} baru nyiram tanaman kalian 💧`, tag: 'water' });
   res.json({ ok: true, total: w.total });
 });
 // galeri — semua media kalian (memori, chat, foto harian, pin) satu tempat

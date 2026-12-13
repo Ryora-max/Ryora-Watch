@@ -3798,3 +3798,59 @@ nav button.on {
 [data-theme="night"] #missBig .hb, [data-theme="night"] #missBig img {
   filter: drop-shadow(0 0 10px rgba(255, 120, 150, .45));
 }
+
+/* ================================================================
+   BATCH 28 — meetcard: countdown ketemu besar di home.
+   Maskot couple berdiri di petak tanah dalam kartu (disiplin frame),
+   angka pixel besar rose, tanggal kecil di bawahnya.
+   ================================================================ */
+.meetcard {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  gap: 14px !important;
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 30px !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--parch, #f5e6c8) 82%, #f2b8c8), var(--parch, #f5e6c8)) !important;
+}
+.meetmasc {
+  width: 84px;
+  height: auto;
+  image-rendering: pixelated;
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  align-self: flex-end;
+  margin-bottom: -2px;
+}
+.meetinfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-bottom: 6px; position: relative; z-index: 2; }
+.meetnum {
+  font-family: 'Press Start 2P', 'Fredoka', sans-serif;
+  font-size: 26px;
+  color: #c94f6d;
+  line-height: 1.15;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, .6);
+}
+.meetsub { font-size: 12.5px; font-weight: 700; color: #6b4a3a; }
+.meetdate { font-size: 11px; color: #8a6a52; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+.meetground {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 18px;
+  background: url('/pixel/prop-grassblock.png') repeat-x left bottom / auto 18px;
+  image-rendering: pixelated;
+  z-index: 1;
+}
+[data-theme="night"] .meetcard {
+  background: linear-gradient(180deg, color-mix(in srgb, #4a3520 78%, #7a3a50), #453018) !important;
+}
+[data-theme="night"] .meetnum { color: #f08ca8; text-shadow: 0 2px 0 rgba(0, 0, 0, .4); }
+[data-theme="night"] .meetsub { color: #e8cfa8; }
+[data-theme="night"] .meetdate { color: #b89a78; }
+[data-theme="night"] .meetground { filter: brightness(.55) saturate(.85); }
+/* hari-H: detak halus — finite-attention friendly, mati di reduced-motion */
+@media (prefers-reduced-motion: no-preference) {
+  .meetnum { animation: meetbeat 2.4s ease-in-out infinite; }
+  @keyframes meetbeat { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.06); } 24% { transform: scale(1); } }
+}
