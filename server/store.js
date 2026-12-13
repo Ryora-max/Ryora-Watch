@@ -378,6 +378,7 @@ export const store = {
   moodWeek: (pairId, since) => db.prepare('SELECT user_id, mood, ts FROM mood_log WHERE pair_id=? AND ts>? ORDER BY ts').all(pairId, since),
   suitAdd: (pairId, winnerId, game = 'suit') => db.prepare('INSERT INTO suit_results (pair_id,winner_id,game,ts) VALUES (?,?,?,?)').run(pairId, winnerId, game, Date.now()),
   suitStats: (pairId) => db.prepare('SELECT winner_id, COUNT(*) n FROM suit_results WHERE pair_id=? GROUP BY winner_id').all(pairId),
+  suitStatsByGame: (pairId) => db.prepare('SELECT game, winner_id, COUNT(*) n FROM suit_results WHERE pair_id=? GROUP BY game, winner_id').all(pairId),
   scoreWeek: (pairId, since) => db.prepare('SELECT game, winner_id, COUNT(*) n FROM suit_results WHERE pair_id=? AND ts>? GROUP BY game, winner_id').all(pairId, since),
 
   // --- tempat favorit ---

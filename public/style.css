@@ -2512,7 +2512,7 @@ nav button.on {
    ================================================================ */
 
 /* --- A. TOMBOL VOXEL MENYELURUH di semua konten --- */
-#view button:not(.iconbtn):not(.cpbtn):not(.tswatch):not(.nx):not(.expdel):not(.stkpick):not(.dw-item):not(.mood):not(.xoxo-cell):not(.memcard):not(nav button) {
+#view button:not(.iconbtn):not(.cpbtn):not(.tswatch):not(.nx):not(.expdel):not(.stkpick):not(.dw-item):not(.mood):not(.xoxo-cell):not(.memcard):not(.calday):not(nav button) {
   border: 2.5px solid #5e3a24 !important;
   border-radius: 8px !important;
   box-shadow: 0 3px 0 rgba(74,58,44,.35), inset 0 2px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.13) !important;
@@ -2990,7 +2990,7 @@ nav button.on {
    ================================================================ */
 
 /* primary non-ghost: rose solid voxel dengan highlight atas — bukan glossy */
-#view button:not(.iconbtn):not(.cpbtn):not(.tswatch):not(.nx):not(.expdel):not(.stkpick):not(.dw-item):not(.mood):not(.xoxo-cell):not(.memcard):not(.ghost):not(.chip):not(nav button):not(.segtoggle button):not(.sbtn):not(.randbtn):not(.tttc):not(.suit):not(.tod):not(.memcell):not(.qopt):not(.care):not(#missBig),
+#view button:not(.iconbtn):not(.cpbtn):not(.tswatch):not(.nx):not(.expdel):not(.stkpick):not(.dw-item):not(.mood):not(.xoxo-cell):not(.memcard):not(.calday):not(.ghost):not(.chip):not(nav button):not(.segtoggle button):not(.sbtn):not(.randbtn):not(.tttc):not(.suit):not(.tod):not(.memcell):not(.qopt):not(.care):not(#missBig),
 .chatmodal button:not(.ghost):not(.iconbtn), .modal-in button:not(.ghost):not(.iconbtn) {
   background: linear-gradient(180deg,#e87a96 0%,#d45f7e 100%) !important;
   color: #fff !important;
@@ -3730,3 +3730,43 @@ nav button.on {
 /* batch 25: geocard pindah ke flow .mapstrips — tidak lagi absolute menimpa tombol geo.
    Di dalam kolom strips dia static, full width, dan bisa di-tap (parent pointer-events:none). */
 .mapstrips .geocard { position: static !important; left: auto; right: auto; top: auto; max-width: none; margin: 0; pointer-events: auto; z-index: auto; }
+
+/* ================================================================
+   BATCH 26 — kalender: sel petak parchment, BUKAN tombol salmon.
+   .calday sekarang dikecualikan dari chain #view button di atas;
+   style-nya didefinisikan penuh di sini. Grid minmax(0,1fr) supaya
+   7 kolom tidak pernah overflow (min-content discipline batch 24).
+   ================================================================ */
+.calgrid { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; gap: 5px !important; }
+.calday {
+  min-width: 0 !important;
+  background: color-mix(in srgb, var(--parch, #f5e6c8) 55%, transparent) !important;
+  border: 2px solid rgba(118, 78, 45, .32) !important;
+  border-radius: 6px !important;
+  box-shadow: 0 2px 0 rgba(74, 58, 44, .18) !important;
+  color: var(--ink, #4a3540) !important;
+  font-family: 'Quicksand', sans-serif !important;
+  font-weight: 700;
+  font-size: 13px;
+  text-shadow: none !important;
+  padding: 0 !important;
+}
+.calday:active { transform: translateY(1px) !important; }
+/* hari ini = petak daun (tetap, sudah ada di atas) — perkuat bayangan voxel halus */
+.calday.today { box-shadow: 0 2px 0 rgba(46, 80, 20, .4) !important; font-weight: 800 !important; }
+/* ada jadwal: tint daun parchment + titik */
+.calday.has { border-color: rgba(110, 158, 60, .55) !important; }
+.calday i { border-radius: 1px; }
+[data-theme="night"] .calday {
+  background: rgba(90, 70, 45, .3) !important;
+  border-color: rgba(200, 160, 110, .3) !important;
+  color: #e8d5b0 !important;
+}
+[data-theme="night"] .calday.today { color: #eaf5d0 !important; }
+
+/* batch 26b: deskripsi di atas tile berwarna — var(--dim) di atas coklat/gold/ungu tak terbaca.
+   Pakai cream terang + shadow halus; judul <b> sudah putih dari rule tile. */
+#view .randbtn i, #view .sbtn i, #view .randbtn span > i {
+  color: rgba(255, 244, 220, .92) !important;
+  text-shadow: 0 1px 0 rgba(40, 20, 10, .4) !important;
+}

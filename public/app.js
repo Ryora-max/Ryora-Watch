@@ -1084,7 +1084,7 @@ function missTap() {
 async function loadMissTab() {
   const [s, hist, suit] = await Promise.all([api('/miss/stats'), api('/miss/history'), api('/suit/stats')]);
   const sc = $('#suitScore');
-  if (sc && suit) sc.textContent = (suit.me || suit.them || suit.draw) ? `skor: kamu ${suit.me} · ${pname()} ${suit.them}${suit.draw ? ' · seri ' + suit.draw : ''}` : '';
+  if (sc && suit) { const g = suit.suit; sc.textContent = g ? `skor: kamu ${g.w} · ${pname()} ${g.l}${g.d ? ' · seri ' + g.d : ''}` : ''; }
   const st = $('#missStats');
   if (st) {
     const z = n => n ? '' : ' class="zero"';

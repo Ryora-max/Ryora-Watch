@@ -856,11 +856,19 @@ app.post('/api/quiz/guess', auth, (req, res) => {
 });
 
 app.get('/api/suit/stats', auth, (req, res) => {
-  if (!req.user.pair_id) return res.json({ me: 0, them: 0, draw: 0 });
-  const partner = store.partnerOf(req.user);
-  const rows = store.suitStats(req.user.pair_id);
-  const n = (id) => rows.find(r => r.winner_id === id)?.n || 0;
-  res.json({ me: n(req.user.id), them: partner ? n(partner.id) : 0, draw: n('draw') });
+  if (!req.user.pair_id) return res.json({});
+  // shape per-game {suit:{w,l,d},ttt:{...}} — w/l dari sudut pandang peminta.
+  // DULU flat {me,them,draw} agregat SEMUA game: statgrid selalu 0-0 (baca ss[g] tak pernah ada)
+  // dan skor panel suit menampilkan total semua game, bukan suit.
+  const rows = store.suitStatsByGame(req.user.pair_id);
+  const out = {};
+  for (const r of rows) {
+    const g = out[r.game] ||= { w: 0, l: 0, d: 0 };
+    if (r.winner_id === req.user.id) g.w = r.n;
+    else if (r.winner_id === 'draw') g.d = r.n;
+    else g.l = r.n;
+  }
+  res.json(out);
 });
 
 app.get('/api/activity', auth, (req, res) => {
