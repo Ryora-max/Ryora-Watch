@@ -2094,11 +2094,11 @@ function renderHomeBody(v, d) {
         <span class="meetground" aria-hidden="true"></span>
       </div>`;
     })()}
-    <div class="hcard"><div class="garden"><div class="gstage" id="gStage">🌱</div>
+    <div class="hcard"><div class="garden"><div class="gstage" id="gStage"><div class="petspot" id="petSpot" role="button" aria-label="peliharaan kalian"></div></div>
       <div class="ginfo"><div class="gstage-t" id="gName">Taman kalian</div>
       <div class="hsub" id="gSub">tumbuh bareng tiap interaksi 💜</div>
       <div class="gbar"><i id="gBar" style="width:0%"></i></div></div>
-      <div class="petspot" id="petSpot" role="button" aria-label="peliharaan kalian"></div></div></div>
+      </div></div>
     ${!partnerOnline && partnerSeen && (Date.now() - partnerSeen) > 24 * 3600e3 && localStorage.cw_nudge !== todayKey() ? `
     <div class="hcard nudge"><span>🥺 ${esc(pname())} udah <b>${agoText(partnerSeen)}</b> nggak mampir — kangenin yuk?</span>
       <button id="nudgeBtn" class="mini">${icn('heart', 'inline')}Kangenin</button><b id="nudgeX" class="nx">×</b></div>` : ''}
@@ -2296,7 +2296,9 @@ function waterAnim(gs) {
     const nm = STAGES[g.stage] || STAGES[0];
     const st = Math.min(5, Math.max(0, g.stage || 0));
     const gs = $('#gStage');
-    gs.innerHTML = `<img class="gplant" src="/pixel/plant-${st}.png" alt="${nm}">`;
+    let pl = gs.querySelector('.gplant');
+    if (!pl) { gs.innerHTML = ''; pl = document.createElement('img'); pl.className = 'gplant'; pl.alt = nm; gs.prepend(pl); const ps = document.createElement('div'); ps.className = 'petspot'; ps.id = 'petSpot'; ps.setAttribute('role', 'button'); gs.appendChild(ps); window.refreshPet && refreshPet(); }
+    pl.src = `/pixel/plant-${st}.png`; pl.alt = nm;
     $('#gName').textContent = `${nm} — Lv ${g.level}`;
     $('#gSub').textContent = g.level >= 10 ? 'taman kalian subur banget! 💜' : (g.wateredMe ? `${g.xp} momen · sudah disiram hari ini 🌱` : `${g.xp} momen · ketuk tanaman untuk menyiram 💧`);
     $('#gBar').style.width = g.pct + '%';
@@ -2747,7 +2749,7 @@ function ultaOpen() {
   ultaSync(s, el);
 }
 // ---------- animasi bidak + dadu ular tangga ----------
-const ULDFACE = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+const ULDFACE = [1,2,3,4,5,6].map(n => `<img class="uldieimg" src="/pixel/die-${n}.png" alt="${n}">`);
 let ultaShown = {};   // uid -> sel yang sedang TERLIHAT di board
 let ultaTL = {};      // uid -> timeline gsap aktif
 let ultaLastSeen = null; // JSON roll terakhir yang sudah dianimasikan

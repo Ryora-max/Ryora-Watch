@@ -3635,9 +3635,6 @@ nav button.on {
 [data-theme="night"][data-wx="storm"] body::before { opacity: .06; }
 /* petak kebun ikut basah/terang sesuai cuaca */
 .garden .gplant { position: relative; z-index: 2; }
-.garden.wxg-clear #gStage { background: linear-gradient(180deg,#b2e681 0%,#8bc454 55%,#9a6c3f 56%,#7c5230 100%) !important; }
-.garden.wxg-cloud #gStage, .garden.wxg-fog #gStage { background: linear-gradient(180deg,#96c76d 0%,#75aa4c 55%,#8a5f39 56%,#704929 100%) !important; }
-.garden.wxg-rain #gStage, .garden.wxg-storm #gStage { background: linear-gradient(180deg,#86b95f 0%,#639845 55%,#68472d 56%,#51331d 100%) !important; }
 .garden.wxg-rain #gStage::after, .garden.wxg-storm #gStage::after {
   content: ''; position: absolute; z-index: 1; left: 8px; right: 8px; bottom: 5px; height: 7px;
   background: linear-gradient(90deg, transparent 0 7%, rgba(100,164,220,.76) 7% 42%, transparent 42% 52%, rgba(100,164,220,.76) 52% 93%, transparent 93%);
@@ -3646,8 +3643,7 @@ nav button.on {
   content: ''; position: absolute; z-index: 1; left: 6px; right: 6px; bottom: 5px; height: 7px;
   background: linear-gradient(90deg, rgba(248,252,252,.9) 0 38%, transparent 38% 48%, rgba(248,252,252,.9) 48% 100%);
 }
-[data-theme="night"] .garden.wxg-clear #gStage { background: linear-gradient(180deg,#48662c 0%,#354d1e 55%,#54391f 56%,#3f2a15 100%) !important; }
-[data-theme="night"] .garden.wxg-cloud #gStage, [data-theme="night"] .garden.wxg-fog #gStage { background: linear-gradient(180deg,#394f25 0%,#2c3f1b 55%,#4b331e 56%,#392414 100%) !important; }
+[data-theme="night"] [data-theme="night"] .garden.wxg-cloud #gStage, [data-theme="night"] .garden.wxg-fog #gStage { background: linear-gradient(180deg,#394f25 0%,#2c3f1b 55%,#4b331e 56%,#392414 100%) !important; }
 [data-theme="night"] .garden.wxg-rain #gStage, [data-theme="night"] .garden.wxg-storm #gStage { background: linear-gradient(180deg,#314722 0%,#263819 55%,#3d2919 56%,#2d1c10 100%) !important; }
 [data-theme="night"] .garden.wxg-rain #gStage::after, [data-theme="night"] .garden.wxg-storm #gStage::after { opacity: .58; }
 /* ikon cuaca di chip memakai sprite pixel, bukan emoji OS */
@@ -3935,3 +3931,42 @@ nav button.on {
 .petzzz.z2{animation-delay:1.3s;font-size:6px;right:12px}
 @keyframes zzzfloat{0%{opacity:0;transform:translateY(4px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-10px) translateX(3px)}}
 .petimg.petsleep{animation:none;filter:brightness(.82) saturate(.85)}
+
+/* ===== pixel-art overhaul: garden scene + dadu + suit ===== */
+/* gstage jadi scene strip — rumput di atas, tanah di bawah; pet berdiri di dalamnya */
+.gstage { width:128px !important; height:66px !important; border-radius:14px !important; font-size:0 !important;
+  background:linear-gradient(180deg,#b2e681 0%,#8bc454 52%,#9a6c3f 53%,#7c5230 100%) !important;
+  animation:none !important; position:relative !important; overflow:hidden !important; }
+[data-theme=night] .gstage { background:linear-gradient(180deg,#4a6b3a 0%,#38532e 52%,#5a4128 53%,#42301d 100%) !important; }
+.gplant { position:absolute !important; left:12px !important; bottom:4px !important; width:44px !important; height:44px !important;
+  object-fit:contain; image-rendering:pixelated; margin-top:0 !important; z-index:2; }
+/* pet di tanah kanan scene */
+.petspot { position:absolute !important; right:6px !important; bottom:2px !important; width:44px !important; height:44px !important;
+  margin-left:0 !important; z-index:3; }
+.petimg { width:40px !important; }
+/* dadu pixel di ular tangga — buang frame kotak unicode, img sudah lengkap */
+.uldie { background:none !important; box-shadow:none !important; width:auto !important; height:auto !important; border-radius:0 !important; }
+.uldieimg { width:52px; height:52px; image-rendering:pixelated; display:block; filter:drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+/* suit pixel tetap crisp di semua ukuran */
+.suitpix { image-rendering:pixelated; }
+
+
+/* ===== garden scene terkonsolidasi: langit 0-44%, rumput 45-52%, tanah 53-100% ===== */
+/* siang cerah (default) */
+.garden #gStage, .garden.wxg-clear #gStage { height:84px !important; background:
+  linear-gradient(180deg,#9fd8f8 0%,#c8ecff 44%,#7ec850 45%,#5da83c 52%,#8a5f39 53%,#6b4527 100%) !important; }
+/* berawan/kabut — langit kelabu */
+.garden.wxg-cloud #gStage, .garden.wxg-fog #gStage { background:
+  linear-gradient(180deg,#b8c8d2 0%,#d4e0e6 44%,#6fae48 45%,#56953a 52%,#7d5734 53%,#62401f 100%) !important; }
+/* hujan/badai — langit gelap */
+.garden.wxg-rain #gStage, .garden.wxg-storm #gStage { background:
+  linear-gradient(180deg,#5a7086 0%,#7a90a4 44%,#5a9440 45%,#467a30 52%,#6a4a2c 53%,#503618 100%) !important; }
+/* salju — langit pucat, rumput memutih */
+.garden.wxg-snow #gStage { background:
+  linear-gradient(180deg,#d8e8f4 0%,#eef6fc 44%,#c8e0c0 45%,#a8c89e 52%,#8a6a48 53%,#6b4c30 100%) !important; }
+/* malam — semua weather: langit indigo berbintang implisit (kunang2 tetap hidup) */
+[data-theme=night] .garden #gStage { background:
+  linear-gradient(180deg,#1c2450 0%,#2c3a6e 44%,#3d6030 45%,#2e4a26 52%,#4a3420 53%,#332412 100%) !important; }
+/* tanaman & pet berdiri di garis permukaan tanah */
+#gStage .gplant { bottom:36px !important; width:42px !important; height:42px !important; left:14px !important; }
+#gStage .petspot { bottom:32px !important; }
