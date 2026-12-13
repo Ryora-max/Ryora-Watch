@@ -78,7 +78,9 @@ const gitHead = () => {
     return (packed.split('\n').find(l => l.trimEnd().endsWith(' ' + m[1])) || '').trim().slice(0, 7) || 'x';
   } catch { return 'x'; }
 };
-const deployVer = gitHead();
+// Railway injects RAILWAY_GIT_COMMIT_SHA per-deploy (image tak menyertakan .git).
+// Tanpa fallback ini cache SW selalu 'ryora-x' → user tak pernah terima update visual.
+const deployVer = (process.env.RAILWAY_GIT_COMMIT_SHA || process.env.RAILWAY_GIT_COMMIT || '').slice(0, 7) || gitHead();
 
 // dbexport — transport seed migrasi Render + backup puller laptop.
 // Digembok DBEXPORT_KEY (env, 128-bit); key salah/absen = 404 polos supaya endpoint
