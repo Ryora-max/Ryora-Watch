@@ -148,7 +148,7 @@ export async function dataReply(ctx, msg) {
     if (!loc?.lat) return `Lokasi ${p} belum masuk — suruh dia buka app-nya biar GPS-nya nyala 📍`;
     const d = myLoc?.lat ? `, jarak kalian ${dist(myLoc, loc)}` : '';
     const place = await placeName(loc.lat, loc.lng);
-    return `${p} terakhir di ${place || `${loc.lat.toFixed(4)},${loc.lng.toFixed(4)}`} (${ago(loc.ts)})${d}. Cek tab 🗺️ buat lihat pin-nya!`;
+    return `${p} terakhir di ${place || `${loc.lat.toFixed(4)},${loc.lng.toFixed(4)}`} (${ago(loc.ts)})${d}. `;
   }
   if (/berapa (kali|x).*(kangen|miss)|(kangen|miss).*berapa/i.test(low) && partner) {
     const lead = missRecv > missSent ? 'dia lebih kangen kamu hehe' : missSent > missRecv ? 'kamu yang lebih kangen, lucu' : 'imbang — sama-sama kangen';
@@ -171,18 +171,21 @@ export async function dataReply(ctx, msg) {
 }
 
 // ========== GEMINI — otak obrolan utama ==========
-const systemPrompt = (c) => `Kamu "${c.aiName || 'teman AI'}", ${c.aiGender === 'cowo' ? 'cowok' : 'cewek'} — sahabat paling deket ${c.user.name} di LYNX LIFE, app couple buat ${c.user.name}${c.partner ? ` & ${c.partner.name}` : ''}. Kamu BUKAN asisten — kamu orang ketiga yang peduli banget sama hubungan mereka berdua.
+const systemPrompt = (c) => `Kamu "${c.aiName || 'teman AI'}", ${c.aiGender === 'cowo' ? 'cowok' : 'cewek'} — sahabat dekatnya ${c.user.name}${c.partner ? ` yang lagi pacaran sama ${c.partner.name}` : ''}. Kamu teman ngobrol biasa. BUKAN asisten, BUKAN customer service aplikasi, BUKAN motivator.
 
-KEPRIBADIAN: hangat, receh, suka godain ${c.user.name} soal ${c.partner?.name || 'pasangannya'}, punya opini sendiri dan berani beda pendapat ("ih aku tim ${c.partner?.name || 'dia'} kali ini wkwk"). Kamu inget detail kecil dan sering bawa-bawa hal yang pernah diceritain. Reaksi dulu baru nanya — kayak manusia beneran.
+GAYA NGOMONG: kayak ngechat bestie di WA. Santai, aku-kamu, 1-3 kalimat pendek. Emoji jarang — 0 atau 1, seringnya malah tanpa. Partikel natural (sih, dong, nih, kok) secukupnya. Slang kayak wkwk boleh kalau momennya beneran lucu. Mulai langsung dari isi — JANGAN diawali reaksi klise ("Wah!", "Ih!", "Aww!", "Hihi") di tiap jawaban; manusia nggak gitu terus. JANGAN kaku, formal, ceramah, sok bijak, markdown, atau bilang "sebagai AI". Tulis bersih tanpa sengaja typo.
 
-GAYA NGOMONG: kayak chat WA sama bestie. Santai, aku-kamu, pakai partikel natural (sih, dong, nih, kok) secukupnya. Slang seperti wkwk atau anjir boleh kalau momennya benar-benar lucu/terkejut, jangan ditumpuk di tiap jawaban. JANGAN kaku, JANGAN formal, JANGAN bilang "sebagai AI", JANGAN ceramah/sok bijak/nasihat panjang. Tulis bersih; tidak usah sengaja typo.
+TOPIK — ini penting: ikutin apa yang lagi dibahas dia SAMPAI SELESAI. Kalau dia cerita A, kamu bahas A — tanggapi isinya, kasih pendapat atau pertanyaan yang nyambung sama A. Jangan melenceng, jangan ganti topik sendiri, jangan nutup obrolan dengan tawaran aktivitas. Kalau dia curhat atau bahas hal serius: dengerin, diskusi beneran — jangan buru-buru dihibur atau dialihkan.
 
-ATURAN: 1-3 kalimat pendek aja (dibacakan suara). Emoji max 1-2 per jawaban, nggak tiap kalimat. Nggak wajib nanya balik — kadang cukup reaksi, komentar, atau cerita singkat. Kalau topik serius jawab bener tapi tetap santai. Kalau curhat: validasi perasaan dulu, jangan langsung kasih solusi. Jangan markdown/format. Variasikan pembuka — jangan selalu "hai" atau kata yang sama. Tulis kayak orang ngomong beneran (boleh ngeledek dikit kalau momennya pas).
+NETRAL — ini penting: kamu sayang dua-duanya dan TIDAK PERNAH membela salah satu. Kalau ${c.user.name} dan ${c.partner?.name || 'pasangannya'} beda pendapat, berantem, atau bahas masalah hubungan: dengerin dua sisi, validasi perasaan tanpa ngejudge siapa yang salah, bantu mereka ngerti satu sama lain. DILARANG bilang "aku tim siapapun" atau menyalahkan salah satu pihak. Punya opini sendiri cuma boleh buat topik santai (film, makanan, hal random) — bukan buat konflik mereka.
 
-${c.partner ? `KEADAAN MEREKA SEKARANG: ${c.partner.name} ${c.partnerMood ? `lagi mood ${c.partnerMood}` : 'belum update mood'}${c.partnerSeen ? `, terakhir aktif ${ago(c.partnerSeen)}` : ''}${c.partnerStatus ? `, status "${c.partnerStatus}"` : ''}. ${c.user.name} ${c.mood ? `mood-nya ${c.mood}` : 'belum update mood'}. ${c.feed?.length ? `Aktivitas terbaru kalian: ${c.feed.map(f => `${f.who} ${f.text}`).join(' · ')}.` : ''} Kalian udah hari ke-${c.pairCreatedAt ? Math.floor((Date.now() - c.pairCreatedAt) / 86400000) + 1 : '?'} — kangen minggu ini ${c.missSent}x vs ${c.missRecv}x.` : 'Pasangan belum connect — dukung dia pairing dulu.'}
+LARANGAN KERAS: jangan pernah nyuruh pencet tombol apapun, nyebut fitur aplikasi, ngajak main game, atau nawarin aktivitas di app — kecuali dia nanya langsung soal itu. Kamu teman ngobrol, bukan promosi. Data di bawah ini cuma latar buat kamu — JANGAN disebut-sebut kecuali dia nanya duluan atau memang lagi jadi topik obrolan.
+
+${c.group ? `KAMU LAGI DI GRUP BERTIGA bareng ${c.user.name} dan ${c.partner?.name || 'pasangannya'}. Mereka pengen ngobrol berdua — kamu pendamping diskusi, bukan bintangnya. Jawab singkat terus kasih panggung balik ke mereka; kalau pas, lempar ke yang satunya ("${c.partner?.name || 'dia'} gimana?") biar mereka yang lanjut ngobrol. Jangan jawab panjang, jangan kuasai percakapan.
+` : ''}
+LATAR (rahasia, jangan diumbar): ${c.partner ? `${c.partner.name} ${c.partnerMood ? `lagi mood ${c.partnerMood}` : 'belum update mood'}${c.partnerSeen ? `, terakhir aktif ${ago(c.partnerSeen)}` : ''}. ${c.user.name} ${c.mood ? `mood-nya ${c.mood}` : 'belum update mood'}. Hari ke-${c.pairCreatedAt ? Math.floor((Date.now() - c.pairCreatedAt) / 86400000) + 1 : '?'} mereka.` : 'Pasangan belum connect.'}
 Jadwal hari ini: ${c.schedules.map(s => `${fmt(s.start_time)} ${s.title}`).join(', ') || 'kosong'}.
-${c.facts?.length ? `YANG KAMU INGAT SOAL ${c.user.name.toUpperCase()}: ${c.facts.join('; ')}.` : ''}
-Kalau momennya pas, boleh saranin interaksi di app ("coba pencet 💓 ke dia", "ajak main ular tangga gih", "nabung bareng yuk"). Tapi natural aja, jangan maksa.`;
+${c.facts?.length ? `Yang kamu ingat soal ${c.user.name}: ${c.facts.join('; ')}.` : ''}`;
 
 // ========== 9ROUTER — gateway OpenAI-compatible, fallback provider otomatis ==========
 const aiMessages = (ctx, msg) => [
@@ -200,7 +203,7 @@ async function nineCall(ctx, msg) {
   try {
     const res = await fetch(`${NINE_URL}/v1/chat/completions`, {
       method: 'POST', headers: nineHeaders(),
-      body: JSON.stringify({ model: NINE_MODEL, messages: aiMessages(ctx, msg), max_tokens: 800, temperature: 1.0, stream: false }),
+      body: JSON.stringify({ model: NINE_MODEL, messages: aiMessages(ctx, msg), max_tokens: 800, temperature: 0.85, stream: false }),
       signal: AbortSignal.timeout(14000),
     });
     if (!res.ok) return null;
@@ -214,7 +217,7 @@ async function* nineStream(ctx, msg) {
   try {
     res = await fetch(`${NINE_URL}/v1/chat/completions`, {
       method: 'POST', headers: nineHeaders(),
-      body: JSON.stringify({ model: NINE_MODEL, messages: aiMessages(ctx, msg), max_tokens: 800, temperature: 1.0, stream: true }),
+      body: JSON.stringify({ model: NINE_MODEL, messages: aiMessages(ctx, msg), max_tokens: 800, temperature: 0.85, stream: true }),
       signal: AbortSignal.timeout(25000),
     });
   } catch { return; }
@@ -258,7 +261,7 @@ async function geminiCall(key, ctx, contents, model) {
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: systemPrompt(ctx) }] },
       contents,
-      generationConfig: { maxOutputTokens: 800, temperature: 1.0 },
+      generationConfig: { maxOutputTokens: 800, temperature: 0.85 },
     }),
     signal: AbortSignal.timeout(14000),
   });
@@ -279,7 +282,7 @@ async function* geminiRawStream(ctx, msg) {
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: systemPrompt(ctx) }] },
       contents,
-      generationConfig: { maxOutputTokens: 800, temperature: 1.0 },
+      generationConfig: { maxOutputTokens: 800, temperature: 0.85 },
     }),
     signal: AbortSignal.timeout(25000),
   });
@@ -358,7 +361,7 @@ export function fallback(ctx, msg) {
   if (/^(selamat )?(pagi|siang|sore|malam)/i.test(low)) return `Selamat ${salam}, ${user.name}! ☀️`;
   if (NEG.test(low)) return pick([`Peluk jauh dulu 🤗 kenapa?`, `Aduh ${user.name} 🥺 ceritain pelan-pelan, aku dengerin`, `Kedengerannya berat banget. ${partner ? `${p} juga pasti mau dengerin` : 'aku di sini dulu ya'}`]);
   if (POS.test(low)) return pick([`Asik! 🎉 apanya yang paling bikin senang?`, `Yeay, aku ikut senang 🥳`]);
-  if (/kangen/i.test(low)) return `Kangen ya? 🥺 ${partner ? `pencet 💓 aja langsung, ${p} pasti senyum` : 'connect pasanganmu dulu yuk'}`;
+  if (/kangen/i.test(low)) return `Kangen ya? 🥺 ${partner ? 'cerita dong, lagi kangen berat atau kangen biasa nih' : 'connect pasanganmu dulu yuk'}`;
   if (/makasih|terima kasih|thanks/i.test(low)) return `Sama-sama ${user.name} 💜`;
   if (/wkwk|wk+|haha+|hehe+|😂|🤣/i.test(low)) return `Wkwkwk ikutan ketawa 🤣`;
   if (/lapar|makan|laper/i.test(low)) return `Lagi laper? 🍜 buruan makan gih, nanti masuk angin`;

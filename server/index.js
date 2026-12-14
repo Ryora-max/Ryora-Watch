@@ -1438,6 +1438,7 @@ const lastMiss = new Map();
 const geoDebounce = new Map(); // userId:pin -> ts terakhir notif geofence
 const touching = new Set(); // userId yang lagi tahan sentuh
 const suitPicks = new Map(); // pairId -> {userId: {hand, ts}}
+const todRecent = new Map(); // pairId:mode -> idx baru-baru ini (anti-repeat)
 const TOD_TRUTH = [
   'Hal pertama yang bikin kamu jatuh cinta sama dia?',
   'Kebiasaan dia yang diam-diam kamu gemesin?',
@@ -1454,6 +1455,41 @@ const TOD_TRUTH = [
   'Kapan kamu paling kangen dia? Ceritain momennya.',
   'Hal kecil dari dia yang selalu bikin kamu senyum?',
   'Kalau bisa hidup di mana aja bareng dia, di mana?',
+  'Hal yang pengen banget kamu lakuin bareng dia tapi belum kesampaian?',
+  'Kapan terakhir kamu diam-diam baca ulang chat lama kalian?',
+  'Apa yang kamu pikirin pas pertama kali ketemu dia?',
+  'Kalau dia jadi makanan, dia apa — dan kenapa?',
+  'Hal paling lucu yang pernah dia lakuin tanpa dia sadar?',
+  'Pernah nggak kamu pura-pura sibuk padahal sebenernya kangen?',
+  'Siapa yang lebih manja menurutmu, kamu atau dia? Buktinya apa?',
+  'Hal yang paling bikin kamu bangga dari dia?',
+  'Kalau bisa ngulang satu momen bareng dia, momen apa?',
+  'Kebiasaan kamu yang berubah gara-gara dia?',
+  'Kapan kamu ngerasa paling disayang sama dia?',
+  'Hal yang selama ini pengen kamu tanyain tapi belum berani?',
+  'Pesan atau kata-kata dari dia yang paling kamu inget sampai sekarang?',
+  'Kalau kalian tukeran badan sehari, apa yang pertama kamu lakuin?',
+  'Kapan kamu hampir nyerah sama hubungan ini — dan kenapa tetep bertahan?',
+  'Hal paling random yang bikin kamu keinget dia?',
+  'Momen paling deg-degan yang pernah kalian alamin bareng?',
+  'Hal paling konyol yang pernah bikin kalian berantem?',
+  'Kalau bisa teleport ke dia sekarang, hal pertama yang kamu lakuin apa?',
+  'Lagu yang paling ngingetin kamu sama dia? Ceritain kenapa.',
+  'Hal yang kamu kagumi dari cara dia ngadepin masalah?',
+  'Kalau dia bisa baca pikiranmu hari ini, dia bakal nemuin apa?',
+  'Mimpi kamu buat kalian berdua 5 tahun ke depan?',
+  'Hal yang paling kamu syukurin dari kehadiran dia?',
+  'Kalau kalian wajib punya tradisi tiap bulan, kamu mau tradisi apa?',
+  'Apa yang kamu pelajari soal cinta dari hubungan ini?',
+  'Kapan kamu ngerasa paling dimengerti sama dia?',
+  'Hal kecil yang pengen kamu ubah dari cara kalian komunikasi?',
+  'Versi kamu umur 10 tahun lagi masih sama dia nggak? Lagi ngapain?',
+  'Hal yang dia lakuin dan bikin kamu yakin "iya, dia orangnya"?',
+  'Kalau cuma boleh simpen 1 kenangan bareng dia, kamu pilih yang mana?',
+  'Pernah ngiri atau insecure sama orang di sekitar dia? Jujur!',
+  'Apa hal paling berani yang pernah kamu lakuin demi hubungan ini?',
+  'Menurut kamu, apa yang dia paling suka dari kamu?',
+  'Kalau dikasih 1 jam bebas ngapain aja bareng dia tanpa gangguan, kalian ngapain?',
 ];
 const TOD_DARE = [
   'Kirim 💓 sekarang juga — langsung, jangan mikir!',
@@ -1462,7 +1498,6 @@ const TOD_DARE = [
   'Bikin catatan manis buat dia di Home sekarang!',
   'Sebutin 3 hal yang kamu sayang dari dia — sekarang!',
   'Kirim 🤗 peluk virtual + bilang sesuatu yang manis!',
-  'Ganti status kamu jadi pujian buat dia selama sehari!',
   'Kirim foto langit di tempatmu sekarang!',
   'Ajak dia video call atau telpon sekarang kalau bisa!',
   'Bikin jadwal date spontan buat minggu ini!',
@@ -1471,6 +1506,28 @@ const TOD_DARE = [
   'Bilang "aku sayang kamu" pakai bahasa daerahmu!',
   'Kirim emoji yang paling menggambarkan dia + alasannya!',
   'Dance 10 detik sekarang — dia harus percaya kamu! 🕺',
+  'Kirim foto apa yang ada di depan kamu sekarang — tanpa edit ulang!',
+  'Voice note bilang 5 hal random yang lagi kamu pikirin tentang dia!',
+  'Besok pagi: kirim selfie muka baru bangun, tanpa filter!',
+  'Tulis 1 paragraf kenapa kamu bersyukur ketemu dia — kirim sekarang!',
+  'Nyanyiin lagu pilihan DIA — 2 baris aja, voice note!',
+  'Bikin pantun spontan buat dia — 4 baris, kirim sekarang!',
+  'Kasih 3 panggilan sayang baru buat dia — dia pilih satu buat seminggu!',
+  'Kirim 10 emoji berurutan yang ceritain harinya kamu hari ini!',
+  'Voice note 30 detik ceritain momen bareng dia yang paling kamu inget!',
+  'Tebak dia sekarang lagi ngapain — kirim tebakanmu, suruh dia konfirmasi!',
+  'Kirim pesan seolah kalian baru kenal — rayu dia dari nol!',
+  'Bilang 1 hal yang kamu kagumi dari keluarganya!',
+  'Kirim screenshot lagu yang terakhir kamu putar!',
+  'Bikin janji kecil buat minggu ini — tulis sekarang, harus ditepati!',
+  'Kirim 3 emoji yang paling menggambarkan perasaanmu ke dia hari ini!',
+  'Ceritain 1 hal memalukan hari ini yang belum sempet kamu ceritain!',
+  'Tulis surat pendek 3 kalimat buat dia baca besok pagi!',
+  'Kirim foto minuman yang lagi kamu minum sekarang — apa aja!',
+  'Ulangi kata-kata pertama yang pernah dia kirim ke kamu — kalau inget!',
+  'Pujian marathon: kirim 5 pujian buat dia dalam 1 menit!',
+  'Kirim voice note ketawa kamu yang paling lepas — asli, bukan buatan!',
+  'Pilih 1 foto lama kamu yang paling random — kirim + ceritain!',
 ];
 
 io.use((socket, next) => {
@@ -1647,7 +1704,15 @@ io.on('connection', (socket) => {
     if (now - (lastMiss.get('t' + u.id) || 0) < 3000) return;
     lastMiss.set('t' + u.id, now);
     const list = mode === 'dare' ? TOD_DARE : TOD_TRUTH;
-    const text = list[Math.floor(Math.random() * list.length)];
+    const key = u.pair_id + ':' + mode;
+    const recent = todRecent.get(key) || [];
+    const pool = list.map((_, i) => i).filter(i => !recent.includes(i));
+    const use = pool.length ? pool : list.map((_, i) => i);
+    const idx = use[Math.floor(Math.random() * use.length)];
+    recent.push(idx);
+    if (recent.length > Math.min(12, list.length - 3)) recent.shift();
+    todRecent.set(key, recent);
+    const text = list[idx];
     io.to(u.pair_id).emit('tod:card', { mode: mode === 'dare' ? 'dare' : 'truth', text, from: u.name });
   });
 

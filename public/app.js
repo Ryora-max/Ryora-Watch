@@ -851,10 +851,6 @@ function connectSocket() {
   });
   socket.on('ttt:state', (g) => { tttG = g; renderTtt(g); });
   // ⚡ adu cepat + 💞 dua hati
-  socket.on('tap:state', (g) => {
-    if (g.phase === 'wait' && currentTab !== 'miss') { document.querySelectorAll('nav button').forEach(b => b.classList.remove('on')); document.querySelector('[data-t="miss"]')?.classList.add('on'); show('miss'); toast(`⚡ ${g.by} ngajak adu cepat!`, 3000); }
-    renderTap(g);
-  });
   socket.on('match:state', (g) => {
     if (g.phase === 'pick' && currentTab !== 'miss' && !window._matchG) { toast(`💞 ${g.by || 'Dia'} ngajak main Dua Hati!`, 3000); document.querySelector('[data-t="miss"]')?.click(); }
     if (g.phase === 'done') { if (g.match && g.mine?.[me.user.id]) heartRain(25); }
@@ -1441,12 +1437,7 @@ function _showTab(tab, skipFx) {
           <button id="tttBtn" class="mini ghost" style="width:100%">Ajak main</button>
         </div>
         <div class="playgrid" style="margin-top:8px">
-          <div class="playbox"><div class="pbt"><em class="ic icb">⚡</em> Adu cepat</div>
-            <div id="tapState" class="hsub" style="min-height:16px;text-align:center">siapa yang tap duluan pas GO!</div>
-            <button id="tapBtn" class="mini" style="width:100%">Mulai</button>
-            <button id="tapHit" class="taphit" style="display:none">⚡ TAP!</button>
-          </div>
-          <div class="playbox"><div class="pbt"><em class="ic icp">💞</em> Dua hati</div>
+          <div class="playbox" style="grid-column:1/-1"><div class="pbt"><em class="ic icp">💞</em> Dua hati</div>
             <div id="matchState" class="hsub" style="min-height:16px;text-align:center">jawab samaan — klop nggak kalian?</div>
             <button id="matchBtn" class="mini" style="width:100%">Mulai</button>
             <div id="matchOpts" class="matchopts" style="display:none"></div>
@@ -1502,10 +1493,6 @@ function _showTab(tab, skipFx) {
     if (tttG) renderTtt(tttG);
     $('#quizBtn').onclick = quizMenu;
     $('#ultaBtn').onclick = () => { socket.emit('ulta:start'); ultaOpen(); };
-    // ⚡ adu cepat
-    $('#tapBtn').onclick = () => { socket.emit('tap:go'); $('#tapState').textContent = 'siap-siap…'; $('#tapBtn').style.display = 'none'; };
-    $('#tapHit').onclick = () => socket.emit('tap:hit');
-    if (window._tapG) renderTap(window._tapG);
     // 💞 dua hati
     $('#matchBtn').onclick = () => { socket.emit('match:go'); $('#matchBtn').style.display = 'none'; };
     $('#matchOpts').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { socket.emit('match:pick', { side: b.dataset.s }); $('#matchOpts').style.display = 'none'; $('#matchState').textContent = 'nunggu dia milih… ⏳'; } };
@@ -2968,21 +2955,6 @@ function renderTtt(g) {
   }
 }
 
-// ---------- ⚡ ADU CEPAT ----------
-function renderTap(g) {
-  window._tapG = g;
-  const st = $('#tapState'), btn = $('#tapBtn'), hit = $('#tapHit');
-  if (!st) return;
-  if (g.phase === 'wait') { st.textContent = 'siap-siap… tunggu ⚡'; btn.style.display = 'none'; hit.style.display = ''; hit.classList.remove('go'); }
-  else if (g.phase === 'go') { st.textContent = 'GO! TAP SEKARANG!'; hit.classList.add('go'); navigator.vibrate?.(80); }
-  else if (g.phase === 'done') {
-    hit.style.display = 'none'; btn.style.display = ''; btn.textContent = 'Lagi!';
-    if (g.ms) st.textContent = g.winner === me.user.id ? `🏆 kamu menang — ${g.ms} ms! gila cepet` : `😆 ${g.winName} menang — ${g.ms} ms`;
-    else st.textContent = g.msg || 'seri';
-    if (g.winner === me.user.id) { heartRain(20); ding(); navigator.vibrate?.([150, 80, 150]); }
-    setTimeout(() => { window._tapG = null; }, 3000);
-  }
-}
 
 // ---------- 💞 DUA HATI ----------
 function renderMatch(g) {
@@ -3016,7 +2988,7 @@ function renderMem(g) {
   box.style.display = 'grid';
   box.innerHTML = g.cells.map((e, i) => {
     const m = g.matched.includes(i);
-    return `<button class="memcell ${m ? 'done' : e ? 'on' : ''}" data-i="${i}" ${m ? 'data-done="1"' : ''}>${memFace(e)}</button>`;
+    return `<button class="memcell ${m ? 'done' : e ? 'on' : ''}" data-i="${i}" ${m ? 'data-done="1"' : ''}><span class="memin"><span class="memface membk"></span><span class="memface memft">${memFace(e)}</span></span></button>`;
   }).join('');
   const sa = g.scores?.[me.user.id] || 0, sb = g.scores?.[me.partner?.id] || 0;
   if (sc) sc.textContent = `kamu ${sa} · ${pname()} ${sb}`;
