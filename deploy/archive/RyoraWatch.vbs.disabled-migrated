@@ -1,0 +1,2 @@
+' Auto-start Ryora Watch pas login — hidden, non-blocking
+CreateObject("Wscript.Shell").Run "cmd /c ""C:\Invest\start-ryora.bat""", 0, False
