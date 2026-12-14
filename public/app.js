@@ -2286,6 +2286,16 @@ function waterAnim(gs) {
     let pl = gs.querySelector('.gplant');
     if (!pl) { gs.innerHTML = ''; pl = document.createElement('img'); pl.className = 'gplant'; pl.alt = nm; gs.prepend(pl); const ps = document.createElement('div'); ps.className = 'petspot'; ps.id = 'petSpot'; ps.setAttribute('role', 'button'); gs.appendChild(ps); window.refreshPet && refreshPet(); }
     pl.src = `/pixel/plant-${st}.png`; pl.alt = nm;
+    // dekorasi kebun — terbuka bertahap seiring level, taman makin ramai
+    let deco = gs.querySelector('.gdeco');
+    if (!deco) { deco = document.createElement('div'); deco.className = 'gdeco'; deco.setAttribute('aria-hidden', 'true'); gs.appendChild(deco); }
+    const lv = g.level || 0, D = [];
+    if (lv >= 2) D.push(['prop-fence', 1, 29, 30]);
+    if (lv >= 3) D.push(['prop-mushroom', 40, 30, 15]);
+    if (lv >= 4) D.push(['prop-tulip', 56, 30, 15], ['prop-flower', 71, 30, 15]);
+    if (lv >= 6) D.push(['prop-flower', 28, 30, 13], ['prop-tulip', 84, 30, 14]);
+    if (lv >= 8) D.push(['prop-mushroom', 13, 30, 12], ['prop-flower', 92, 30, 12]);
+    deco.innerHTML = D.map(([f, x, b, w]) => `<img class="gdecor" src="/pixel/${f}.png" style="left:${x}%;bottom:${b}px;width:${w}px" alt="">`).join('');
     $('#gName').textContent = `${nm} — Lv ${g.level}`;
     $('#gSub').textContent = g.level >= 10 ? 'taman kalian subur banget! 💜' : (g.wateredMe ? `${g.xp} momen · sudah disiram hari ini 🌱` : `${g.xp} momen · ketuk tanaman untuk menyiram 💧`);
     $('#gBar').style.width = g.pct + '%';
@@ -3108,16 +3118,17 @@ function initMap() {
 }
 // label WMO → Indonesia, cuaca berdua berdampingan — kerasa jaraknya
 function wxLabel(code) {
-  if (code === 0) return ['☀️', 'cerah'];
-  if (code <= 2) return ['⛅', 'berawan tipis'];
-  if (code === 3) return ['☁️', 'mendung'];
-  if (code <= 48) return ['🌫️', 'berkabut'];
-  if (code <= 57) return ['🌦️', 'gerimis'];
-  if (code <= 67) return ['🌧️', 'hujan'];
-  if (code <= 77) return ['🌨️', 'salju'];
-  if (code <= 82) return ['🌧️', 'hujan deras'];
-  if (code <= 86) return ['🌨️', 'salju deras'];
-  return ['⛈️', 'badai'];
+  // icon pixel konsisten dunia 2D — bukan emoji lagi
+  if (code === 0) return ['prop-sun', 'cerah'];
+  if (code <= 2) return ['prop-sun', 'berawan tipis'];
+  if (code === 3) return ['prop-cloud', 'mendung'];
+  if (code <= 48) return ['prop-cloud', 'berkabut'];
+  if (code <= 57) return ['prop-drop', 'gerimis'];
+  if (code <= 67) return ['prop-drop', 'hujan'];
+  if (code <= 77) return ['prop-star', 'salju'];
+  if (code <= 82) return ['prop-drop', 'hujan deras'];
+  if (code <= 86) return ['prop-star', 'salju deras'];
+  return ['prop-drop', 'badai'];
 }
 function renderWxStrip() {
   const el = document.getElementById('wxstrip'); if (!el) return;
@@ -3126,7 +3137,7 @@ function renderWxStrip() {
     const card = (x, siapa, nama) => {
       if (!x) return '';
       const [ic, lbl] = wxLabel(x.code);
-      return '<div class="wxcard"><div class="wxbig">' + ic + '</div><div class="wxinfo"><b>' + x.t + '° ' + lbl + '</b><span>' + esc(nama) + ' · 💧' + x.hum + '%</span></div></div>';
+      return '<div class="wxcard"><div class="wxbig"><img class="wxpix" src="/pixel/' + ic + '.png" alt=""></div><div class="wxinfo"><b>' + x.t + '° ' + lbl + '</b><span>' + esc(nama) + ' · 💧' + x.hum + '%</span></div></div>';
     };
     el.innerHTML = card(w.me, 'kamu', 'kotamu') + card(w.partner, 'dia', 'kota ' + pname());
   }).catch(() => { el.style.display = 'none'; });
