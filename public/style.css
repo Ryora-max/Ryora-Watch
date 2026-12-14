@@ -3986,3 +3986,9 @@ nav button.on {
 .memcell:not(.on):not(.done):active .memin { transform:scale(.9); }
 @keyframes mempop { 0% { transform:rotateY(180deg) scale(1); } 45% { transform:rotateY(180deg) scale(1.14); } 100% { transform:rotateY(180deg) scale(1); } }
 .memboard { gap:7px; }
+
+/* batch 33b: animasi flip in/out saat state berubah */
+.memcell.just .memin { animation:memflipin .42s cubic-bezier(.3,1.2,.5,1); }
+.memcell.justback .memin { animation:memflipout .38s ease; }
+@keyframes memflipin { 0% { transform:rotateY(0); } 100% { transform:rotateY(180deg); } }
+@keyframes memflipout { 0% { transform:rotateY(180deg); } 100% { transform:rotateY(0); } }

@@ -2986,10 +2986,20 @@ function renderMem(g) {
   const box = $('#memBoard'), st = $('#memState'), btn = $('#memBtn'), sc = $('#memScore');
   if (!box) return;
   box.style.display = 'grid';
+  // animasi flip butuh elemen yang "berubah state" — karena innerHTML selalu baru,
+  // tandai sel yang BARU terbuka/match (.just) atau baru ketutup balik (.justback)
+  const prev = window._memPrevF || new Set();
+  const nowF = new Set();
+  g.cells.forEach((e, i) => { if (e) nowF.add(i); });
+  if (!g.cells.some(Boolean)) window._memPrevF = new Set(); // board reset
+  const wasF = window._memPrevF || new Set();
   box.innerHTML = g.cells.map((e, i) => {
     const m = g.matched.includes(i);
-    return `<button class="memcell ${m ? 'done' : e ? 'on' : ''}" data-i="${i}" ${m ? 'data-done="1"' : ''}><span class="memin"><span class="memface membk"></span><span class="memface memft">${memFace(e)}</span></span></button>`;
+    const flipIn = e && !wasF.has(i);
+    const flipOut = !e && wasF.has(i) && !m;
+    return `<button class="memcell ${m ? 'done' : e ? 'on' : ''}${flipIn ? ' just' : ''}${flipOut ? ' justback' : ''}" data-i="${i}" ${m ? 'data-done="1"' : ''}><span class="memin"><span class="memface membk"></span><span class="memface memft">${memFace(e)}</span></span></button>`;
   }).join('');
+  window._memPrevF = nowF;
   const sa = g.scores?.[me.user.id] || 0, sb = g.scores?.[me.partner?.id] || 0;
   if (sc) sc.textContent = `kamu ${sa} · ${pname()} ${sb}`;
   if (g.done) {
